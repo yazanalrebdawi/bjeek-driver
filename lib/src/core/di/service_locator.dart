@@ -7,7 +7,9 @@ import 'package:driver_app/src/core/api/domain_manager.dart';
 
 final di = GetIt.instance;
 
-void initDependencies() {
+Future<void> initDependencies() async {
+  if (di.isRegistered<AppDio>()) return;
+
   di.registerLazySingleton<AppDio>(() => AppDio());
   di.registerLazySingleton<Dio>(() => di<AppDio>().instance);
   di.registerLazySingleton<API>(() => ApiImpl(di<Dio>()));

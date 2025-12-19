@@ -3,38 +3,43 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'package:netwoek/durations/duration_manager.dart';
+import 'package:driver_app/src/core/api/api_urls.dart';
 
 class AppDio {
-  static late Dio dio;
+  late final Dio _dio;
 
   AppDio() {
-    dio = Dio();
+    _dio = Dio();
     initDio();
-    //  addLogger();
+    // addLogger();
   }
 
-  Dio get instance => dio;
+  Dio get instance => _dio;
 
-  initDio() {
-    dio.options.headers = {
+  void initDio() {
+    _dio.options.headers = {
       "Accept": "application/json",
     };
+    _dio.options.baseUrl = ApiUrls.domain;
+    _dio.options.connectTimeout = DurationManager.apiTimeout;
+    _dio.options.receiveTimeout = DurationManager.apiReceiveTimeout;
   }
 
-  addFieldToHeader(Map<String, dynamic> data) {
-    dio.options.headers.addAll(data);
+  void addFieldToHeader(Map<String, dynamic> data) {
+    _dio.options.headers.addAll(data);
   }
 
-  addTokenToHeader(String userToken) {
+  void addTokenToHeader(String userToken) {
     log('save to token');
 
-    dio.options.headers.addAll({
+    _dio.options.headers.addAll({
       'Authorization': 'Bearer $userToken',
     });
   }
 
-  addLogger() {
-    dio.interceptors.add(PrettyDioLogger(
+  void addLogger() {
+    _dio.interceptors.add(PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
         responseBody: true,
@@ -44,11 +49,10 @@ class AppDio {
         maxWidth: 90,
         enabled: kDebugMode,
         filter: (options, args) {
-          // don't print requests with uris containing '/posts'
           if (options.path.contains('/posts')) {
             return false;
           }
-          // don't print responses with unit8 list data
+
           return !args.isResponse || !args.hasUint8ListData;
         }));
   }

@@ -3,11 +3,11 @@ import 'package:driver_app/src/core/di/service_locator.dart';
 import 'package:flutter/material.dart';
 
 void main() async {
-  initApp();
+  await initApp();
   runApp(BjeekApp.instance);
 }
 
-void initApp() async {
+Future<void> initApp() async {
   WidgetsFlutterBinding.ensureInitialized();
-  initDependencies();
+  await initDependencies();
 }
