@@ -1,0 +1,16 @@
+import 'package:get_it/get_it.dart';
+import 'package:dio/dio.dart';
+import 'package:netwoek/network.dart';
+import 'package:netwoek/network/api/api_call_manager.dart';
+import 'package:netwoek/network/app_dio.dart';
+import 'package:driver_app/src/core/api/domain_manager.dart';
+
+final di = GetIt.instance;
+
+void initDependencies() {
+  di.registerLazySingleton<AppDio>(() => AppDio());
+  di.registerLazySingleton<Dio>(() => di<AppDio>().instance);
+  di.registerLazySingleton<API>(() => ApiImpl(di<Dio>()));
+  di.registerLazySingleton<APICallManager>(() => APICallManagerImpl());
+  di.registerLazySingleton<RepoDomainCaller>(() => RepoDomainCaller());
+}
