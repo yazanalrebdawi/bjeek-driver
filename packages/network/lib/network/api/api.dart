@@ -3,8 +3,10 @@ import 'package:netwoek/enums/app_enums.dart';
 import 'package:netwoek/extensions/request_type_extesion.dart';
 import 'package:netwoek/logger/log.dart';
 import 'package:dio/dio.dart';
-import 'package:netwoek/network/api/api_request.dart';
-import 'package:netwoek/network/api/api_response.dart';
+import 'package:netwoek/network/api/response_and_requests/api_request.dart';
+import 'package:netwoek/network/api/response_and_requests/api_response.dart';
+
+import '../../mapper/api_response_mapper.dart';
 
 abstract class API {
   final Dio dio;
@@ -46,7 +48,9 @@ class ApiImpl extends API {
     _cancelTokens[requestKey] = cancelToken;
 
     Logger.logApiRequest(request, RequestType.GET.type);
-    final response = await dio.get(request.url,
+
+    final response = await dio.get(
+        request.url,
         queryParameters: request.params,
         options: Options(
           sendTimeout: DurationManager.apiTimeout,
@@ -55,8 +59,8 @@ class ApiImpl extends API {
         cancelToken: cancelToken // Attach the CancelToken
         );
 
-    final ApiResponse apiResponse = ApiResponse.fromResponse(response);
-    Logger.logApiResponse(apiResponse);
+    final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
+   // Logger.logApiResponse(apiResponse);
 
     return apiResponse;
   }
@@ -79,8 +83,8 @@ class ApiImpl extends API {
         headers: request.headers,
       ),
     );
-    final ApiResponse apiResponse = ApiResponse.fromResponse(response);
-    Logger.logApiResponse(apiResponse);
+    final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
+   // Logger.logApiResponse(apiResponse);
 
     return apiResponse;
   }
@@ -88,15 +92,16 @@ class ApiImpl extends API {
   @override
   Future<ApiResponse> put(ApiRequest request) async {
     Logger.logApiRequest(request, RequestType.PUT.type);
-    final response = await dio.put(request.url,
+    final response = await dio.put(
+        request.url,
         queryParameters: request.params,
         data: request.body,
         options: Options(
           sendTimeout: DurationManager.apiTimeout,
           headers: request.headers,
         ));
-    final ApiResponse apiResponse = ApiResponse.fromResponse(response);
-    Logger.logApiResponse(apiResponse);
+    final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
+    //Logger.logApiResponse(apiResponse);
 
     return apiResponse;
   }
@@ -118,8 +123,8 @@ class ApiImpl extends API {
       queryParameters,
     );
 
-    final ApiResponse apiResponse = ApiResponse.fromResponse(response);
-    Logger.logApiResponse(apiResponse);
+    final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
+   // Logger.logApiResponse(apiResponse);
     return apiResponse;
   }
 
@@ -161,8 +166,8 @@ class ApiImpl extends API {
           headers: request.headers,
         ));
     print(response);
-    final ApiResponse apiResponse = ApiResponse.fromResponse(response);
-    Logger.logApiResponse(apiResponse);
+    final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
+    //Logger.logApiResponse(apiResponse);
 
     return apiResponse;
   }

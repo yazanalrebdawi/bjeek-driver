@@ -2,8 +2,8 @@ import 'dart:developer';
 
 import 'package:netwoek/network/api/api.dart';
 import 'package:flutter/foundation.dart';
-import 'package:netwoek/network/api/api_request.dart';
-import 'package:netwoek/network/api/api_response.dart';
+import 'package:netwoek/network/api/response_and_requests/api_request.dart';
+import 'package:netwoek/network/api/response_and_requests/api_response.dart';
 
 class Logger {
   static void logProcess({
@@ -40,12 +40,12 @@ class Logger {
     }
   }
 
-  static void logApiResponse(ApiResponse response) {
+  /*static void logApiResponse(ApiResponse response) {
     if (kDebugMode) {
-      log("||Status Code :${response.statusCode} \n \t\t\t   || success : ${response.success} \n \t\t\t ||for api : ${response.url}\n${_bodyConverter(response.body ?? {}, "END RESPONSE")}",
+      log("||Status Code :${response.statusCode} \n \t\t\t   || success : ${response.success} \n \t\t\t ||for api : ${response.targetUrl}\n${_bodyConverter(response.result ?? {}, "END RESPONSE")}",
           name: "API Response");
     }
-  }
+  }*/
 }
 
 class LogTags {

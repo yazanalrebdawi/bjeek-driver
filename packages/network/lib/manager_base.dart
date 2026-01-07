@@ -3,7 +3,7 @@ import 'package:netwoek/network.dart';
 
 
 class Manager {
-  // static CashManager cashManager = di.instance<CashManager>();
+  // static CashManager cashManager = dependency_injection.instance<CashManager>();
 
   static Mapper mapper = Mapper();
 

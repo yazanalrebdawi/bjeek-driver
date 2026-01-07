@@ -12,7 +12,7 @@ class AppDio {
   AppDio() {
     _dio = Dio();
     initDio();
-    // addLogger();
+    addLogger();
   }
 
   Dio get instance => _dio;
@@ -20,10 +20,13 @@ class AppDio {
   void initDio() {
     _dio.options.headers = {
       "Accept": "application/json",
+      "Content-Type":"application/json",
+      "Accept-Language":"ar"
     };
     _dio.options.baseUrl = ApiUrls.domain;
     _dio.options.connectTimeout = DurationManager.apiTimeout;
     _dio.options.receiveTimeout = DurationManager.apiReceiveTimeout;
+
   }
 
   void addFieldToHeader(Map<String, dynamic> data) {
