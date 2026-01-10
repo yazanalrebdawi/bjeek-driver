@@ -1,5 +1,20 @@
 class ApiUrls {
   ApiUrls._();
-  static final String domain = "";
   static final String googleMapKey = "";
+
+
+  static final String domain = "https://micro.bjeek.com";
+  static final String baseUrl = "$baseUrl/api";
+
+  static final String appUrl = "$baseUrl/app";
+
+  static final String tripService = "$domain/trip/services/app/Trip";
+
+
+  static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
+  static final String startTrip ="$tripService/StartTrip";
+  static final String completeTrip ="$tripService/CompleteTrip";
+
+
+
 }

@@ -1,0 +1,19 @@
+import 'package:dartz/dartz.dart';
+import 'package:netwoek/network_exception/network_exceptions.dart';
+
+import '../data/models/trip_model.dart';
+
+abstract class TripRepository{
+
+  Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
+    required int tripId,
+  });
+
+  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId});
+
+  Future<Either<NetworkExceptions, TripModel>> completeTrip({
+    required int tripId,
+    required num dropOffLatitude,
+    required num dropOffLongitude,
+  });
+}

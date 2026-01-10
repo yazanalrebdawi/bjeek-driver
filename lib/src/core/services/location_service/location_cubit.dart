@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/model/app_location_model.dart';
+import '../../domain/models/app_location_model.dart';
 import 'location_service.dart';
 
 class LocationCubit extends Cubit<AppLocation?> {

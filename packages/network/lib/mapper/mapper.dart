@@ -28,7 +28,7 @@ class Mapper extends _Mapper {
     try {
  
       Logger.logProcess(
-          tag: LogTags.mapping, message: "Mapping model $T to json file");
+          tag: LogTags.mapping, message: "Mapping models $T to json file");
       Map<String, dynamic> convertedJson = json ?? {};
       return toModel(convertedJson);
     } catch (e) {

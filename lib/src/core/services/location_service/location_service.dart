@@ -1,5 +1,5 @@
 import 'package:geolocator/geolocator.dart';
-import '../../domain/model/app_location_model.dart';
+import '../../domain/models/app_location_model.dart';
 
 abstract class LocationService {
   Stream<AppLocation> trackEverySixMinutes();
