@@ -1,0 +1,13 @@
+{
+  "validate_null": "{field} is required",
+  "email_error_message": "Invalid email address",
+  "password_short": "Password is too short",
+  "enter_identical_values": "Please enter identical values",
+  "un_valid_phone_number": "Invalid phone number",
+  "not_a_number": "Please enter a valid number",
+  "the_value_must_be": "The value must be between",
+  "the_number_must't_be_bigger_than": "The number must not be bigger than",
+  "the_number_must_be_bigger_than": "The number must be bigger than",
+  "saudi_phone_required": "Phone number is required",
+  "saudi_phone_invalid": "Invalid Saudi phone number"
+}

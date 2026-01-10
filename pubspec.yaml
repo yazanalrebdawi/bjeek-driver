@@ -40,6 +40,8 @@ dependencies:
     path: packages/network
   flutter_screenutil: ^5.9.3
 
+  geolocator: ^14.0.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

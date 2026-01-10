@@ -1,0 +1,24 @@
+{
+  "add_phone_number": "أدخل رقم الهاتف الخاص بك",
+  "full_name": "الاسم الكامل",
+  "city": "المدينة",
+  "add_otp": "أدخل رمز التحقق المكوّن من 5 أرقام المرسل إلى {number}",
+  "do_not_have_account": "ليس لديك حساب ؟",
+  "create_it_now": "سجل الآن",
+  "continue": "المتابعة",
+  "back": "رجوع",
+  "or": "أو",
+  "google_continue": "المتابعة عبر Gmail",
+  "facebook_continue": "المتابعة عبر Facebook",
+  "apple_continue": "المتابعة عبر Apple",
+
+  "create_account": "قم بانشاء حسابك",
+  "accept_terms": "بإنشائك حسابًا في تطبيق بجيك، فإنك تقرّ وتوافق على الشروط والأحكام.",
+
+  "otp_resend": "إعادة إرسال الرمز",
+  "otp_not_receive": "لم يصل رمز التحقق؟",
+  "otp_wait": " إعادة المحاولة بعد {time}"
+
+
+
+}

@@ -1,0 +1,14 @@
+{
+  "validate_null": "حقل {field} مطلوب",
+  "email_error_message": "البريد الإلكتروني غير صالح",
+  "password_short": "كلمة المرور قصيرة جدًا",
+  "enter_identical_values": "الرجاء إدخال قيم متطابقة",
+  "un_valid_phone_number": "رقم الهاتف غير صالح",
+  "not_a_number": "الرجاء إدخال رقم صالح",
+  "the_value_must_be": "يجب أن تكون القيمة بين",
+  "the_number_must't_be_bigger_than": "يجب ألا يكون الرقم أكبر من",
+  "the_number_must_be_bigger_than": "يجب أن يكون الرقم أكبر من",
+  "saudi_phone_required": "رقم الهاتف مطلوب",
+  "saudi_phone_invalid": "رقم سعودي غير صالح",
+  "conditions_must_accept" : "يجب الموافقة على الشروط والأحكام"
+}

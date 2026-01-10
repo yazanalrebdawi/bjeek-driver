@@ -1,0 +1,21 @@
+{
+  "add_phone_number": "add your phone number",
+  "add_otp": "Enter the 5-digit verification code sent to {number}",
+  "do_not_have_account": "Don'\t have account",
+  "create_it_now": "sign up",
+  "continue": "Continue",
+  "back": "Back",
+  "or": "Or",
+  "google_continue": "Continue With Gmail",
+  "facebook_continue": "Continue With Facebook",
+  "apple_continue": "Continue With Apple",
+
+  "create_account": "create your account",
+  "accept_terms" : "By creating an account in the Bgeek app, you acknowledge and agree to the terms and conditions.",
+
+  "otp_resend": "Resend code",
+  "otp_wait": "Didn't receive the code? Try again in {time}"
+
+
+
+}
