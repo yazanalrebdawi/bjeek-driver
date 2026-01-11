@@ -1,0 +1,94 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'trip_model.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
+      id: json['id'] as String,
+      tripCode: json['tripCode'] as String,
+      driverId: json['driverId'] as String,
+      rideRequestId: json['rideRequestId'] as String,
+      rideType: json['rideType'] as String,
+      status: json['status'] as String,
+      vehicleId: json['vehicleId'] as String,
+      pickupLocationName: json['pickupLocationName'] as String,
+      pickupLatitude: (json['pickupLatitude'] as num).toDouble(),
+      pickupLongitude: (json['pickupLongitude'] as num).toDouble(),
+      arrivedAtPickupAt: json['arrivedAtPickupAt'] == null
+          ? null
+          : DateTime.parse(json['arrivedAtPickupAt'] as String),
+      startedAt: json['startedAt'] == null
+          ? null
+          : DateTime.parse(json['startedAt'] as String),
+      endedAt: json['endedAt'] == null
+          ? null
+          : DateTime.parse(json['endedAt'] as String),
+      baseFare: (json['baseFare'] as num).toDouble(),
+      perMinuteRate: (json['perMinuteRate'] as num).toDouble(),
+      perKilometerRate: (json['perKilometerRate'] as num).toDouble(),
+      totalDistance: (json['totalDistance'] as num).toDouble(),
+      totalDurationMinutes: (json['totalDurationMinutes'] as num).toInt(),
+      surgeMultiplier: (json['surgeMultiplier'] as num).toDouble(),
+      waitingCharges: (json['waitingCharges'] as num).toDouble(),
+      bonusAmount: (json['bonusAmount'] as num).toDouble(),
+      totalFare: (json['totalFare'] as num).toDouble(),
+      tipAmount: (json['tipAmount'] as num).toDouble(),
+      driverEarnings: (json['driverEarnings'] as num).toDouble(),
+      paymentMethod: json['paymentMethod'] as String,
+      isPaymentConfirmed: json['isPaymentConfirmed'] as bool,
+      routePath: json['routePath'] as String,
+      isPassengerNoShow: json['isPassengerNoShow'] as bool,
+      cancellationReason: json['cancellationReason'] as String?,
+      cancelledAt: json['cancelledAt'] == null
+          ? null
+          : DateTime.parse(json['cancelledAt'] as String),
+      driverFeedback: json['driverFeedback'] as String?,
+      driverRating: (json['driverRating'] as num).toDouble(),
+      incidentReport: json['incidentReport'] as String?,
+      currentPassengerSequence:
+          (json['currentPassengerSequence'] as num).toInt(),
+      passengers: (json['passengers'] as List<dynamic>)
+          .map((e) => TripPassengerModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+
+Map<String, dynamic> _$TripModelToJson(TripModel instance) => <String, dynamic>{
+      'id': instance.id,
+      'tripCode': instance.tripCode,
+      'driverId': instance.driverId,
+      'rideRequestId': instance.rideRequestId,
+      'rideType': instance.rideType,
+      'status': instance.status,
+      'vehicleId': instance.vehicleId,
+      'pickupLocationName': instance.pickupLocationName,
+      'pickupLatitude': instance.pickupLatitude,
+      'pickupLongitude': instance.pickupLongitude,
+      'arrivedAtPickupAt': instance.arrivedAtPickupAt?.toIso8601String(),
+      'startedAt': instance.startedAt?.toIso8601String(),
+      'endedAt': instance.endedAt?.toIso8601String(),
+      'baseFare': instance.baseFare,
+      'perMinuteRate': instance.perMinuteRate,
+      'perKilometerRate': instance.perKilometerRate,
+      'totalDistance': instance.totalDistance,
+      'totalDurationMinutes': instance.totalDurationMinutes,
+      'surgeMultiplier': instance.surgeMultiplier,
+      'waitingCharges': instance.waitingCharges,
+      'bonusAmount': instance.bonusAmount,
+      'totalFare': instance.totalFare,
+      'tipAmount': instance.tipAmount,
+      'driverEarnings': instance.driverEarnings,
+      'paymentMethod': instance.paymentMethod,
+      'isPaymentConfirmed': instance.isPaymentConfirmed,
+      'routePath': instance.routePath,
+      'isPassengerNoShow': instance.isPassengerNoShow,
+      'cancellationReason': instance.cancellationReason,
+      'cancelledAt': instance.cancelledAt?.toIso8601String(),
+      'driverFeedback': instance.driverFeedback,
+      'driverRating': instance.driverRating,
+      'incidentReport': instance.incidentReport,
+      'currentPassengerSequence': instance.currentPassengerSequence,
+      'passengers': instance.passengers.map((e) => e.toJson()).toList(),
+    };

@@ -1,0 +1,30 @@
+part of 'trip_bloc.dart';
+
+abstract class TripEvent extends Equatable {
+  const TripEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class GoOnlineEvent extends TripEvent {}
+
+class GoOfflineEvent extends TripEvent {}
+
+class GoOnBreakEvent extends TripEvent {}
+
+class NewTripRequestReceivedEvent extends TripEvent {
+  final dynamic requestData;
+  const NewTripRequestReceivedEvent(this.requestData);
+
+  @override
+  List<Object?> get props => [requestData];
+}
+
+class TripRequestCancelledEvent extends TripEvent {
+  final dynamic data;
+  const TripRequestCancelledEvent(this.data);
+
+  @override
+  List<Object?> get props => [data];
+}
