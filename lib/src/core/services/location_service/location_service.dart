@@ -33,9 +33,7 @@ class GeolocatorLocationService implements LocationService {
   Stream<AppLocation> trackForDriving() async* {
     await _ensurePermission();
 
-    // Using a simple loop with delay for specific interval requirement
-    // Alternatively, Geolocator.getPositionStream could be used but 
-    // explicit loop ensures the "every 3 seconds" logic is strictly followed for sending.
+   
     while (true) {
       final position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,

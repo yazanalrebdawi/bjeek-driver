@@ -18,6 +18,9 @@ abstract class TripRemoteDataSource {
     required num dropOffLatitude,
     required num dropOffLongitude,
   });
+  Future<Either<NetworkExceptions, Unit>> goOnline();
+  Future<Either<NetworkExceptions, Unit>> goOffline();
+  Future<Either<NetworkExceptions, Unit>> goOnBreak();
 }
 
 class TripRemoteDataSourceImpl extends TripRemoteDataSource {
@@ -74,6 +77,33 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
                 }
             )
         )
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOnline() async {
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.goOnline),
+      ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOffline() async {
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.goOffline),
+      ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOnBreak() async {
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.goOnBreak),
+      ),
     );
   }
 }

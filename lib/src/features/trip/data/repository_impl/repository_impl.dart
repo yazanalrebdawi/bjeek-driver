@@ -25,4 +25,19 @@ class TripRepositoryImpl extends TripRepository{
     return await tripRemoteDataSource.startTrip(tripId: tripId);
   }
 
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOnline() async {
+    return await tripRemoteDataSource.goOnline();
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOffline() async {
+    return await tripRemoteDataSource.goOffline();
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> goOnBreak() async {
+    return await tripRemoteDataSource.goOnBreak();
+  }
+
 }

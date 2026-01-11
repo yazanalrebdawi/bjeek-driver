@@ -9,6 +9,12 @@ class TripUseCase{
 
   TripUseCase({required this.tripRepository});
 
+  Future<Either<NetworkExceptions, Unit>> goOnline() => tripRepository.goOnline();
+
+  Future<Either<NetworkExceptions, Unit>> goOffline() => tripRepository.goOffline();
+
+  Future<Either<NetworkExceptions, Unit>> goOnBreak() => tripRepository.goOnBreak();
+
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
     required int tripId,
   })=>tripRepository.arriveAtPickupPoint(tripId: tripId);

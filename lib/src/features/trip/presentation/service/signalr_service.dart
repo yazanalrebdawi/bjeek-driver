@@ -15,34 +15,37 @@ class SignalRService {
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
 
-  final String _hubUrl = "${ApiUrls.domain}/signalr-hub";
+
+  final String _hubUrl = "${ApiUrls.domain}/signalr-hub"; 
 
   SignalRService({required this.locationService});
 
   Future<void> initSignalR() async {
+    if (_hubConnection != null) return;
+
     _hubConnection = HubConnectionBuilder()
         .withUrl(_hubUrl)
         .withAutomaticReconnect()
         .build();
 
-    // _hubConnection?.onclose((error) {
-    //   print("SignalR Connection Closed: $error");
-    // });
-    //
-    // _hubConnection?.onreconnecting((error) {
-    //   print("SignalR Reconnecting: $error");
-    // });
-    //
-    // _hubConnection?.onreconnected((connectionId) {
-    //   print("SignalR Reconnected: $connectionId");
-    // });
+    _hubConnection?.onclose(({error}) {
+      print("SignalR Connection Closed: $error");
+    });
 
-    _registerListeners();
+
+    _hubConnection?.onreconnecting(({error}) {
+      print("SignalR Reconnecting: $error");
+    });
+
+    _hubConnection?.onreconnected(({connectionId}) {
+      print("SignalR Reconnected: $connectionId");
+    });
 
     await startConnection();
   }
 
-  void _registerListeners() {
+  void enableRequestListening() {
+    print("SignalR: Enabling Request Listening");
     _hubConnection?.on("RecieveNewRequest", (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         _newRequestController.add(arguments.first);
@@ -54,6 +57,12 @@ class SignalRService {
         _requestCancelledController.add(arguments.first);
       }
     });
+  }
+
+  void disableRequestListening() {
+    print("SignalR: Disabling Request Listening");
+    _hubConnection?.off("RecieveNewRequest");
+    _hubConnection?.off("RequestCancelled");
   }
 
   Future<void> startConnection() async {
@@ -68,14 +77,19 @@ class SignalRService {
   }
 
   Future<void> stopConnection() async {
-     stopLocationUpdates();
+    disableRequestListening();
+    stopLocationUpdates();
     if (_hubConnection?.state == HubConnectionState.Connected) {
       await _hubConnection?.stop();
     }
   }
   
+  // Location Updates Logic
   void startLocationUpdates({int? tripId}) {
+    // Cancel existing subscription if any to avoid duplicates
     _locationSubscription?.cancel();
+    
+    print("SignalR: Starting Location Updates with tripId: $tripId");
     
     _locationSubscription = locationService.trackForDriving().listen((location) {
        if (_hubConnection?.state == HubConnectionState.Connected) {
@@ -89,6 +103,7 @@ class SignalRService {
   }
 
   void stopLocationUpdates() {
+    print("SignalR: Stopping Location Updates");
     _locationSubscription?.cancel();
     _locationSubscription = null;
   }
@@ -97,7 +112,7 @@ class SignalRService {
     try {
       await _hubConnection?.invoke(
         "UpdateDriverLocation", 
-        args: [lat, lng, tripId ?? -1]
+        args: [lat, lng, ?tripId]
       );
     } catch (e) {
       print("Error sending location update: $e");

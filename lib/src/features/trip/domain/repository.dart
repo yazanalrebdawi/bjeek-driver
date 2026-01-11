@@ -3,7 +3,12 @@ import 'package:netwoek/network_exception/network_exceptions.dart';
 
 import '../data/models/trip_model.dart';
 
-abstract class TripRepository{
+abstract class TripRepository {
+  Future<Either<NetworkExceptions, Unit>> goOnline();
+
+  Future<Either<NetworkExceptions, Unit>> goOffline();
+
+  Future<Either<NetworkExceptions, Unit>> goOnBreak();
 
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
     required int tripId,

@@ -13,6 +13,14 @@ class GoOfflineEvent extends TripEvent {}
 
 class GoOnBreakEvent extends TripEvent {}
 
+class StartTripLocationUpdateEvent extends TripEvent {
+  final int tripId;
+  const StartTripLocationUpdateEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
 class NewTripRequestReceivedEvent extends TripEvent {
   final dynamic requestData;
   const NewTripRequestReceivedEvent(this.requestData);
