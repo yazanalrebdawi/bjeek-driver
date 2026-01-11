@@ -1,12 +1,16 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 class ApiUrls {
   ApiUrls._();
-  static final String googleMapKey = "";
+  static final String googleMapKey = dotenv.env['API_KEY'].toString();
 
 
-  static final String domain = "https://micro.bjeek.com";
+  static final String domain = dotenv.env['DOMAIN'].toString();
+
   static final String baseUrl = "$baseUrl/api";
 
   static final String appUrl = "$baseUrl/app";
+  static final String hubUrl = "$baseUrl/trip/hubs/trip";
 
   static final String tripService = "$domain/trip/services/app/Trip";
   static final String driverAvailabilityService = "$domain/trip/services/app/DriverAvailability";

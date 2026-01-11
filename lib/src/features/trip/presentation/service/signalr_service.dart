@@ -17,7 +17,7 @@ class SignalRService {
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
 
 
-  final String _hubUrl = "${ApiUrls.domain}/signalr-hub"; 
+  final String _hubUrl = ApiUrls.hubUrl;
 
   SignalRService({required this.locationService});
 
