@@ -4,12 +4,23 @@ class ApiUrls {
 
 
   static final String domain = "https://micro.bjeek.com";
-  static final String baseUrl = "$baseUrl/api";
+  static final String baseUrl = "$domain/api";
 
   static final String appUrl = "$baseUrl/app";
 
   static final String tripService = "$domain/trip/services/app/Trip";
+  static final String otpService = "$appUrl/otp";
 
+
+
+  //>>>>>>>>>>>>>>>AUTH<<<<<<<<<<<<<<<<
+  ///
+
+  static final String connectToken = "$domain/connect/token";
+  static final String sendOtp = "$otpService/send-otp";
+  static final String getOtp =  "$otpService/otp";
+
+  //>>>>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<
 
   static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
   static final String startTrip ="$tripService/StartTrip";

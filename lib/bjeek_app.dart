@@ -1,3 +1,4 @@
+import 'package:bot_toast/bot_toast.dart';
 import 'package:driver_app/src/core/routes/routes_config.dart';
 import 'package:driver_app/src/core/theme/theme.dart';
 import 'package:driver_app/src/core/utils/translation_loader.dart';
@@ -23,7 +24,7 @@ class BjeekApp extends StatelessWidget {
           child: Builder(
               builder: (context) {
                 return MaterialApp.router(
-                 // builder: BotToastInit(),
+                  builder: BotToastInit(),
                   theme:   AppTheme.lightTheme(),
                   debugShowCheckedModeBanner: false,
                   title: 'Bjeek App',
