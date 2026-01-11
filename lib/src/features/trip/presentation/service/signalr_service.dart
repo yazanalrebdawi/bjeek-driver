@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
 class SignalRService {
@@ -29,23 +30,23 @@ class SignalRService {
         .build();
 
     _hubConnection?.onclose(({error}) {
-      print("SignalR Connection Closed: $error");
+      printRed("SignalR Connection Closed: $error");
     });
 
 
     _hubConnection?.onreconnecting(({error}) {
-      print("SignalR Reconnecting: $error");
+      printGreen("SignalR Reconnecting: $error");
     });
 
     _hubConnection?.onreconnected(({connectionId}) {
-      print("SignalR Reconnected: $connectionId");
+      printGreen("SignalR Reconnected: $connectionId");
     });
 
     await startConnection();
   }
 
   void enableRequestListening() {
-    print("SignalR: Enabling Request Listening");
+    printBlue("SignalR: Enabling Request Listening");
     _hubConnection?.on("RecieveNewRequest", (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         _newRequestController.add(arguments.first);
@@ -60,7 +61,7 @@ class SignalRService {
   }
 
   void disableRequestListening() {
-    print("SignalR: Disabling Request Listening");
+    printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("RecieveNewRequest");
     _hubConnection?.off("RequestCancelled");
   }
@@ -69,9 +70,9 @@ class SignalRService {
     if (_hubConnection?.state == HubConnectionState.Disconnected) {
       try {
         await _hubConnection?.start();
-        print("SignalR Connected");
+        printGreen("SignalR Connected");
       } catch (e) {
-        print("SignalR Connection Error: $e");
+        printRed("SignalR Connection Error: $e");
       }
     }
   }
@@ -84,9 +85,7 @@ class SignalRService {
     }
   }
   
-  // Location Updates Logic
   void startLocationUpdates({int? tripId}) {
-    // Cancel existing subscription if any to avoid duplicates
     _locationSubscription?.cancel();
     
     print("SignalR: Starting Location Updates with tripId: $tripId");
@@ -115,11 +114,10 @@ class SignalRService {
         args: [lat, lng, ?tripId]
       );
     } catch (e) {
-      print("Error sending location update: $e");
+      printRed("Error sending location update: $e");
     }
   }
 
-  // General invoke method
   Future<void> invoke(String methodName, {List<Object>? args}) async {
     await _hubConnection?.invoke(methodName, args: args);
   }

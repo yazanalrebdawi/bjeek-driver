@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:driver_app/src/features/trip/domain/driver_availability_usecase.dart';
 
 import '../../domain/usecase.dart';
 import '../service/signalr_service.dart';
@@ -21,7 +20,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     required this.signalRService,
   }) : super(TripInitial()) {
     
-    // Subscribe to streams, but signalRService won't emit unless enabled
     _newRequestSubscription = signalRService.onNewRequest.listen((data) {
       add(NewTripRequestReceivedEvent(data));
     });
@@ -41,17 +39,14 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
     emit(TripLoading());
     
-    // Ensure SignalR is initialized
     await signalRService.initSignalR();
 
     final result = await tripUseCase.goOnline();
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
-        // 1. Listen to events
         signalRService.enableRequestListening();
         
-        // 2. Start location updates with null tripId (Online but no trip yet)
         signalRService.startLocationUpdates(tripId: null);
         
         emit(DriverOnline());
@@ -65,7 +60,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
-        // Stop listening and updates
         signalRService.disableRequestListening();
         signalRService.stopLocationUpdates();
         emit(DriverOffline());
@@ -79,7 +73,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
-        // Stop listening and updates
         signalRService.disableRequestListening();
         signalRService.stopLocationUpdates();
         emit(DriverOnBreak());
@@ -88,7 +81,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   }
 
   void _onStartTripLocationUpdate(StartTripLocationUpdateEvent event, Emitter<TripState> emit) {
-    // When driver gets a trip, update the location service with tripId
     signalRService.startLocationUpdates(tripId: event.tripId);
   }
 

@@ -1,3 +1,7 @@
+import 'package:driver_app/src/features/trip/data/data_source/remote_data_source.dart';
+import 'package:driver_app/src/features/trip/data/repository_impl/repository_impl.dart';
+import 'package:driver_app/src/features/trip/domain/repository.dart';
+import 'package:driver_app/src/features/trip/domain/usecase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:netwoek/network.dart';
@@ -8,10 +12,6 @@ import '../../features/trip/presentation/service/signalr_service.dart';
 import '../domain/api/domain_manager.dart';
 import '../services/location_service/location_cubit.dart';
 import '../services/location_service/location_service.dart';
-import 'package:driver_app/src/features/trip/data/data_source/driver_availability_remote_data_source.dart';
-import 'package:driver_app/src/features/trip/data/repository_impl/driver_availability_repository_impl.dart';
-import 'package:driver_app/src/features/trip/domain/driver_availability_repository.dart';
-import 'package:driver_app/src/features/trip/domain/driver_availability_usecase.dart';
 final di = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -32,15 +32,15 @@ Future<void> initDependencies() async {
   di.registerFactory(() => LocationCubit(di<LocationService>()));
 
   //>>>>>>>>>>>>>>>>>>>> Driver Availability <<<<<<<<<<<<<<<<<<<<<<
-  di.registerLazySingleton<DriverAvailabilityRemoteDataSource>(
-      () => DriverAvailabilityRemoteDataSourceImpl(api: di(), callManager: di()));
-  di.registerLazySingleton<DriverAvailabilityRepository>(
-      () => DriverAvailabilityRepositoryImpl(remoteDataSource: di()));
-  di.registerLazySingleton<DriverAvailabilityUseCase>(
-      () => DriverAvailabilityUseCase(repository: di()));
+  di.registerLazySingleton<TripRemoteDataSource>(
+      () => TripRemoteDataSourceImpl(api: di(), callManager: di()));
+  di.registerLazySingleton<TripRepository>(
+      () => TripRepositoryImpl(tripRemoteDataSource: di()));
+  di.registerLazySingleton<TripUseCase>(
+      () => TripUseCase(tripRepository: di()));
       
   di.registerFactory(() => TripBloc(
-    driverAvailabilityUseCase: di(), 
+      tripUseCase: di(),
     signalRService: di()
   ));
 }
