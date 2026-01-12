@@ -55,9 +55,10 @@ class SignalRService {
 
   void enableRequestListening() {
     printBlue("SignalR: Enabling Request Listening");
-    _hubConnection?.on("RecieveNewRequest", (arguments) {
+    _hubConnection?.on("ReceiveNewRequest", (arguments) {
       printGreen('============== argument enable request $arguments');
       if (arguments != null && arguments.isNotEmpty) {
+       printGreen('============== ddddd request $arguments');
         _newRequestController.add(arguments.first);
       }
     });
@@ -71,7 +72,7 @@ class SignalRService {
 
   void disableRequestListening() {
     printBlue("SignalR: Disabling Request Listening");
-    _hubConnection?.off("RecieveNewRequest");
+    _hubConnection?.off("ReceiveNewRequest");
     _hubConnection?.off("RequestCancelled");
   }
 
