@@ -7,10 +7,10 @@ class ApiUrls {
 
   static final String domain = dotenv.env['DOMAIN'].toString();
 
-  static final String baseUrl = "$baseUrl/api";
+  static final String baseUrl = "$domain/api";
 
   static final String appUrl = "$baseUrl/app";
-  static final String hubUrl = "$baseUrl/trip/hubs/trip";
+  static final String hubUrl = "$domain/trip/hubs/trip";
 
   static final String tripService = "$domain/trip/services/app/Trip";
   static final String otpService = "$appUrl/otp";

@@ -8,12 +8,13 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
+import '../../features/trip/pages/map_page.dart';
 import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {
   AppRoutes._();
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.loginPage,
+    initialLocation: RoutesPath.mapPage,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
@@ -22,6 +23,12 @@ class AppRoutes {
         },
       ),
 
+      GoRoute(
+        path: RoutesPath.mapPage,
+        builder: (BuildContext context, GoRouterState state) {
+          return MapPage();
+        },
+      ),
 
       //>>>>>>>>>>>>>>>>>Auth<<<<<<<<<<<<<<<<<<<<
       ShellRoute(

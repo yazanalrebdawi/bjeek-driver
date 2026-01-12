@@ -18,8 +18,11 @@ abstract class TripRemoteDataSource {
     required num dropOffLatitude,
     required num dropOffLongitude,
   });
+
   Future<Either<NetworkExceptions, Unit>> goOnline();
+
   Future<Either<NetworkExceptions, Unit>> goOffline();
+
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
 }
 
@@ -32,16 +35,14 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   @override
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
     required int tripId,
-  }) async{
+  }) async {
     return await callManager.callForEmptyResponse(
-        apiMethod: ()=>api.post(
-          ApiRequest(
-              url: ApiUrls.arriveAtPickupPoint,
-              params: {
-                "tripId":tripId
-              }
-          )
-        )
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.arriveAtPickupPoint,
+          params: {"tripId": tripId},
+        ),
+      ),
     );
   }
 
@@ -53,30 +54,27 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   }) async {
     return await callManager.callFor<TripModel>(
       apiMethod: () => api.post(
-          ApiRequest(
-              url: ApiUrls.completeTrip,
-              body: {
-                "tripId": tripId,
-                "dropoffLatitude": dropOffLatitude,
-                "dropoffLongitude": dropOffLongitude
-              }
-          )),
+        ApiRequest(
+          url: ApiUrls.completeTrip,
+          body: {
+            "tripId": tripId,
+            "dropoffLatitude": dropOffLatitude,
+            "dropoffLongitude": dropOffLongitude,
+          },
+        ),
+      ),
       fromJSon: (json) => TripModel.fromJson(json),
     );
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})
-  async{
+  Future<Either<NetworkExceptions, Unit>> startTrip({
+    required int tripId,
+  }) async {
     return await callManager.callForEmptyResponse(
-        apiMethod: ()=>api.post(
-            ApiRequest(
-                url: ApiUrls.startTrip,
-                params: {
-                  "tripId":tripId
-                }
-            )
-        )
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.startTrip, params: {"tripId": tripId}),
+      ),
     );
   }
 
@@ -84,7 +82,10 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> goOnline() async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOnline),
+        ApiRequest(
+          url: ApiUrls.goOnline,
+          body: {"currentLatitude": 33.522424, "currentLongitude": 36.310273},
+        ),
       ),
     );
   }
@@ -92,18 +93,14 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   @override
   Future<Either<NetworkExceptions, Unit>> goOffline() async {
     return await callManager.callForEmptyResponse(
-      apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOffline),
-      ),
+      apiMethod: () => api.post(ApiRequest(url: ApiUrls.goOffline)),
     );
   }
 
   @override
   Future<Either<NetworkExceptions, Unit>> goOnBreak() async {
     return await callManager.callForEmptyResponse(
-      apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOnBreak),
-      ),
+      apiMethod: () => api.post(ApiRequest(url: ApiUrls.goOnBreak)),
     );
   }
 }

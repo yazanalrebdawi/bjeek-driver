@@ -4,6 +4,8 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
+String token = '1LaiZzQyWt9VGXNU-FQ-zxR_iKLYyCOoh8cd2TC0ITY';
+
 class SignalRService {
   final LocationService locationService;
   HubConnection? _hubConnection;
@@ -23,31 +25,38 @@ class SignalRService {
 
   Future<void> initSignalR() async {
     if (_hubConnection != null) return;
+    print('=============== 1 =====================');
 
     _hubConnection = HubConnectionBuilder()
-        .withUrl(_hubUrl)
+        .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => token))
         .withAutomaticReconnect()
         .build();
+    print('=============== 2 =====================');
 
     _hubConnection?.onclose(({error}) {
       printRed("SignalR Connection Closed: $error");
     });
+    print('=============== 3 =====================');
 
 
     _hubConnection?.onreconnecting(({error}) {
       printGreen("SignalR Reconnecting: $error");
     });
+    print('=============== 4 =====================');
 
     _hubConnection?.onreconnected(({connectionId}) {
       printGreen("SignalR Reconnected: $connectionId");
     });
+    print('=============== 5 =====================');
 
     await startConnection();
+    print('=============== 6 =====================');
   }
 
   void enableRequestListening() {
     printBlue("SignalR: Enabling Request Listening");
     _hubConnection?.on("RecieveNewRequest", (arguments) {
+      printGreen('============== argument enable request $arguments');
       if (arguments != null && arguments.isNotEmpty) {
         _newRequestController.add(arguments.first);
       }
@@ -69,6 +78,7 @@ class SignalRService {
   Future<void> startConnection() async {
     if (_hubConnection?.state == HubConnectionState.Disconnected) {
       try {
+        print('=============== 7 =================');
         await _hubConnection?.start();
         printGreen("SignalR Connected");
       } catch (e) {
@@ -88,11 +98,13 @@ class SignalRService {
   void startLocationUpdates({int? tripId}) {
     _locationSubscription?.cancel();
     
-    print("SignalR: Starting Location Updates with tripId: $tripId");
+    printBlue("SignalR: Starting Location Updates with tripId: $tripId");
     
-    _locationSubscription = locationService.trackForDriving().listen((location) {
+    _locationSubscription = locationService.trackForDriving().listen((location) async  {
+      printGreen('========== location is $location');
        if (_hubConnection?.state == HubConnectionState.Connected) {
-         _invokeUpdateDriverLocation(
+         printBlue('======== hub connection in location ${location.latitude} , ${location.longitude} =================');
+         await _invokeUpdateDriverLocation(
            location.latitude, 
            location.longitude, 
            tripId
@@ -108,9 +120,11 @@ class SignalRService {
   }
 
   Future<void> _invokeUpdateDriverLocation(double lat, double lng, int? tripId) async {
+      printBlue('=============== here invoke update location =================');
     try {
+      printBlue("============= data is $lat, $lng, $tripId ====================");
       await _hubConnection?.invoke(
-        "UpdateDriverLocation", 
+        "UpdateDriverLocation",
         args: [lat, lng, ?tripId]
       );
     } catch (e) {
