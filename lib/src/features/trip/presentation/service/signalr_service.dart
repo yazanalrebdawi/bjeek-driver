@@ -125,15 +125,12 @@ class SignalRService {
       printBlue("============= data is $lat, $lng, $tripId ====================");
       await _hubConnection?.invoke(
         "UpdateDriverLocation",
-        args: [lat, lng, ?tripId]
+        args: [lat.toString(), lng.toString(), tripId != null ? tripId.toString() : 'null'],
       );
+
     } catch (e) {
       printRed("Error sending location update: $e");
     }
-  }
-
-  Future<void> invoke(String methodName, {List<Object>? args}) async {
-    await _hubConnection?.invoke(methodName, args: args);
   }
   
   void dispose() {
