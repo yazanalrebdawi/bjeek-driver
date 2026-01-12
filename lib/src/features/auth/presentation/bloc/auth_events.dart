@@ -2,10 +2,10 @@ import 'package:equatable/equatable.dart';
 
 abstract class AuthEvents extends Equatable {}
 
-class getOtpEvent extends AuthEvents {
+class GetOtpEvent extends AuthEvents {
   final String phoneNumber;
 
-  getOtpEvent({required this.phoneNumber});
+  GetOtpEvent({required this.phoneNumber});
 
   @override
   List<Object?> get props => [];
@@ -21,20 +21,19 @@ class LoginEvent extends AuthEvents {
 }
 
 class SignUpEvent extends AuthEvents {
-  final String phoneNumber, code, cityId;
-  final String ? nationalId, iqamaNumber, passport;
+  final String phoneNumber,fullName, code, cityId,docType, documentNumber;
 
   SignUpEvent({
+    required this.fullName,
     required this.phoneNumber,
     required this.code,
     required this.cityId,
-    this.passport,
-    this.iqamaNumber,
-    this.nationalId
+    required this.docType,
+    required this.documentNumber
   });
 
   @override
-  List<Object?> get props => [phoneNumber, code];
+  List<Object?> get props => [phoneNumber,fullName, code,cityId,docType,documentNumber];
 }
 
 class SendOtpEvent extends AuthEvents {
@@ -45,4 +44,15 @@ class SendOtpEvent extends AuthEvents {
 
   @override
   List<Object?> get props => [phoneNumber];
+}
+
+class GetAllCityEvent extends AuthEvents{
+
+  final String ? keyword;
+
+  GetAllCityEvent({this.keyword});
+
+  @override
+  List<Object?> get props => [keyword];
+
 }

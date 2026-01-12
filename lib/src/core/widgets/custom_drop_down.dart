@@ -1,0 +1,149 @@
+import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../theme/app_borders.dart';
+import '../theme/app_colors.dart';
+
+
+class CustomDropdown extends StatefulWidget {
+  const CustomDropdown({
+    super.key,
+    required this.items,
+    required this.onChanged,
+    this.label,
+    this.hintText,
+    this.currentValue,
+    this.onTap,
+    this.suffixIcon,
+    this.prefixIcon,
+    this.readOnly = false,
+    this.validator,
+    this.borderRadius = 15.0,
+    this.borderColor = AppColors.primary500,
+    this.fillColor,
+    this.filled = true,
+    this.outlineInputBorder,
+    this.errorInputBorder,
+  });
+
+  final dynamic items;
+
+  final String? label;
+  final String? hintText;
+  final String? currentValue;
+
+  final Function(String value) onChanged;
+  final VoidCallback? onTap;
+
+  final IconData? suffixIcon;
+  final IconData? prefixIcon;
+
+  final String? Function(String?)? validator;
+
+  final bool filled;
+  final bool readOnly;
+
+  final double borderRadius;
+  final Color borderColor;
+  final Color? fillColor;
+
+  final OutlineInputBorder? outlineInputBorder;
+  final OutlineInputBorder? errorInputBorder;
+
+  @override
+  State<CustomDropdown> createState() => _CustomDropdownState();
+}
+
+class _CustomDropdownState extends State<CustomDropdown> {
+  String? _currentValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentValue = widget.currentValue;
+  }
+
+  List<DropdownItem> _normalizeItems() {
+    // Map case
+    if (widget.items is Map) {
+      return (widget.items as Map).entries.map((e) {
+        return DropdownItem(
+          value: e.key.toString(),
+          label: e.value.toString(),
+        );
+      }).toList();
+    }
+
+    // List<String> case
+    if (widget.items is List<String>) {
+      return (widget.items as List<String>)
+          .map((e) => DropdownItem(value: e, label: e))
+          .toList();
+    }
+
+    // List<Model> case (expects id + name)
+    if (widget.items is List) {
+      return (widget.items as List).map((e) {
+        return DropdownItem(
+          value: e.id.toString(),
+          label: e.name.toString(),
+        );
+      }).toList();
+    }
+
+    return [];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _normalizeItems();
+
+    return DropdownButtonFormField<String>(
+      dropdownColor: AppColors.white,
+      menuMaxHeight: 300.h,
+
+      style: AppTextStyles.getRegularStyle(color: AppColors.black500),
+      value: items.any((e) => e.value == _currentValue)
+          ? _currentValue
+          : null,
+      onChanged: widget.readOnly || items.isEmpty
+          ? null
+          : (value) {
+        if (value != null) {
+          setState(() => _currentValue = value);
+          widget.onChanged(value);
+        }
+      },
+      validator: widget.validator,
+      hint: widget.hintText != null
+          ? Text(widget.hintText!, style: AppTextStyles.getLightStyle())
+          : null,
+      decoration: InputDecoration(
+        hintText: widget.label,
+        hintStyle: AppTextStyles.getMediumStyle(color: AppColors.grey),
+        filled: widget.filled,
+        fillColor: widget.fillColor ?? AppColors.grey500,
+        border: widget.outlineInputBorder ?? AppBorders.defaultBorderFields(),
+        errorBorder: widget.errorInputBorder ?? AppBorders.errorBorder(),
+      ),
+      items: items
+          .map(
+            (e) => DropdownMenuItem<String>(
+          value: e.value,
+          child: Text(e.label),
+        ),
+      )
+          .toList(),
+    );
+  }
+}
+
+class DropdownItem {
+  final String value;
+  final String label;
+
+  DropdownItem({
+    required this.value,
+    required this.label,
+  });
+}

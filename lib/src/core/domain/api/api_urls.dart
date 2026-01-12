@@ -9,8 +9,9 @@ class ApiUrls {
   static final String appUrl = "$baseUrl/app";
 
   static final String tripService = "$domain/trip/services/app/Trip";
-  static final String otpService = "$appUrl/otp";
+  static final String cityService = "$domain/trip/services/app/City";
 
+  static final String otpService = "$appUrl/otp";
 
 
   //>>>>>>>>>>>>>>>AUTH<<<<<<<<<<<<<<<<
@@ -25,6 +26,9 @@ class ApiUrls {
   static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
   static final String startTrip ="$tripService/StartTrip";
   static final String completeTrip ="$tripService/CompleteTrip";
+
+  //>>>>>>>>>>>city<<<<<<<<<<<<<<<<<<<
+  static final String getAllCity ="$cityService/GetAll";
 
 
 

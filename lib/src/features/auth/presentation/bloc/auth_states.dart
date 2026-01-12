@@ -69,3 +69,19 @@ class SuccessSendOtpState extends AuthStates {
 
   SuccessSendOtpState(this.processType);
 }
+
+//---------------- all city ---------------
+
+
+class LoadingGetAllCityState extends AuthStates {}
+
+class ErrorGetAllCityState extends AuthStates {
+  final String message;
+
+  ErrorGetAllCityState({required this.message});
+}
+
+class SuccessGetAllCityState extends AuthStates {
+
+  SuccessGetAllCityState();
+}

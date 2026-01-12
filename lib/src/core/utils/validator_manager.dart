@@ -115,6 +115,43 @@ class ValidatorManager {
   }
 
 
+  /// ================= KSA =================
+  static String? documentNumberKSA(
+      String? value,
+      String? type,
+      ) {
+    if (value == null || value.isEmpty) {
+      return "required_field".tr();
+    }
+
+    switch (type) {
+      case "national_id":
+        if (!AppRegex.saudiNationalId.hasMatch(value)) {
+          return "invalid_national_id".tr();
+        }
+        break;
+
+      case "iqama_number":
+        if (!AppRegex.saudiIqama.hasMatch(value)) {
+          return "invalid_iqama".tr();
+        }
+        break;
+
+      case "passport":
+        if (!AppRegex.passport.hasMatch(value)) {
+          return  "invalid_passport".tr();
+        }
+        break;
+
+      default:
+        return "select_document_type".tr();
+    }
+
+    return null;
+  }
+
+
+
   static String? notBiggerThan(
       String? value,
       double maxValue, {
@@ -153,7 +190,17 @@ class AppRegex {
   /// Phone
   final RegExp phone = RegExp(r'^\d{10}$');
   final RegExp saudiPhone = RegExp(r'^(?:\+966|966|0)?5[0-9]{8}$');
-  final RegExp number = RegExp(r'^\d+(\.\d+)?$');
+
+  /// Numbers
+  static final RegExp number = RegExp(r'^\d+$');
+
+  /// Saudi IDs
+  static final RegExp saudiNationalId = RegExp(r'^1\d{9}$');
+  static final RegExp saudiIqama = RegExp(r'^2\d{9}$');
+
+  /// Passport
+  static final RegExp passport =
+  RegExp(r'^[A-Za-z0-9]{6,9}$');
 
   /// Password
   final RegExp upperCase = RegExp(r'[A-Z]');

@@ -1,3 +1,5 @@
+import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
+import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +29,7 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => AuthBloc(authUseCase: di<AuthUseCase>()),
+            create: (_) => AuthBloc(authUseCase: di<AuthUseCase>())..add(GetAllCityEvent()),
             child: child,
           );
         },
@@ -54,8 +56,8 @@ class AppRoutes {
           GoRoute(
             path: RoutesPath.signupOtpPage,
             builder: (BuildContext context, GoRouterState state) {
-              String phoneNumber = state.extra as String;
-              return SignupOtpScreen(phoneNumber: phoneNumber,);
+              SignupEntity entity = state.extra as SignupEntity;
+              return SignupOtpScreen(signupEntity: entity,);
             },
           ),
         ],

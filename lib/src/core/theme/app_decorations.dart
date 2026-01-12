@@ -9,7 +9,7 @@ class AppDecorations {
     gradient: const LinearGradient(
       colors: [
         AppColors.primary600,
-        AppColors.primary300,
+        AppColors.primary400,
         AppColors.primary500,
         AppColors.primary600,
         AppColors.primary700,

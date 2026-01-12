@@ -41,6 +41,7 @@ class AppTheme {
           textStyle: AppTextStyles.getMediumStyle(),
         ),
       ),
+      dropdownMenuTheme: DropdownMenuThemeData()
     );
   }
 }
