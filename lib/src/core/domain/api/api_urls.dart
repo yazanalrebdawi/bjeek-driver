@@ -13,7 +13,19 @@ class ApiUrls {
   static final String hubUrl = "$baseUrl/trip/hubs/trip";
 
   static final String tripService = "$domain/trip/services/app/Trip";
+  static final String otpService = "$appUrl/otp";
   static final String driverAvailabilityService = "$domain/trip/services/app/DriverAvailability";
+
+
+
+  //>>>>>>>>>>>>>>>AUTH<<<<<<<<<<<<<<<<
+  ///
+
+  static final String connectToken = "$domain/connect/token";
+  static final String sendOtp = "$otpService/send-otp";
+  static final String getOtp =  "$otpService/otp";
+
+  //>>>>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<
 
   static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
   static final String startTrip ="$tripService/StartTrip";

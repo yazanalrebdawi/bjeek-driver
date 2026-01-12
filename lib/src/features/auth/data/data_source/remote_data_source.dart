@@ -1,0 +1,107 @@
+import 'package:dartz/dartz.dart';
+import 'package:netwoek/network/api/api.dart';
+import 'package:netwoek/network/api/api_call_manager.dart';
+import 'package:netwoek/network/api/response_and_requests/api_request.dart';
+import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../../../../core/domain/api/api_urls.dart';
+import '../models/auth_model.dart';
+
+abstract class AuthRemoteDataSource {
+  Future<Either<NetworkExceptions, AuthModel>> connectToken({
+    required String phoneNumber,
+    required String code,
+    String ? cityId,
+    String ? nationalId,
+    String ? iqamaNumber,
+    String ? passport,
+  });
+
+  Future<Either<NetworkExceptions, void>> sendOtp({
+    required String phoneNumber,
+    required int    processType,
+  });
+
+  Future<Either<NetworkExceptions, String>> getOtp({
+    required String phoneNumber,
+  });
+}
+
+class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
+  final API api;
+  final APICallManager callManager;
+
+  AuthRemoteDataSourceImpl({required this.api, required this.callManager});
+
+  @override
+  Future<Either<NetworkExceptions, void>> sendOtp({
+    required String phoneNumber,
+    required int processType,
+  }) async {
+    try {
+      final response = await api.post(
+        ApiRequest(
+          url: ApiUrls.sendOtp,
+          body: {
+            "phoneNumber": phoneNumber,
+            "processType": processType
+          },
+        ),
+      );
+      if (response.statusCode == 204) {
+        return const Right(unit);
+      } else {
+        throw NetworkExceptions.handleResponse(response);
+      }
+    }
+    on NetworkExceptions catch (e) {
+      return left(NetworkExceptions.getException(e));
+    }
+  }
+
+  @override
+  Future<Either<NetworkExceptions, String>> getOtp({
+    required String phoneNumber,
+  }) async {
+    return await callManager.callForPrimitive<String>(
+      apiMethod: () =>
+          api.get(
+            ApiRequest(
+                url: ApiUrls.getOtp, params: {"phoneNumber": phoneNumber}),
+          ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, AuthModel>> connectToken({
+    required String phoneNumber,
+    required String code,
+    String ? cityId,
+    String ? nationalId,
+    String ? iqamaNumber,
+    String ? passport
+  }) async {
+    return await callManager.callFor<AuthModel>(
+      apiMethod: () =>
+          api.post(
+              ApiRequest(
+                  url: ApiUrls.connectToken,
+                  headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                  },
+                  body: {
+                    "phone_number": phoneNumber,
+                    "code": code,
+                    "city_id": cityId,
+                    if(nationalId!=null) "national_id": nationalId,
+                    if(iqamaNumber!=null)"iqama_number": iqamaNumber,
+                    if(passport!=null)"passport": passport,
+                    "grant_type": "phone_otp",
+                    "client_id": "Flutter_Mobile_Client",
+                    "scope" : "AuthService openid offline_access",
+                    "user_type" :"driver",
+                  }
+              )),
+      fromJSon: (Map<String, dynamic> fromJSon) => AuthModel.fromJson(fromJSon),
+    );
+  }
+}

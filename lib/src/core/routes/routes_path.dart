@@ -1,4 +1,11 @@
 class RoutesPath {
   RoutesPath._();
   static String splashPage = '/splash-page';
+
+
+  //>>>>>>>>>>>>Auth<<<<<<<<<<<<<<<<<<<
+  static String signUpPage = '/signup-page';
+  static String loginPage = '/login-page';
+  static String loginOtpPage = '/login-otp-page';
+  static String signupOtpPage = '/signup-otp-page';
 }

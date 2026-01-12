@@ -1,11 +1,12 @@
 {
+  "login": "تسجيل الدخول",
   "add_phone_number": "أدخل رقم الهاتف الخاص بك",
   "full_name": "الاسم الكامل",
   "city": "المدينة",
   "add_otp": "أدخل رمز التحقق المكوّن من 5 أرقام المرسل إلى {number}",
   "do_not_have_account": "ليس لديك حساب ؟",
   "create_it_now": "سجل الآن",
-  "continue": "المتابعة",
+  "continue": "متابعة",
   "back": "رجوع",
   "or": "أو",
   "google_continue": "المتابعة عبر Gmail",
