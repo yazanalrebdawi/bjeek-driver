@@ -18,6 +18,9 @@ abstract class APICallManager {
 
   Future<Either<NetworkExceptions, T>> callForPrimitive<T>(
       {required Future<ApiResponse> Function() apiMethod});
+
+
+  Future<Either<NetworkExceptions, Unit>> callForEmptyResponse({required Future<ApiResponse<dynamic>> Function() apiMethod});
 }
 
 class APICallManagerImpl implements APICallManager {
@@ -78,6 +81,23 @@ class APICallManagerImpl implements APICallManager {
       return Left(NetworkExceptions.getException(error));
     }
   }
+
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> callForEmptyResponse({required Future<ApiResponse<dynamic>> Function() apiMethod})async {
+    try {
+      final response = await apiMethod();
+
+      if (response.success == true) {
+        return const Right(unit);
+      } else {
+        throw NetworkExceptions.handleResponse(response);
+      }
+    } catch (error) {
+      return Left(NetworkExceptions.getException(error));
+    }
+  }
+
 
 
 

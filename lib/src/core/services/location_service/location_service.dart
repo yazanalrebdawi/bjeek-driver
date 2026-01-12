@@ -1,14 +1,14 @@
 import 'package:geolocator/geolocator.dart';
-import '../../domain/model/app_location_model.dart';
+import '../../domain/models/app_location_model.dart';
 
 abstract class LocationService {
   Stream<AppLocation> trackEverySixMinutes();
+  Stream<AppLocation> trackForDriving();
 }
 
-
-
 class GeolocatorLocationService implements LocationService {
-  static const _interval = Duration(minutes: 6);
+  static const _intervalSixMinutes = Duration(minutes: 6);
+  static const _intervalThreeSeconds = Duration(seconds: 3);
 
   @override
   Stream<AppLocation> trackEverySixMinutes() async* {
@@ -25,7 +25,27 @@ class GeolocatorLocationService implements LocationService {
         timestamp: DateTime.now(),
       );
 
-      await Future.delayed(_interval);
+      await Future.delayed(_intervalSixMinutes);
+    }
+  }
+
+  @override
+  Stream<AppLocation> trackForDriving() async* {
+    await _ensurePermission();
+
+   
+    while (true) {
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      yield AppLocation(
+        latitude: position.latitude,
+        longitude: position.longitude,
+        timestamp: DateTime.now(),
+      );
+
+      await Future.delayed(_intervalThreeSeconds);
     }
   }
 

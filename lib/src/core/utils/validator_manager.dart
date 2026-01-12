@@ -4,142 +4,161 @@ import 'package:netwoek/extensions/string_extension.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-class ValidateManager {
-  static String? validateEmail(String? value, BuildContext context) {
+import 'package:easy_localization/easy_localization.dart';
+import 'package:netwoek/extensions/string_extension.dart';
+
+class ValidatorManager {
+  ValidatorManager._();
+
+  static final _regex = AppRegex();
+
+  /// ================= EMAIL =================
+  static String? email(String? value) {
     if (!value.nullValidate()) {
       return 'validate_null'.tr();
-    } else if (!value.emailValidate()) {
+    }
+    if (!_regex.email.hasMatch(value!)) {
       return 'email_error_message'.tr();
-    } else {
-      return null;
     }
+    return null;
   }
 
-  static String? validatePhone(
-    String? value,
-    BuildContext context, [
-    bool canTakeNull = false,
-  ]) {
-    num? phone = num.tryParse(
-      canTakeNull
-          ? (value == null || value.isEmpty ? "0" : value)
-          : (value ?? ""),
-    );
-    if (!value.nullValidate() && (value?.isEmpty ?? true) && !canTakeNull) {
-      return 'validate_null'.tr();
-    } else if (phone == null) {
-      return 'un_valid_phone_number'.tr();
-    } else {
-      return null;
-    }
-  }
-
-  static String? validateConfirmPassword(
-    String? value,
-    String? value2,
-    BuildContext context,
-  ) {
-    if (value.nullValidate() &&
-        (value?.isNotEmpty ?? false) &&
-        value2.nullValidate() &&
-        (value2?.isNotEmpty ?? false)) {
-      if (value == value2) {
-        return null;
-      }
-      return 'enter identical values'.tr();
-    } else {
+  /// ================= PASSWORD =================
+  static String? password(String? value, {int minLength = 6}) {
+    if (!value.nullValidate()) {
       return 'validate_null'.tr();
     }
-  }
-
-  static String? validatePassword(String? value, BuildContext context) {
-    if (!value.nullValidate() && (value?.isEmpty ?? true)) {
-      return 'validate_null'.tr();
-    } else if (value!.length < 6) {
+    if (value!.length < minLength) {
       return 'password_short'.tr();
-    } else {
-      return null;
     }
+    return null;
   }
 
-  static validateNumber(
-    String? value,
-    BuildContext context, [
-    bool canTakeNull = false,
-    double minimumValue = double.minPositive,
-    double maximumValue = double.maxFinite,
-  ]) {
-    num? phone = num.tryParse(
-      (value ?? "").isEmpty
-          ? canTakeNull
-                ? '0'
-                : ''
-          : value ?? "",
-    );
-    if (!value.nullValidate() && (value?.isEmpty ?? true)) {
-      return canTakeNull ? null : 'validate_null'.tr();
-    } else if (phone == null) {
-      return 'not_a_number'.tr();
-    } else if (phone < minimumValue || phone > maximumValue) {
-      return "must be between $minimumValue and $maximumValue".tr();
-    } else {
-      return null;
+  static String? confirmPassword(String? password, String? confirmPassword) {
+    if (!password.nullValidate() || !confirmPassword.nullValidate()) {
+      return 'validate_null'.tr();
     }
+    if (password != confirmPassword) {
+      return 'enter identical values'.tr();
+    }
+    return null;
   }
 
-  static validateNumbersNotBiggerThan(
-    String? value,
-    BuildContext context,
-    double secondNumber, [
-    bool canTakeNull = false,
-    double minimumValue = double.negativeInfinity,
-    double maximumValue = double.infinity,
-  ]) {
-    num? number = num.tryParse(
-      (value ?? "").isEmpty
-          ? canTakeNull
-                ? '0'
-                : ''
-          : value ?? "",
-    );
-    if (!value.nullValidate() && (value?.isEmpty ?? true)) {
-      return canTakeNull ? null : 'validate_null'.tr();
-    } else if (number == null) {
-      return 'not_a_number'.tr();
-    } else if (number < minimumValue || number > maximumValue) {
-      return "${'the_value_must_be'.tr()} $minimumValue , $maximumValue";
-    } else if (number > secondNumber) {
-      return "${'the_number_must\'t_be_bigger_than'.tr()} $secondNumber";
-    } else {
-      return null;
+  /// ================= PHONE =================
+  static String? phone(String? value, {bool allowNull = false}) {
+    if (!value.nullValidate()) {
+      return allowNull ? null : 'validate_null'.tr();
     }
+
+    final number = num.tryParse(value!);
+    if (number == null) {
+      return 'un_valid_phone_number'.tr();
+    }
+    return null;
   }
 
-  static validateNumbersNotSmallerThan(
-    String? value,
-    BuildContext context,
-    double secondNumber, [
-    bool canTakeNull = false,
-    double minimumValue = double.negativeInfinity,
-    double maximumValue = double.infinity,
-  ]) {
-    num? number = num.tryParse(
-      (value ?? "").isEmpty
-          ? canTakeNull
-                ? '0'
-                : ''
-          : value ?? "",
-    );
-    if (!value.nullValidate() && (value?.isEmpty ?? true)) {
-      return canTakeNull ? null : 'validate_null'.tr();
-    } else if (number == null) {
-      return 'not_a_number'.tr();
-    } else if (number < minimumValue || number > maximumValue) {
-      return "${'the_value_must_be'.tr()} $minimumValue , $maximumValue";
-    } else if (number < secondNumber) {
-      return "${'the_number_must_be_bigger_than'.tr()} $secondNumber";
-    } else {
-      return null;
+  static String? saudiPhone(String? value) {
+    if (!value.nullValidate()) {
+      return 'saudi_phone_required'.tr();
     }
+    if (!_regex.saudiPhone.hasMatch(value!)) {
+      return 'saudi_phone_invalid'.tr();
+    }
+    return null;
   }
+
+  /// ================= NUMBER =================
+  static String? number(
+      String? value, {
+        bool allowNull = false,
+        double min = double.negativeInfinity,
+        double max = double.infinity,
+      }) {
+    if (!value.nullValidate()) {
+      return allowNull ? null : 'validate_null'.tr();
+    }
+
+    final number = num.tryParse(value!);
+    if (number == null) {
+      return 'not_a_number'.tr();
+    }
+
+    if (number < min || number > max) {
+      return "${'the_value_must_be'.tr()} $min , $max";
+    }
+    return null;
+  }
+
+  /// ================= EMPTY / NUll Value =================
+
+  static String? requiredField(String? value,String filedName) {
+    if (value == null || value.trim().isEmpty) {
+      return 'validate_null'.tr(
+        namedArgs: {
+          "field":filedName
+        }
+      );
+    }
+    return null;
+  }
+
+  /// ================= TERMS =================
+
+  static String? requiredAcceptTerms(bool? value) {
+    if (value == null ) {
+      return 'conditions_must_accept'.tr();
+    }
+    if (value != true ) {
+      return 'conditions_must_accept'.tr();
+    }
+    return null;
+  }
+
+
+  static String? notBiggerThan(
+      String? value,
+      double maxValue, {
+        bool allowNull = false,
+      }) {
+    final error = number(value, allowNull: allowNull);
+    if (error != null) return error;
+
+    if (num.parse(value!) > maxValue) {
+      return "${'the_number_must\'t_be_bigger_than'.tr()} $maxValue";
+    }
+    return null;
+  }
+
+  static String? notSmallerThan(
+      String? value,
+      double minValue, {
+        bool allowNull = false,
+      }) {
+    final error = number(value, allowNull: allowNull);
+    if (error != null) return error;
+
+    if (num.parse(value!) < minValue) {
+      return "${'the_number_must_be_bigger_than'.tr()} $minValue";
+    }
+    return null;
+  }
+}
+
+
+class AppRegex {
+  /// Email
+  final RegExp email =
+  RegExp(r'^[\w-\.]+@([\w-]*\.)+[\w-]{2,4}$', caseSensitive: false);
+
+  /// Phone
+  final RegExp phone = RegExp(r'^\d{10}$');
+  final RegExp saudiPhone = RegExp(r'^(?:\+966|966|0)?5[0-9]{8}$');
+  final RegExp number = RegExp(r'^\d+(\.\d+)?$');
+
+  /// Password
+  final RegExp upperCase = RegExp(r'[A-Z]');
+  final RegExp lowerCase = RegExp(r'[a-z]');
+  final RegExp digit = RegExp(r'[0-9]');
+  final RegExp specialChar =
+  RegExp(r'[!@#$%^&*(),.?":{}|<>]');
 }

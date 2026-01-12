@@ -1,0 +1,31 @@
+import 'package:dartz/dartz.dart';
+import 'package:driver_app/src/features/trip/domain/repository.dart';
+import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../data/models/trip_model.dart';
+
+class TripUseCase{
+
+  TripRepository tripRepository;
+
+  TripUseCase({required this.tripRepository});
+
+  Future<Either<NetworkExceptions, Unit>> goOnline() => tripRepository.goOnline();
+
+  Future<Either<NetworkExceptions, Unit>> goOffline() => tripRepository.goOffline();
+
+  Future<Either<NetworkExceptions, Unit>> goOnBreak() => tripRepository.goOnBreak();
+
+  Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
+    required int tripId,
+  })=>tripRepository.arriveAtPickupPoint(tripId: tripId);
+
+  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})=>
+    tripRepository.startTrip(tripId: tripId);
+
+  Future<Either<NetworkExceptions, TripModel>> completeTrip({
+    required int tripId,
+    required num dropOffLatitude,
+    required num dropOffLongitude,
+  })=>tripRepository.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
+
+}
