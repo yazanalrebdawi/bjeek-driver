@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
+import '../../data/models/trip_request_model.dart';
 import '../../domain/usecase.dart';
 import '../service/signalr_service.dart';
 

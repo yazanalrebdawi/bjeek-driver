@@ -22,7 +22,7 @@ class StartTripLocationUpdateEvent extends TripEvent {
 }
 
 class NewTripRequestReceivedEvent extends TripEvent {
-  final dynamic requestData;
+  final TripRequestModel requestData;
   const NewTripRequestReceivedEvent(this.requestData);
 
   @override

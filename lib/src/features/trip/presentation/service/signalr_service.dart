@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
 String token = '1LaiZzQyWt9VGXNU-FQ-zxR_iKLYyCOoh8cd2TC0ITY';
@@ -12,8 +13,8 @@ class SignalRService {
   StreamSubscription? _locationSubscription;
   
 
-  final _newRequestController = StreamController<dynamic>.broadcast();
-  Stream<dynamic> get onNewRequest => _newRequestController.stream;
+  final _newRequestController = StreamController<TripRequestModel>.broadcast();
+  Stream<TripRequestModel> get onNewRequest => _newRequestController.stream;
 
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
@@ -59,7 +60,13 @@ class SignalRService {
       printGreen('============== argument enable request $arguments');
       if (arguments != null && arguments.isNotEmpty) {
        printGreen('============== ddddd request $arguments');
-        _newRequestController.add(arguments.first);
+        try {
+          final data = arguments.first as Map<String, dynamic>;
+          final request = TripRequestModel.fromJson(data);
+          _newRequestController.add(request);
+        } catch (e) {
+          printRed("Error parsing ReceiveNewRequest: $e");
+        }
       }
     });
 

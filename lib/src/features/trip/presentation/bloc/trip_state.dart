@@ -27,7 +27,7 @@ class TripError extends TripState {
 }
 
 class TripRequestReceived extends TripState {
-  final dynamic requestData;
+  final TripRequestModel requestData;
   const TripRequestReceived(this.requestData);
   
   @override
