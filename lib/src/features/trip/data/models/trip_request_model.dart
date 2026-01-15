@@ -8,6 +8,7 @@ class TripRequestModel {
   final double durationMinutes;
   final RequestPassenger passenger;
   final int timeoutSeconds;
+  final String encodedPolyline;
 
   TripRequestModel({
     required this.rideRequestId,
@@ -18,6 +19,7 @@ class TripRequestModel {
     required this.distanceKm,
     required this.durationMinutes,
     required this.passenger,
+    required this.encodedPolyline,
     required this.timeoutSeconds,
   });
 
@@ -25,6 +27,7 @@ class TripRequestModel {
     return TripRequestModel(
       rideRequestId: json['rideRequestId']?.toString() ?? '',
       bookingId: json['bookingId']?.toString() ?? '',
+      encodedPolyline: json['EncodedPolyline']?.toString() ?? '',
       pickupLocation: TripLocation.fromJson(json['pickupLocation'] ?? {}),
       dropoffLocation: TripLocation.fromJson(json['dropoffLocation'] ?? {}),
       estimatedFare: (json['estimatedFare'] as num?)?.toDouble() ?? 0.0,

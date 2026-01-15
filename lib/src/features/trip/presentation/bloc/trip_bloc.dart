@@ -35,6 +35,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<StartTripLocationUpdateEvent>(_onStartTripLocationUpdate);
     on<NewTripRequestReceivedEvent>(_onNewTripRequestReceived);
     on<TripRequestCancelledEvent>(_onTripRequestCancelled);
+    on<RespondToRideRequestEvent>(_onRespondToRideRequest);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -91,6 +92,19 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
   void _onTripRequestCancelled(TripRequestCancelledEvent event, Emitter<TripState> emit) {
     emit(TripCancelled(event.data));
+  }
+
+  Future<void> _onRespondToRideRequest(RespondToRideRequestEvent event, Emitter<TripState> emit) async {
+    emit(TripLoading());
+    final result = await tripUseCase.respondToRideRequest(
+      rideRequestId: event.rideRequestId,
+      accepted: event.accepted,
+      rejectionReason: event.rejectionReason,
+    );
+    result.fold(
+      (error) => emit(TripError(message: error.toString())),
+      (_) => emit(TripRequestResponded(event.accepted)),
+    );
   }
 
   @override

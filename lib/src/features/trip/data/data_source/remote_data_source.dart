@@ -24,6 +24,12 @@ abstract class TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> goOffline();
 
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
+
+  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  });
 }
 
 class TripRemoteDataSourceImpl extends TripRemoteDataSource {
@@ -101,6 +107,26 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> goOnBreak() async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(ApiRequest(url: ApiUrls.goOnBreak)),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  }) async {
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.respondToRideRequest,
+          body: {
+            "rideRequestId": rideRequestId,
+            "accepted": accepted,
+            if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
+          },
+        ),
+      ),
     );
   }
 }

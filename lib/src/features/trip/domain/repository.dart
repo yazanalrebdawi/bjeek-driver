@@ -21,4 +21,10 @@ abstract class TripRepository {
     required num dropOffLatitude,
     required num dropOffLongitude,
   });
+
+  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  });
 }

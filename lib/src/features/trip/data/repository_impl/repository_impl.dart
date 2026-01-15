@@ -40,4 +40,16 @@ class TripRepositoryImpl extends TripRepository{
     return await tripRemoteDataSource.goOnBreak();
   }
 
+  @override
+  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  }) async {
+    return await tripRemoteDataSource.respondToRideRequest(
+      rideRequestId: rideRequestId,
+      accepted: accepted,
+      rejectionReason: rejectionReason,
+    );
+  }
 }

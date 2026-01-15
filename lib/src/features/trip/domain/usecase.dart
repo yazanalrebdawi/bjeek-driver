@@ -28,4 +28,13 @@ class TripUseCase{
     required num dropOffLongitude,
   })=>tripRepository.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
 
+  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  }) => tripRepository.respondToRideRequest(
+    rideRequestId: rideRequestId,
+    accepted: accepted,
+    rejectionReason: rejectionReason,
+  );
 }

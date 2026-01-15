@@ -5,7 +5,7 @@ import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
-String token = '1LaiZzQyWt9VGXNU-FQ-zxR_iKLYyCOoh8cd2TC0ITY';
+String token = 'GJvUxC0zTf-AlBSZDoOmPl1oIQwBCfOMPlmUTQtZuK4';
 
 class SignalRService {
   final LocationService locationService;

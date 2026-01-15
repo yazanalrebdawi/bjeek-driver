@@ -8,7 +8,7 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
-import '../../features/trip/pages/map_page.dart';
+import '../../features/trip/presentation/pages/map_page.dart';
 import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {

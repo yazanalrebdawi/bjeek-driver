@@ -36,3 +36,17 @@ class TripRequestCancelledEvent extends TripEvent {
   @override
   List<Object?> get props => [data];
 }
+
+class RespondToRideRequestEvent extends TripEvent {
+  final String rideRequestId;
+  final bool accepted;
+  final String? rejectionReason;
+  const RespondToRideRequestEvent({
+    required this.rideRequestId,
+    required this.accepted,
+    this.rejectionReason,
+  });
+
+  @override
+  List<Object?> get props => [rideRequestId, accepted, rejectionReason];
+}

@@ -22,7 +22,7 @@ class AppDio {
       "Accept": "application/json",
       "Content-Type":"application/json",
       "Accept-Language":"ar",
-      "Authorization" : "Bearer 1LaiZzQyWt9VGXNU-FQ-zxR_iKLYyCOoh8cd2TC0ITY"
+      "Authorization" : "Bearer GJvUxC0zTf-AlBSZDoOmPl1oIQwBCfOMPlmUTQtZuK4"
     };
     _dio.options.baseUrl = ApiUrls.domain;
     _dio.options.connectTimeout = DurationManager.apiTimeout;
