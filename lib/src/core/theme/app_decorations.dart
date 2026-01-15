@@ -28,4 +28,37 @@ class AppDecorations {
       ),
     ],
   );
+
+
+  static BoxDecoration circleDecoration({Color ? color})=>BoxDecoration(
+    shape: BoxShape.circle,
+    color: color ?? AppColors.white,
+    boxShadow: [
+      BoxShadow(
+        color: AppColors.black.withOpacity(0.1),
+        blurRadius: 10,
+        offset: const Offset(0, 5),
+        spreadRadius: 0
+      ),
+    ],
+  );
+
+
+  static BoxDecoration defContainerBorder({Color ? borderColor, double ? borderThick}){
+    return  BoxDecoration(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16.r),
+      border: Border.all(
+        color: borderColor ?? AppColors.borderColor,
+        width: borderThick ?? 1,
+      ),
+
+    );
+  }
+
+
+
+
+
 }
+

@@ -69,11 +69,11 @@ class ValidatorManager {
 
   /// ================= NUMBER =================
   static String? number(
-      String? value, {
-        bool allowNull = false,
-        double min = double.negativeInfinity,
-        double max = double.infinity,
-      }) {
+    String? value, {
+    bool allowNull = false,
+    double min = double.negativeInfinity,
+    double max = double.infinity,
+  }) {
     if (!value.nullValidate()) {
       return allowNull ? null : 'validate_null'.tr();
     }
@@ -91,13 +91,9 @@ class ValidatorManager {
 
   /// ================= EMPTY / NUll Value =================
 
-  static String? requiredField(String? value,String filedName) {
+  static String? requiredField(String? value, String filedName) {
     if (value == null || value.trim().isEmpty) {
-      return 'validate_null'.tr(
-        namedArgs: {
-          "field":filedName
-        }
-      );
+      return 'validate_null'.tr(namedArgs: {"field": filedName});
     }
     return null;
   }
@@ -105,21 +101,69 @@ class ValidatorManager {
   /// ================= TERMS =================
 
   static String? requiredAcceptTerms(bool? value) {
-    if (value == null ) {
+    if (value == null) {
       return 'conditions_must_accept'.tr();
     }
-    if (value != true ) {
+    if (value != true) {
       return 'conditions_must_accept'.tr();
     }
     return null;
   }
 
+  ///================== year ==========
+  static String? validateYear(String? value) {
+    if (value == null || value.isEmpty) {
+      return "manufacture_year_required".tr();
+    }
+
+    final year = int.tryParse(value);
+    if (year == null) {
+      return "manufacture_year_number".tr();
+    }
+
+    final currentYear = DateTime.now().year;
+    if (year < 1900 || year > currentYear) {
+      return "manufacture_year_range".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle number ==========
+
+  static String? validateSaudiPlate(String? value) {
+    if (value == null || value.isEmpty) {
+      return "vehicle_plate_required".tr();
+    }
+
+    final regex = RegExp(r'^[اأإآبجدهوزحطيكلمنسعفصقرشتثخذضظغ]{3}\s?\d{4}$');
+
+    if (!regex.hasMatch(value)) {
+      return "vehicle_plate_invalid".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle structure number ==========
+
+  static String? validateSaudiVIN(String? value) {
+    if (value == null || value.isEmpty) {
+      return "vehicle_structure_required".tr();
+    }
+
+    final regex = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
+
+    if (!regex.hasMatch(value)) {
+      return "vehicle_structure_invalid".tr();
+    }
+
+    return null;
+  }
+
 
   /// ================= KSA =================
-  static String? documentNumberKSA(
-      String? value,
-      String? type,
-      ) {
+  static String? documentNumberKSA(String? value, String? type) {
     if (value == null || value.isEmpty) {
       return "required_field".tr();
     }
@@ -139,7 +183,7 @@ class ValidatorManager {
 
       case "passport":
         if (!AppRegex.passport.hasMatch(value)) {
-          return  "invalid_passport".tr();
+          return "invalid_passport".tr();
         }
         break;
 
@@ -150,13 +194,11 @@ class ValidatorManager {
     return null;
   }
 
-
-
   static String? notBiggerThan(
-      String? value,
-      double maxValue, {
-        bool allowNull = false,
-      }) {
+    String? value,
+    double maxValue, {
+    bool allowNull = false,
+  }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -167,10 +209,10 @@ class ValidatorManager {
   }
 
   static String? notSmallerThan(
-      String? value,
-      double minValue, {
-        bool allowNull = false,
-      }) {
+    String? value,
+    double minValue, {
+    bool allowNull = false,
+  }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -181,11 +223,12 @@ class ValidatorManager {
   }
 }
 
-
 class AppRegex {
   /// Email
-  final RegExp email =
-  RegExp(r'^[\w-\.]+@([\w-]*\.)+[\w-]{2,4}$', caseSensitive: false);
+  final RegExp email = RegExp(
+    r'^[\w-\.]+@([\w-]*\.)+[\w-]{2,4}$',
+    caseSensitive: false,
+  );
 
   /// Phone
   final RegExp phone = RegExp(r'^\d{10}$');
@@ -199,13 +242,11 @@ class AppRegex {
   static final RegExp saudiIqama = RegExp(r'^2\d{9}$');
 
   /// Passport
-  static final RegExp passport =
-  RegExp(r'^[A-Za-z0-9]{6,9}$');
+  static final RegExp passport = RegExp(r'^[A-Za-z0-9]{6,9}$');
 
   /// Password
   final RegExp upperCase = RegExp(r'[A-Z]');
   final RegExp lowerCase = RegExp(r'[a-z]');
   final RegExp digit = RegExp(r'[0-9]');
-  final RegExp specialChar =
-  RegExp(r'[!@#$%^&*(),.?":{}|<>]');
+  final RegExp specialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
 }

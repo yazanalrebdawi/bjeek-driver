@@ -12,6 +12,11 @@ class AppPaddings {
   );
 
 
+  static EdgeInsetsDirectional defContent = EdgeInsetsDirectional.symmetric(
+      horizontal: 16.w,
+      vertical: 15.h
+  );
+
 
 
 }

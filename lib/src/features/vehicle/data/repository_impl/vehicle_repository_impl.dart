@@ -1,0 +1,45 @@
+import 'package:dartz/dartz.dart';
+
+import 'package:driver_app/src/features/vehicle/data/models/vehicle.dart';
+
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
+
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
+
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
+
+import 'package:netwoek/network_exception/network_exceptions.dart';
+
+import '../../domain/repository/vehicle_repository.dart';
+import '../data_source/remote_data_source.dart';
+
+class VehicleRepositoryImpl extends  VehicleRepository{
+
+  VehicleRemoteDataSource vehicleRemoteDataSource ;
+
+
+  VehicleRepositoryImpl({required this.vehicleRemoteDataSource});
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> createVehicle({required Vehicle vehicle}) async{
+   return await vehicleRemoteDataSource.createVehicle(vehicle: vehicle);
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleBrand>>> getAllBrands() async{
+    return await vehicleRemoteDataSource.getAllBrands();
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleModel>>> getAllVehicleModels({required vehicleBrand}) async {
+    return  await vehicleRemoteDataSource.getBrandModel(vehicleBrand: vehicleBrand);
+
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleType>>> getAllVehicleType()async {
+    return  await vehicleRemoteDataSource.getAllVehicleType();
+
+  }
+
+}

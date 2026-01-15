@@ -49,4 +49,12 @@ extension Validator on String? {
       return double.tryParse(this!) ?? 0.0;
     }
   }
+
+
+  String get getFirst4Chars {
+    final value = this;
+    if (value == null || value == 'null') return '';
+    if (value.length <= 4) return value;
+    return value.substring(0, 4);
+  }
 }

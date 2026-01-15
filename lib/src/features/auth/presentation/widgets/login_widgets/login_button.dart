@@ -1,8 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-import '../../../../../core/widgets/buttons/gardinate_elevated_button.dart';
+import '../../../../../core/widgets/elevated_buttons/gardinate_elevated_button.dart';
 import '../../bloc/auth_bloc.dart';
 import '../../bloc/auth_events.dart';
 

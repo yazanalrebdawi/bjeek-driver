@@ -18,7 +18,7 @@ class CustomDropdown extends StatefulWidget {
     this.prefixIcon,
     this.readOnly = false,
     this.validator,
-    this.borderRadius = 15.0,
+    this.borderRadius = 12.0,
     this.borderColor = AppColors.primary500,
     this.fillColor,
     this.filled = true,
@@ -100,6 +100,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
 
     return DropdownButtonFormField<String>(
       dropdownColor: AppColors.white,
+      borderRadius: BorderRadius.circular(12.r),
       menuMaxHeight: 300.h,
 
       style: AppTextStyles.getRegularStyle(color: AppColors.black500),
@@ -115,15 +116,15 @@ class _CustomDropdownState extends State<CustomDropdown> {
         }
       },
       validator: widget.validator,
-      hint: widget.hintText != null
-          ? Text(widget.hintText!, style: AppTextStyles.getLightStyle())
-          : null,
       decoration: InputDecoration(
-        hintText: widget.label,
-        hintStyle: AppTextStyles.getMediumStyle(color: AppColors.grey),
+        labelText: widget.label,
+        hintText: widget.hintText,
+        hintStyle: AppTextStyles.getRegularStyle(color: AppColors.gray600,),
+        labelStyle: AppTextStyles.getRegularStyle(color: AppColors.gray600,),
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: widget.filled,
-        fillColor: widget.fillColor ?? AppColors.grey500,
-        border: widget.outlineInputBorder ?? AppBorders.defaultBorderFields(),
+        fillColor: widget.fillColor ?? AppColors.white,
+        border: widget.outlineInputBorder ?? AppBorders.defaultBorder(),
         errorBorder: widget.errorInputBorder ?? AppBorders.errorBorder(),
       ),
       items: items

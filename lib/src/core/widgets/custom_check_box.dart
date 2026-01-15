@@ -34,7 +34,7 @@ class CustomCheckboxFormField extends FormField<bool> {
             controlAffinity: ListTileControlAffinity.leading,
             contentPadding: EdgeInsets.zero,
             splashRadius: 10.r,
-            shape: AppBorders.defaultBorderFields(),
+            shape: AppBorders.defaultBorder(),
           ),
           if (state.hasError)
             Padding(

@@ -1,0 +1,76 @@
+import 'package:dartz/dartz.dart';
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
+import 'package:netwoek/network.dart';
+import 'package:netwoek/network/api/api_call_manager.dart';
+import 'package:netwoek/network/api/response_and_requests/api_request.dart';
+import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../../../../core/domain/api/api_urls.dart';
+import '../models/vehicle.dart';
+
+abstract class VehicleRemoteDataSource {
+  Future<Either<NetworkExceptions, List<VehicleBrand>>> getAllBrands();
+
+  Future<Either<NetworkExceptions, List<VehicleModel>>> getBrandModel({
+    required vehicleBrand,
+  });
+
+  Future<Either<NetworkExceptions, List<VehicleType>>> getAllVehicleType();
+
+  Future<Either<NetworkExceptions, Unit>> createVehicle({
+    required Vehicle vehicle,
+  });
+}
+
+class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
+  final API api;
+  final APICallManager callManager;
+
+  VehicleRemoteDataSourceImpl({required this.api, required this.callManager});
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleBrand>>> getAllBrands() async {
+    return await callManager.callForListOf(
+      apiMethod: () =>
+          api.get(ApiRequest(url: ApiUrls.getAllVehicleManufacturer)),
+      fromJSon: (json) => VehicleBrand.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleModel>>> getBrandModel({
+    required vehicleBrand,
+  }) async {
+    return await callManager.callForListOf(
+      apiMethod: () => api.get(
+        ApiRequest(
+          url: ApiUrls.getAllVehicleModel,
+          params: {"makeId": vehicleBrand},
+        ),
+      ),
+      fromJSon: (json) => VehicleModel.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<VehicleType>>>
+  getAllVehicleType() async {
+    return await callManager.callForListOf(
+      apiMethod: () =>
+          api.get(ApiRequest(url: ApiUrls.getAllVehicleType)),
+      fromJSon: (json) => VehicleType.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> createVehicle({
+    required Vehicle vehicle,
+  }) async {
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.createVehicle, body: vehicle.toJson()),
+      ),
+    );
+  }
+}
