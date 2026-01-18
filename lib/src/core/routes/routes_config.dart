@@ -79,7 +79,7 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
+            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(ResetVehicleEvent())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
             child: child,
           );
         },
@@ -90,10 +90,8 @@ class AppRoutes {
               return AddVehicleInfoScreen();
             },
           ),
-
         ],
       ),
-
     ],
   );
 }

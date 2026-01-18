@@ -13,3 +13,21 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
+
+
+class IbanTextInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    String text = newValue.text.toUpperCase();
+
+    text = text.replaceAll(RegExp(r'[^A-Z0-9]'), '');
+
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+}

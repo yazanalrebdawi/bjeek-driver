@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/validator_manager.dart';

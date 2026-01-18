@@ -1,7 +1,7 @@
 import 'dart:io';
-
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+import 'package:driver_app/src/features/vehicle/data/models/bank_model.dart';
+import 'package:driver_app/src/features/vehicle/data/models/payment_account.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
@@ -31,6 +31,15 @@ abstract class VehicleRemoteDataSource {
   Future<Either<NetworkExceptions, MediaModel>> uploadMedia({
     required File file,
     required String entityName,
+  });
+
+  Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
+    String? keyword,
+  });
+
+
+  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
+    required PaymentAccountModel model
   });
 }
 
@@ -96,15 +105,39 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
     );
 
     return await callManager.callFor<MediaModel>(
-      apiMethod: () =>
-          api.uploadMedia(
-              ApiRequest(
-                  url: ApiUrls.uploadDocument,
-                  media: media,
-                  body: {
-                    "entityName":entityName
-                  })),
-      fromJSon: (Map<String, dynamic> fromJSon)=>MediaModel.fromJson(fromJSon),
+      apiMethod: () => api.uploadMedia(
+        ApiRequest(
+          url: ApiUrls.uploadDocument,
+          media: media,
+          body: {"entityName": entityName},
+        ),
+      ),
+      fromJSon: (Map<String, dynamic> fromJSon) =>
+          MediaModel.fromJson(fromJSon),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
+    String? keyword,
+  }) async {
+    return await callManager.callForListOf<BankModel>(
+      apiMethod: () => api.get(
+        ApiRequest(
+          url: ApiUrls.getAllBanks,
+          params: {if (keyword != null) "keyword": keyword},
+        ),
+      ),
+      fromJSon: (json) => BankModel.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({required PaymentAccountModel model})async{
+    return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.createPaymentAccount, body: model.toJson()),
+      ),
     );
   }
 }

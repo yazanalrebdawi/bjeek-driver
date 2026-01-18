@@ -1,3 +1,4 @@
+import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_events.dart';
@@ -23,12 +24,18 @@ class AddVehicleInfoScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<VehicleBloc, VehicleStates>(
-      listener: (context, state) {},
+      listener: (context, state) {
+        if(state is ErrorCreatePaymentAccount){
+          ToastHelper.notificationToast(msg: state.message);
+        }
+        if(state is ErrorCreateVehicle){
+          ToastHelper.notificationToast(msg: state.message);
+        }
+      },
       builder: (context, state) {
         int activeStep = VehicleBloc.get(context).activeStep;
         int totalStep = VehicleBloc.get(context).totalStep;
         return Scaffold(
-
           appBar: AppBar(
             toolbarHeight: 78.h,
             leadingWidth: 75.w,

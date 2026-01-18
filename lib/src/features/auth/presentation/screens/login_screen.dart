@@ -41,7 +41,7 @@ class LoginScreen extends StatelessWidget {
         builder: (context,state){
           return Scaffold(
             appBar: AppBar(
-              toolbarHeight: 100.h,
+              toolbarHeight: 80.h,
               title: Text(
                 "login".tr(),
                 style: AppTextStyles.getSemiBoldStyle(),
@@ -52,6 +52,7 @@ class LoginScreen extends StatelessWidget {
                 padding: AppPaddings.defaultScreen,
                 child: Column(
                   children: [
+                    SizedBox(height: 10.h,),
                     Form(
                       key: formKey,
                       child: numberRowWidget(

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:driver_app/src/features/vehicle/data/models/bank_model.dart';
+import 'package:driver_app/src/features/vehicle/data/models/payment_account.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle.dart';
 
@@ -49,6 +51,16 @@ class VehicleRepositoryImpl extends  VehicleRepository{
   @override
   Future<Either<NetworkExceptions, MediaModel>> uploadImage({required File file, required String entityName})async{
     return await vehicleRemoteDataSource.uploadMedia(file: file, entityName: entityName);
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({String? keyword})async {
+    return await vehicleRemoteDataSource.getALlBanks(keyword: keyword);
+  }
+
+  @override
+  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({required PaymentAccountModel model}) async{
+    return await vehicleRemoteDataSource.createPaymentAccount(model: model);
   }
 
 }

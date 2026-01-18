@@ -1,4 +1,5 @@
 import '../../../../core/helpers/maps_helper.dart';
+import '../../data/models/bank_model.dart';
 import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
 import '../../data/models/vehicle_type.dart';
@@ -74,3 +75,29 @@ class ErrorUploadImageState extends VehicleStates {
 
 class RefreshImagesState extends VehicleStates {}
 
+
+//--------------get all banks -------
+class LoadingGetAllBanks extends VehicleStates {}
+
+class SuccessGetAllBanks extends VehicleStates {
+  final List<BankModel> banks;
+
+  SuccessGetAllBanks(this.banks);
+}
+
+class ErrorGetAllBanks extends VehicleStates {
+  final String message;
+
+  ErrorGetAllBanks(this.message);
+}
+
+//---------payment account----------
+class LoadingCreatePaymentAccount extends VehicleStates {}
+
+class SuccessCreatePaymentAccount extends VehicleStates {}
+
+class ErrorCreatePaymentAccount extends VehicleStates {
+  final String message;
+
+  ErrorCreatePaymentAccount(this.message);
+}
