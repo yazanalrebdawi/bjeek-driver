@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -53,7 +54,7 @@ class _MapPageState extends State<MapPage> {
               left: 20,
               right: 20,
               child: BlocConsumer<TripBloc, TripState>(
-                listener: (context, state) {
+                listener: (context, state){
                    if (state is TripError) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(state.message)),
@@ -65,11 +66,11 @@ class _MapPageState extends State<MapPage> {
                      ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Trip Cancelled')),
                     );
-                  } else if (state is TripRequestResponded) {
+                  } else if (state is TripRequestResponded){
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(state.accepted ? "Request Accepted!" : "Request Declined")),
                     );
-                    if (state.accepted) {
+                    if (state.accepted){
                       _startDriverTracking();
                     }
                   }

@@ -5,7 +5,7 @@ import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
-String token = 'GJvUxC0zTf-AlBSZDoOmPl1oIQwBCfOMPlmUTQtZuK4';
+String token = 'oGRIcL4bFExe1LrMMmA6U6HjUK2_L1hmua4UipNTxiM';
 
 class SignalRService {
   final LocationService locationService;
@@ -77,6 +77,14 @@ class SignalRService {
     });
   }
 
+  Future<void> joinTripTracking(String tripId) async {
+    if (_hubConnection == null || _hubConnection!.connectionId == null) {
+      printRed('SignalR connection is not initialized');
+      throw StateError('SignalR connection is not initialized');
+    }
+    await _hubConnection!.invoke('JoinTripTracking', args: [tripId]);
+  }
+
   void disableRequestListening() {
     printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("ReceiveNewRequest");
@@ -103,12 +111,16 @@ class SignalRService {
     }
   }
   
-  void startLocationUpdates({int? tripId}) {
+  void startLocationUpdates({String? tripId}) {
     _locationSubscription?.cancel();
-    
     printBlue("SignalR: Starting Location Updates with tripId: $tripId");
-    
+
     _locationSubscription = locationService.trackForDriving().listen((location) async  {
+      if(tripId != null ){
+        printBlue('======== Joining trip tracking for tripId: $tripId =================');
+       await joinTripTracking(tripId.toString());
+      }
+
       printGreen('========== location is $location');
        if (_hubConnection?.state == HubConnectionState.Connected) {
          printBlue('======== hub connection in location ${location.latitude} , ${location.longitude} =================');
@@ -127,7 +139,7 @@ class SignalRService {
     _locationSubscription = null;
   }
 
-  Future<void> _invokeUpdateDriverLocation(double lat, double lng, int? tripId) async {
+  Future<void> _invokeUpdateDriverLocation(double lat, double lng, String? tripId) async {
       printBlue('=============== here invoke update location =================');
     try {
       printBlue("============= data is $lat, $lng, $tripId ====================");

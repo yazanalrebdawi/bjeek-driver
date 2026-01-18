@@ -4,6 +4,8 @@ import 'package:netwoek/network/api/api.dart';
 import 'package:netwoek/network/api/api_call_manager.dart';
 import 'package:netwoek/network/api/response_and_requests/api_request.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../models/accept_request_model.dart';
+import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
 
 abstract class TripRemoteDataSource {
@@ -25,7 +27,7 @@ abstract class TripRemoteDataSource {
 
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
 
-  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
     required String rideRequestId,
     required bool accepted,
     String? rejectionReason,
@@ -111,12 +113,12 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
     required String rideRequestId,
     required bool accepted,
     String? rejectionReason,
   }) async {
-    return await callManager.callForEmptyResponse(
+    return await callManager.callFor<AcceptRequestModel>(
       apiMethod: () => api.post(
         ApiRequest(
           url: ApiUrls.respondToRideRequest,
@@ -127,6 +129,7 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
           },
         ),
       ),
+      fromJSon: (json) => AcceptRequestModel.fromJson(json),
     );
   }
 }

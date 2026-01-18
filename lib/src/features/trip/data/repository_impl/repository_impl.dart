@@ -3,6 +3,7 @@ import 'package:driver_app/src/features/trip/data/models/trip_model.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../../domain/repository.dart';
 import '../data_source/remote_data_source.dart';
+import '../models/accept_request_model.dart';
 
 class TripRepositoryImpl extends TripRepository{
 
@@ -41,7 +42,7 @@ class TripRepositoryImpl extends TripRepository{
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> respondToRideRequest({
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
     required String rideRequestId,
     required bool accepted,
     String? rejectionReason,

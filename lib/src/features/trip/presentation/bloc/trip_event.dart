@@ -14,7 +14,7 @@ class GoOfflineEvent extends TripEvent {}
 class GoOnBreakEvent extends TripEvent {}
 
 class StartTripLocationUpdateEvent extends TripEvent {
-  final int tripId;
+  final String tripId;
   const StartTripLocationUpdateEvent({required this.tripId});
 
   @override

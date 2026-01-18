@@ -48,6 +48,10 @@ dependencies:
   netwoek:
     path: packages/network
 
+#  swipe_to_complete-main:
+#    path: packages/swipe_to_complete-main
+
+
 
 
 dev_dependencies:

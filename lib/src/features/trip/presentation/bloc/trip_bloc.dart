@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
+import '../../data/models/accept_request_model.dart';
 import '../../data/models/trip_request_model.dart';
 import '../../domain/usecase.dart';
 import '../service/signalr_service.dart';
@@ -103,7 +104,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (_) => emit(TripRequestResponded(event.accepted)),
+      (response) {
+        signalRService.startLocationUpdates(tripId: response.id);
+        emit(TripRequestResponded(event.accepted , response));
+      },
     );
   }
 

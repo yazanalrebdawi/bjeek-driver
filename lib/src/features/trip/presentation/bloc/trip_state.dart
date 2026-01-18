@@ -44,7 +44,8 @@ class TripCancelled extends TripState {
 
 class TripRequestResponded extends TripState {
   final bool accepted;
-  const TripRequestResponded(this.accepted);
+  final AcceptRequestModel acceptRequestModel;
+  const TripRequestResponded(this.accepted , this.acceptRequestModel);
 
   @override
   List<Object?> get props => [accepted];
