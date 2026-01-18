@@ -1,7 +1,6 @@
-import 'package:driver_app/src/features/trip/data/data_source/remote_data_source.dart';
-import 'package:driver_app/src/features/trip/data/repository_impl/repository_impl.dart';
-import 'package:driver_app/src/features/trip/domain/repository.dart';
-import 'package:driver_app/src/features/trip/domain/usecase.dart';
+import 'package:driver_app/src/features/vehicle/data/data_source/remote_data_source.dart';
+import 'package:driver_app/src/features/vehicle/domain/repository/vehicle_repository.dart';
+import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
 import 'package:netwoek/network.dart';
@@ -14,6 +13,7 @@ import '../../features/auth/domain/repoaitory/auth_repository.dart';
 import '../../features/auth/domain/usecase/auth_usecase.dart';
 import '../../features/trip/presentation/bloc/trip_bloc.dart';
 import '../../features/trip/presentation/service/signalr_service.dart';
+import '../../features/vehicle/data/repository_impl/vehicle_repository_impl.dart';
 import '../domain/api/domain_manager.dart';
 import '../domain/local_data_source/secure_storage_service.dart';
 import '../services/location_service/location_cubit.dart';
@@ -49,6 +49,15 @@ Future<void> initDependencies() async {
   di.registerLazySingleton<AuthRepository>(()=>AuthRepositoryImpl(authRemoteDataSource:di<AuthRemoteDataSource>(),authLocalDataSource: di<AuthLocalDataSource>()));
 
   di.registerLazySingleton<AuthUseCase>(()=>AuthUseCase(authRepository: di<AuthRepository>()));
+
+
+
+  //>>>>>>>>>>>>>>>>>>>>>vehicle<<<<<<<<<<<<<<<<<<<<<<<
+  di.registerLazySingleton<VehicleRemoteDataSource>(()=>VehicleRemoteDataSourceImpl(api: di<API>(), callManager: di<APICallManager>()));
+
+  di.registerLazySingleton<VehicleRepository>(()=>VehicleRepositoryImpl(vehicleRemoteDataSource:di<VehicleRemoteDataSource>()));
+
+  di.registerLazySingleton<VehicleUseCase>(()=>VehicleUseCase(vehicleRepository: di<VehicleRepository>()));
 
 
   //>>>>>>>>>>>>>>>>>>>> Driver Availability <<<<<<<<<<<<<<<<<<<<<<

@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'package:driver_app/src/features/auth/data/models/city_model.dart';
 import 'package:driver_app/src/features/auth/domain/usecase/auth_usecase.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_states.dart';
@@ -12,17 +12,17 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
   AuthBloc({required this.authUseCase}) : super(AuthInitState()) {
     on<SendOtpEvent>(sendOtp);
     on<LoginEvent>(login);
-    on<getOtpEvent>(getOtp);
+    on<SignUpEvent>(signUp);
+    on<GetOtpEvent>(getOtp);
+    on<GetAllCityEvent>(getAllCity);
   }
 
   static AuthBloc get(context) => BlocProvider.of(context);
 
   final otpController = TextEditingController();
+  List<CityModel> citiesList = [];
 
-  Future<void> login(
-    LoginEvent event,
-    Emitter<AuthStates> emit,
-  ) async {
+  Future<void> login(LoginEvent event, Emitter<AuthStates> emit) async {
     emit(LoadingLoginState());
     final result = await authUseCase.connectToken(
       phoneNumber: event.phoneNumber,
@@ -31,9 +31,7 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
     result.fold(
       (failure) {
         emit(
-          ErrorLoginState(
-            message: NetworkExceptions.getErrorMessage(failure),
-          ),
+          ErrorLoginState(message: NetworkExceptions.getErrorMessage(failure)),
         );
       },
       (msg) {
@@ -42,29 +40,26 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
     );
   }
 
-
-  Future<void> signUp(
-      SignUpEvent event,
-      Emitter<AuthStates> emit,
-      ) async {
+  Future<void> signUp(SignUpEvent event, Emitter<AuthStates> emit) async {
     emit(LoadingSignUpState());
+    print(event.docType);
+    print(event.documentNumber);
     final result = await authUseCase.connectToken(
+      fullName: event.fullName,
       phoneNumber: event.phoneNumber,
       code: event.code,
       cityId: event.cityId,
-      nationalId: event.nationalId,
-      iqamaNumber: event.iqamaNumber,
-      passport: event.passport
+      nationalId: event.docType == 'national_id' ? event.documentNumber : null,
+      iqamaNumber: event.docType == 'iqama_number' ? event.documentNumber : null,
+      passport: event.docType == 'passport' ? event.docType : null,
     );
     result.fold(
-          (failure) {
+      (failure) {
         emit(
-          ErrorSignUpState(
-            message: NetworkExceptions.getErrorMessage(failure),
-          ),
+          ErrorSignUpState(message: NetworkExceptions.getErrorMessage(failure)),
         );
       },
-          (msg) {
+      (msg) {
         emit(SuccessSignUpState());
       },
     );
@@ -86,22 +81,19 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
       },
       (_) {
         emit(SuccessSendOtpState(event.processType));
-        add(getOtpEvent(phoneNumber: event.phoneNumber));
+        add(GetOtpEvent(phoneNumber: event.phoneNumber));
       },
     );
   }
 
-  Future<void> getOtp(getOtpEvent event, Emitter<AuthStates> emit) async {
+  Future<void> getOtp(GetOtpEvent event, Emitter<AuthStates> emit) async {
     emit(LoadingGetOtpState());
     final result = await authUseCase.getOtp(phoneNumber: event.phoneNumber);
     result.fold(
       (failure) {
         emit(
           ErrorGetOtpState(message: NetworkExceptions.getErrorMessage(failure)),
-
         );
-        print(NetworkExceptions.getErrorMessage(failure));
-
       },
       (otp) {
         otpController.text = otp;
@@ -110,6 +102,26 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
     );
   }
 
+  Future<void> getAllCity(
+    GetAllCityEvent event,
+    Emitter<AuthStates> emit,
+  ) async {
+    emit(LoadingGetAllCityState());
+    final result = await authUseCase.getAllCity();
+    result.fold(
+      (error) {
+        emit(
+          ErrorGetAllCityState(
+            message: NetworkExceptions.getErrorMessage(error),
+          ),
+        );
+      },
+      (list) {
+        citiesList = list;
+        emit(SuccessGetAllCityState());
+      },
+    );
+  }
 
   String? extractVerificationCode(String text) {
     final regex = RegExp(r'\b\d{6}\b');

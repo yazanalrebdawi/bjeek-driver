@@ -3,6 +3,8 @@
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_paddings.dart';
 
@@ -26,9 +28,9 @@ class CustomTextFormField extends StatefulWidget {
         this.readOnly = false,
         this.maxLine = 1,
         this.minLine = 1,
-        this.fillColor = AppColors.grey400,
-        this.textFieldHintColor = AppColors.grey,
-        this.textFieldLabelColor = AppColors.grey,
+        this.fillColor = AppColors.white,
+        this.textFieldHintColor = AppColors.gray600,
+        this.textFieldLabelColor = AppColors.gray600,
         this.isPasswordField = false,
         this.filled = true,
         this.inputBorder,
@@ -40,7 +42,8 @@ class CustomTextFormField extends StatefulWidget {
         this.errorBorder,
         this.suffixIcon,
         this.cursorColor,
-        this.contentPadding
+        this.contentPadding,
+        this.inputFormater
       });
 
   final TextInputAction textInputAction;
@@ -79,6 +82,7 @@ class CustomTextFormField extends StatefulWidget {
   final InputBorder? inputBorder;
   final OutlineInputBorder? errorBorder;
   final EdgeInsetsGeometry? contentPadding;
+  final List<TextInputFormatter>? inputFormater;
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -110,15 +114,19 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       validator: widget.validator,
       onChanged: widget.onChanged,
       onTap: widget.onTap,
+      inputFormatters: widget.inputFormater,
       onFieldSubmitted: widget.onSubmit,
       textInputAction: widget.textInputAction,
       keyboardType: widget.keyboardType,
       obscureText: widget.isPasswordField ? _obscureText : false,
       controller: widget.controller,
-      cursorColor: widget.cursorColor ?? AppColors.grey,
+      cursorColor: widget.cursorColor ?? AppColors.gray500,
       style: widget.style ?? AppTextStyles.getMediumStyle(),
+      textAlign: TextAlign.right,
+
       decoration: InputDecoration(
-        contentPadding: widget.contentPadding ?? AppPaddings.horizontal12,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        contentPadding: widget.contentPadding ?? AppPaddings.defContent,
         errorMaxLines: 3,
         labelText: widget.labelText,
         helperMaxLines: 2,
@@ -137,7 +145,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
                 widget.prefixIconData,
                 color: widget.iconColor ??
                     (widget.readOnly
-                        ? AppColors.grey
+                        ? AppColors.gray500
                         : AppColors.primary500),
               ),
         suffixIcon: widget.isPasswordField

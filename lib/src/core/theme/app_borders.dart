@@ -4,27 +4,70 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppBorders{
 
-  static OutlineInputBorder defaultBorderFields() {
+  static OutlineInputBorder defaultBorder() {
     return OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10.r),
-        borderSide: BorderSide.none
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: const BorderSide(
+        color: AppColors.borderColor,
+        width: 1,
+      ),
     );
   }
+
+
+
+  static InputDecoration getDefaultInputDecoration({
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      contentPadding: EdgeInsets.symmetric(
+        vertical: 8.h,
+        horizontal: 16.w,
+      ),
+      fillColor: AppColors.white,
+      filled: true,
+      hintText: hintText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      border: defaultBorder(),
+      enabledBorder: defaultBorder(),
+      focusedBorder: focusedBorder(),
+      errorBorder: errorBorder()
+    );
+  }
+
+
+  static OutlineInputBorder focusedBorder({double? radius}){
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: const BorderSide(
+        color: AppColors.primary500,
+        width: 1.5,
+      ),
+    );
+  }
+
+
+
+  static OutlineInputBorder errorBorder({double? radius}){
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(radius ?? 12.r),
+      borderSide: const BorderSide(
+        color: AppColors.red,
+        width: 1,
+      ),
+    );
+  }
+
+
 
   static RoundedRectangleBorder buttonDefBorder(){
     return  RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12.sp),
     );
   }
-
-
-  static OutlineInputBorder errorBorder({double? radius}){
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(radius ?? 15.r),
-      borderSide: BorderSide(color: AppColors.red),
-    );
-  }
-
 
   static OutlinedBorder coloredBorderOutline({double? radius,Color? sideColor}){
     return RoundedRectangleBorder(

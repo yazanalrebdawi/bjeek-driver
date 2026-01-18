@@ -13,7 +13,7 @@ Widget numberRowWidget({required TextEditingController phoneController,required 
       flex: 2,
       child: CustomTextFormField(
         controller: phoneController,
-        hintText: "add_phone_number".tr(),
+        labelText: "phone_number".tr(),
         validator: (value)=> ValidatorManager.phone(value),
         keyboardType: TextInputType.phone,
       ),

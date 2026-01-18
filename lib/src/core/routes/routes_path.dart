@@ -10,4 +10,9 @@ class RoutesPath {
   static String signupOtpPage = '/signup-otp-page';
   //>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<<<<
   static String mapPage = '/map-page';
+
+
+  //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<
+  static String addVehicleInfoScreen = '/add-vehicle-info-page';
+
 }
