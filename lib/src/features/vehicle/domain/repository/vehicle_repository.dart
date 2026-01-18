@@ -4,7 +4,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 
+import '../../data/models/bank_model.dart';
 import '../../data/models/media_model.dart';
+import '../../data/models/payment_account.dart';
 import '../../data/models/vehicle.dart';
 import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
@@ -20,5 +22,14 @@ abstract class VehicleRepository {
   Future<Either<NetworkExceptions, MediaModel>> uploadImage({
     required File file,
     required String entityName,
+  });
+
+
+  Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
+    String ? keyword
+  });
+
+  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
+    required PaymentAccountModel model
   });
 }

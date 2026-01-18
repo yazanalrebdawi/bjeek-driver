@@ -68,8 +68,7 @@ class ValidatorManager {
   }
 
   /// ================= NUMBER =================
-  static String? number(
-    String? value, {
+  static String? number(String? value, {
     bool allowNull = false,
     double min = double.negativeInfinity,
     double max = double.infinity,
@@ -92,7 +91,9 @@ class ValidatorManager {
   /// ================= EMPTY / NUll Value =================
 
   static String? requiredField(String? value, String filedName) {
-    if (value == null || value.trim().isEmpty) {
+    if (value == null || value
+        .trim()
+        .isEmpty) {
       return 'validate_null'.tr(namedArgs: {"field": filedName});
     }
     return null;
@@ -121,7 +122,9 @@ class ValidatorManager {
       return "manufacture_year_number".tr();
     }
 
-    final currentYear = DateTime.now().year;
+    final currentYear = DateTime
+        .now()
+        .year;
     if (year < 1900 || year > currentYear) {
       return "manufacture_year_range".tr();
     }
@@ -188,6 +191,17 @@ class ValidatorManager {
     return null;
   }
 
+  ///========= Iban Number =======
+  static String? ibanNumber(value) {
+    if (value == null || value.trim().isEmpty) {
+      return "iban_required".tr();
+    }
+    if (value.length < 10) {
+      return "invalid_iban".tr();
+    }
+    return null;
+  }
+
 
   /// ================= KSA =================
   static String? documentNumberKSA(String? value, String? type) {
@@ -221,11 +235,10 @@ class ValidatorManager {
     return null;
   }
 
-  static String? notBiggerThan(
-    String? value,
-    double maxValue, {
-    bool allowNull = false,
-  }) {
+  static String? notBiggerThan(String? value,
+      double maxValue, {
+        bool allowNull = false,
+      }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -235,11 +248,10 @@ class ValidatorManager {
     return null;
   }
 
-  static String? notSmallerThan(
-    String? value,
-    double minValue, {
-    bool allowNull = false,
-  }) {
+  static String? notSmallerThan(String? value,
+      double minValue, {
+        bool allowNull = false,
+      }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -279,7 +291,7 @@ class AppRegex {
 
 
   ///saudi vehicles
-  final RegExp saudiPlate =  RegExp(r'^(\d{3}\s?[أ-ي]{3}|\d{3}\s?[A-Z]{3})$');
+  final RegExp saudiPlate = RegExp(r'^(\d{3}\s?[أ-ي]{3}|\d{3}\s?[A-Z]{3})$');
   final RegExp saudiVin = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
   final RegExp saudiIstimaraRegex = RegExp(r'^\d{10}$');
 

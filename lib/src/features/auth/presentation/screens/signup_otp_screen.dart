@@ -2,8 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:netwoek/extensions/string_extension.dart';
 import '../../../../core/helpers/toast_helper.dart';
+import '../../../../core/routes/routes_path.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/back_arrow_button.dart';
 import '../../domain/entity/signup_entity.dart';
@@ -30,6 +32,9 @@ class SignupOtpScreen extends StatelessWidget {
         }
         if (state is ErrorSignUpState) {
           ToastHelper.notificationToast(msg: state.message);
+        }
+        if(state is SuccessSignUpState){
+          context.push(RoutesPath.addVehicleInfoScreen);
         }
       },
       builder: (context, state) {

@@ -10,6 +10,8 @@ class ApiUrls {
 
   static final String tripService = "$domain/trip/services/app";
   static final String cityService = "$domain/trip/services/app/City";
+  static final String paymentService = "$domain/payment/services/app";
+
 
 
   static final String otpService = "$appUrl/otp";
@@ -40,6 +42,14 @@ class ApiUrls {
 
   //>>>>>>>>>>>>Document<<<<<<<<<<<<<<<<
   static final String uploadDocument ="$domain/document/api/DocumentUpload/Upload";
+
+
+  //>>>>>>>>>>>>bank<<<<<<<<<<<<<<<<
+  static final String getAllBanks ="$paymentService/Bank/GetAll";
+
+  //>>>>>>>>>>payment account<<<<<
+  static final String createPaymentAccount ="$paymentService/DriverPayment/Create";
+
 
 
 }

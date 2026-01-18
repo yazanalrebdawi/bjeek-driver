@@ -30,6 +30,9 @@ class LoginOtpScreen extends StatelessWidget {
         if (state is ErrorLoginState) {
           ToastHelper.notificationToast(msg: state.message);
         }
+        if(state is SuccessLoginState){
+          ///todo GO to home
+        }
       },
       builder: (context, state) {
         return Scaffold(

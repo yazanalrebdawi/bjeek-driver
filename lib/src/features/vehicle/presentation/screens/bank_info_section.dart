@@ -1,6 +1,8 @@
+import 'package:driver_app/src/core/utils/validator_manager.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart' show SizeExtension;
+import '../../../../core/helpers/input_formater_helper.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/custom_drop_down.dart';
@@ -11,69 +13,94 @@ import '../bloc/vehicle_bloc.dart';
 import '../bloc/vehicle_events.dart';
 
 class BankInfoSection extends StatelessWidget {
-  const BankInfoSection({super.key});
+  BankInfoSection({super.key});
+
+  final formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "bank_info".tr(),
-          style: AppTextStyles.getBoldStyle(fontSize: 26.sp),
-        ),
-        SizedBox(height: 3.h),
-        Text(
-          "ensure_details".tr(),
-          style: AppTextStyles.getBoldStyle(
-            color: AppColors.gray500,
-            fontSize: 12.sp,
+    final bloc = VehicleBloc.get(context);
+
+    return Form(
+      key: formKey,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "bank_info".tr(),
+            style: AppTextStyles.getBoldStyle(fontSize: 26.sp),
           ),
-        ),
+          SizedBox(height: 3.h),
+          Text(
+            "ensure_details".tr(),
+            style: AppTextStyles.getBoldStyle(
+              color: AppColors.gray500,
+              fontSize: 12.sp,
+            ),
+          ),
 
-        SizedBox(height: 30.h),
+          SizedBox(height: 30.h),
 
-        CustomDropdown(
-          items: [],
-          onChanged: (v) {},
-          hintText: "bank_name".tr(),
-        ),
-
-        SizedBox(height: 15.h),
-
-        CustomTextFormField(
-          labelText: "account_holder_name".tr(),
-        ),
-
-        SizedBox(height: 15.h),
-
-        CustomDropdown(
-          items: [],
-          onChanged: (v) {},
-          label: "transfer_method".tr(),
-        ),
-
-        SizedBox(height: 15.h),
-
-        CustomTextFormField(
-          hintText: "iban_number".tr(),
-        ),
-        SizedBox(height: 170.h,),
-        Align(
-          alignment: AlignmentGeometry.bottomCenter,
-          child: GradientElevatedButton(
-            label: 'continue'.tr(),
-            onPressed: () {
-              VehicleBloc.get(
-                context,
-              ).add(ChangeStepEvent(index: VehicleBloc.get(context).activeStep + 1));
+          CustomDropdown(
+            items: bloc.banksList,
+            currentValue: bloc.bankName,
+            onChanged: (v) {
+              bloc.bankName = v;
             },
-            suffix: arrowContainer(),
+            hintText: "bank_name".tr(),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "bank_name".tr()),
           ),
-        ),
 
-      ],
+          SizedBox(height: 15.h),
+
+          CustomTextFormField(
+            controller: bloc.accountHolderNameController,
+            labelText: "account_holder_name".tr(),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "account_holder_name".tr()),
+          ),
+
+          SizedBox(height: 15.h),
+
+          CustomTextFormField(
+            controller: bloc.ibanNumberController,
+            hintText: "iban_number".tr(),
+            inputFormater: [IbanTextInputFormatter()],
+            validator: (v) => ValidatorManager.ibanNumber(v),
+          ),
+          SizedBox(height: 220.h),
+          Row(
+            children: [
+              Expanded(
+                child: GradientElevatedButton(
+                  height: 64.h,width: 167.w,
+                  label: 'skip'.tr(),
+                  onPressed: () {
+                    ///todo go to the home screen
+                  },
+                ),
+              ),
+              SizedBox(width: 25.w),
+              Expanded(
+                child: GradientElevatedButton(
+                  height: 64.h,width: 167.w,
+                  label: 'send'.tr(),
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      bloc.add(CreatePaymentAccountEvent());
+
+                      ///todo go to the home screen
+                    }
+                  },
+                  suffix: arrowContainer(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

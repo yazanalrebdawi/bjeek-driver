@@ -19,7 +19,7 @@ import '../dependency_injection/service_locator.dart';
 class AppRoutes {
   AppRoutes._();
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.addVehicleInfoScreen,
+    initialLocation: RoutesPath.loginPage,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
@@ -72,7 +72,7 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
+            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(ResetVehicleEvent())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
             child: child,
           );
         },
@@ -83,10 +83,8 @@ class AppRoutes {
               return AddVehicleInfoScreen();
             },
           ),
-
         ],
       ),
-
     ],
   );
 }

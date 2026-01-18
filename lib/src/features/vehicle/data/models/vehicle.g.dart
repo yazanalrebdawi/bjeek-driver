@@ -14,7 +14,7 @@ Vehicle _$VehicleFromJson(Map<String, dynamic> json) => Vehicle(
       vehicleNumber: json['vehicleNumber'] as String,
       vinNumber: json['vinNumber'] as String,
       isTimaraNumber: json['istimaraNumber'] as String,
-      driverId: json['driverId'] as String,
+      driverId: json['driverId'] as String?,
       userId: json['userId'] as String?,
       documents: (json['documents'] as List<dynamic>)
           .map((e) => VehicleDocument.fromJson(e as Map<String, dynamic>))
