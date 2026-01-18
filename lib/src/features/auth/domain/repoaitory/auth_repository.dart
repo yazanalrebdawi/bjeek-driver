@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:netwoek/failures/failures.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 
+import '../../data/models/city_model.dart';
+
 abstract class AuthRepository {
 
   Future<Either<NetworkExceptions, String>> getOtp({required String phoneNumber});
@@ -12,10 +14,16 @@ abstract class AuthRepository {
   });
 
   Future<Either<NetworkExceptions, void>>connectToken({
+    String ? fullName ,
     required String phoneNumber,
     required String code,
     String ? cityId,
     String ? nationalId,
     String ? iqamaNumber,
     String ? passport,});
+
+
+  Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
+    String ? keyword,
+  });
 }

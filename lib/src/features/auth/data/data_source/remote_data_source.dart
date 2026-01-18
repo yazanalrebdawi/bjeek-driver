@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:driver_app/src/features/auth/data/models/city_model.dart';
 import 'package:netwoek/network/api/api.dart';
 import 'package:netwoek/network/api/api_call_manager.dart';
 import 'package:netwoek/network/api/response_and_requests/api_request.dart';
@@ -8,6 +9,7 @@ import '../models/auth_model.dart';
 
 abstract class AuthRemoteDataSource {
   Future<Either<NetworkExceptions, AuthModel>> connectToken({
+    String ? fullName ,
     required String phoneNumber,
     required String code,
     String ? cityId,
@@ -18,11 +20,16 @@ abstract class AuthRemoteDataSource {
 
   Future<Either<NetworkExceptions, void>> sendOtp({
     required String phoneNumber,
-    required int    processType,
+    required int processType,
   });
 
   Future<Either<NetworkExceptions, String>> getOtp({
     required String phoneNumber,
+  });
+
+
+  Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
+    String ? keyword,
   });
 }
 
@@ -73,6 +80,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
 
   @override
   Future<Either<NetworkExceptions, AuthModel>> connectToken({
+    String ? fullName ,
     required String phoneNumber,
     required String code,
     String ? cityId,
@@ -89,19 +97,36 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
                     'Content-Type': 'application/x-www-form-urlencoded'
                   },
                   body: {
+                    "full_name": fullName,
                     "phone_number": phoneNumber,
                     "code": code,
                     "city_id": cityId,
-                    if(nationalId!=null) "national_id": nationalId,
-                    if(iqamaNumber!=null)"iqama_number": iqamaNumber,
-                    if(passport!=null)"passport": passport,
+                    if(nationalId != null) "national_id": nationalId,
+                    if(iqamaNumber != null)"iqama_number": iqamaNumber,
+                    if(passport != null)"passport": passport,
                     "grant_type": "phone_otp",
                     "client_id": "Flutter_Mobile_Client",
-                    "scope" : "AuthService openid offline_access",
-                    "user_type" :"driver",
+                    "scope": "AuthService openid offline_access",
+                    "user_type": "driver",
                   }
               )),
       fromJSon: (Map<String, dynamic> fromJSon) => AuthModel.fromJson(fromJSon),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<CityModel>>> getAllCity(
+      {String? keyword}) async {
+    return await callManager.callForListOf(
+        apiMethod: () =>
+            api.get(
+                ApiRequest(
+                url: ApiUrls.getAllCity,
+                params: {
+                  "keyword": keyword
+                }
+            )),
+        fromJSon: (json) => CityModel.fromJson(json)
     );
   }
 }

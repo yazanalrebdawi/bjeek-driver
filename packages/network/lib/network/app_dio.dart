@@ -21,7 +21,8 @@ class AppDio {
     _dio.options.headers = {
       "Accept": "application/json",
       "Content-Type":"application/json",
-      "Accept-Language":"ar"
+      "Accept-Language":"ar",
+      "Authorization" : "Bearer oGRIcL4bFExe1LrMMmA6U6HjUK2_L1hmua4UipNTxiM"
     };
     _dio.options.baseUrl = ApiUrls.domain;
     _dio.options.connectTimeout = DurationManager.apiTimeout;

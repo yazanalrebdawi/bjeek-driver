@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 
+import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
 
 abstract class TripRepository {
@@ -20,5 +21,11 @@ abstract class TripRepository {
     required int tripId,
     required num dropOffLatitude,
     required num dropOffLongitude,
+  });
+
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
   });
 }

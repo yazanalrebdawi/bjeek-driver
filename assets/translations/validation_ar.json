@@ -10,5 +10,14 @@
   "the_number_must_be_bigger_than": "يجب أن يكون الرقم أكبر من",
   "saudi_phone_required": "رقم الهاتف مطلوب",
   "saudi_phone_invalid": "رقم سعودي غير صالح",
-  "conditions_must_accept" : "يجب الموافقة على الشروط والأحكام"
+  "conditions_must_accept" : "يجب الموافقة على الشروط والأحكام",
+
+  "invalid_national_id": "رقم الهوية الوطنية غير صحيح",
+  "invalid_iqama": "رقم الإقامة غير صحيح",
+  "invalid_passport": "رقم جواز السفر غير صحيح",
+  "select_document_type": "يرجى اختيار نوع الوثيقة",
+  "required_field": "هذا الحقل مطلوب",
+
+  "iban_required": "رقم الآيبان مطلوب",
+  "invalid_iban": "رقم الآيبان غير صالح"
 }

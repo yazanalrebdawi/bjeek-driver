@@ -1,3 +1,7 @@
+import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
+import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
+import 'package:driver_app/src/features/vehicle/presentation/screens/add_vehicle_info_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,12 +12,15 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
+import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
+import '../../features/vehicle/presentation/bloc/vehicle_events.dart';
+import '../../features/trip/presentation/pages/map_page.dart';
 import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {
   AppRoutes._();
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.loginPage,
+    initialLocation: RoutesPath.mapPage,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
@@ -22,12 +29,18 @@ class AppRoutes {
         },
       ),
 
+      GoRoute(
+        path: RoutesPath.mapPage,
+        builder: (BuildContext context, GoRouterState state) {
+          return MapPage();
+        },
+      ),
 
       //>>>>>>>>>>>>>>>>>Auth<<<<<<<<<<<<<<<<<<<<
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => AuthBloc(authUseCase: di<AuthUseCase>()),
+            create: (_) => AuthBloc(authUseCase: di<AuthUseCase>())..add(GetAllCityEvent()),
             child: child,
           );
         },
@@ -54,13 +67,31 @@ class AppRoutes {
           GoRoute(
             path: RoutesPath.signupOtpPage,
             builder: (BuildContext context, GoRouterState state) {
-              String phoneNumber = state.extra as String;
-              return SignupOtpScreen(phoneNumber: phoneNumber,);
+              SignupEntity entity = state.extra as SignupEntity;
+              return SignupOtpScreen(signupEntity: entity,);
             },
           ),
         ],
       ),
 
+
+      //>>>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<<<<<<<<<
+      ShellRoute(
+        builder: (context, state, child) {
+          return BlocProvider(
+            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(ResetVehicleEvent())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
+            child: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: RoutesPath.addVehicleInfoScreen,
+            builder: (BuildContext context, GoRouterState state) {
+              return AddVehicleInfoScreen();
+            },
+          ),
+        ],
+      ),
     ],
   );
 }

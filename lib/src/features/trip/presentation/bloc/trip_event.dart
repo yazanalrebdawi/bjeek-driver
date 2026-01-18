@@ -14,7 +14,7 @@ class GoOfflineEvent extends TripEvent {}
 class GoOnBreakEvent extends TripEvent {}
 
 class StartTripLocationUpdateEvent extends TripEvent {
-  final int tripId;
+  final String tripId;
   const StartTripLocationUpdateEvent({required this.tripId});
 
   @override
@@ -22,7 +22,7 @@ class StartTripLocationUpdateEvent extends TripEvent {
 }
 
 class NewTripRequestReceivedEvent extends TripEvent {
-  final dynamic requestData;
+  final TripRequestModel requestData;
   const NewTripRequestReceivedEvent(this.requestData);
 
   @override
@@ -35,4 +35,18 @@ class TripRequestCancelledEvent extends TripEvent {
 
   @override
   List<Object?> get props => [data];
+}
+
+class RespondToRideRequestEvent extends TripEvent {
+  final String rideRequestId;
+  final bool accepted;
+  final String? rejectionReason;
+  const RespondToRideRequestEvent({
+    required this.rideRequestId,
+    required this.accepted,
+    this.rejectionReason,
+  });
+
+  @override
+  List<Object?> get props => [rideRequestId, accepted, rejectionReason];
 }

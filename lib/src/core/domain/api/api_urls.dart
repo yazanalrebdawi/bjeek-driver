@@ -7,15 +7,20 @@ class ApiUrls {
 
   static final String domain = dotenv.env['DOMAIN'].toString();
 
-  static final String baseUrl = "$baseUrl/api";
+  static final String baseUrl = "$domain/api";
 
   static final String appUrl = "$baseUrl/app";
-  static final String hubUrl = "$baseUrl/trip/hubs/trip";
+  static final String hubUrl = "$domain/trip/hubs/trip";
 
-  static final String tripService = "$domain/trip/services/app/Trip";
+  static final String tripService = "$domain/trip/services/app";
+  static final String cityService = "$domain/trip/services/app/City";
+  static final String paymentService = "$domain/payment/services/app";
+
+
+
   static final String otpService = "$appUrl/otp";
   static final String driverAvailabilityService = "$domain/trip/services/app/DriverAvailability";
-
+  static final String rideRequestService = "$domain/trip/services/app/RideRequest";
 
 
   //>>>>>>>>>>>>>>>AUTH<<<<<<<<<<<<<<<<
@@ -27,13 +32,34 @@ class ApiUrls {
 
   //>>>>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<
 
-  static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
-  static final String startTrip ="$tripService/StartTrip";
-  static final String completeTrip ="$tripService/CompleteTrip";
+  static final String arriveAtPickupPoint ="$tripService/Trip/ArriveAtPickup";
+  static final String startTrip ="$tripService/Trip/StartTrip";
+  static final String completeTrip ="$tripService/Trip/CompleteTrip";
 
+  //>>>>>>>>>>>city<<<<<<<<<<<<<<<<<<<
+  static final String getAllCity ="$cityService/GetAll";
+
+  //>>>>>>>>>>>vehicle<<<<<<<<<<<<<<<<<<<
+  static final String getAllVehicleType ="$tripService/VehicleType/GetAll";
+  static final String getAllVehicleModel ="$tripService/VehicleModel/GetByMakeId";
+  static final String getAllVehicleManufacturer ="$tripService/Manufacturer/GetAll";
+  static final String createVehicle ="$tripService/Vehicle/Create";
+
+
+  //>>>>>>>>>>>>Document<<<<<<<<<<<<<<<<
+  static final String uploadDocument ="$domain/document/api/DocumentUpload/Upload";
   static final String goOnline = "$driverAvailabilityService/GoOnline";
   static final String goOffline = "$driverAvailabilityService/GoOffline";
   static final String goOnBreak = "$driverAvailabilityService/GoOnBreak";
+  static final String respondToRideRequest = "$rideRequestService/RespondToRequest";
+
+
+
+  //>>>>>>>>>>>>bank<<<<<<<<<<<<<<<<
+  static final String getAllBanks ="$paymentService/Bank/GetAll";
+
+  //>>>>>>>>>>payment account<<<<<
+  static final String createPaymentAccount ="$paymentService/DriverPayment/Create";
 
 
 

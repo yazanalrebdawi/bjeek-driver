@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/trip/domain/repository.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
 
 class TripUseCase{
@@ -28,4 +29,13 @@ class TripUseCase{
     required num dropOffLongitude,
   })=>tripRepository.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
 
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  }) => tripRepository.respondToRideRequest(
+    rideRequestId: rideRequestId,
+    accepted: accepted,
+    rejectionReason: rejectionReason,
+  );
 }

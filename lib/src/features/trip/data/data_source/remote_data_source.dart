@@ -4,6 +4,8 @@ import 'package:netwoek/network/api/api.dart';
 import 'package:netwoek/network/api/api_call_manager.dart';
 import 'package:netwoek/network/api/response_and_requests/api_request.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../models/accept_request_model.dart';
+import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
 
 abstract class TripRemoteDataSource {
@@ -18,9 +20,18 @@ abstract class TripRemoteDataSource {
     required num dropOffLatitude,
     required num dropOffLongitude,
   });
+
   Future<Either<NetworkExceptions, Unit>> goOnline();
+
   Future<Either<NetworkExceptions, Unit>> goOffline();
+
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
+
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  });
 }
 
 class TripRemoteDataSourceImpl extends TripRemoteDataSource {
@@ -32,16 +43,14 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   @override
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
     required int tripId,
-  }) async{
+  }) async {
     return await callManager.callForEmptyResponse(
-        apiMethod: ()=>api.post(
-          ApiRequest(
-              url: ApiUrls.arriveAtPickupPoint,
-              params: {
-                "tripId":tripId
-              }
-          )
-        )
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.arriveAtPickupPoint,
+          params: {"tripId": tripId},
+        ),
+      ),
     );
   }
 
@@ -53,30 +62,27 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   }) async {
     return await callManager.callFor<TripModel>(
       apiMethod: () => api.post(
-          ApiRequest(
-              url: ApiUrls.completeTrip,
-              body: {
-                "tripId": tripId,
-                "dropoffLatitude": dropOffLatitude,
-                "dropoffLongitude": dropOffLongitude
-              }
-          )),
+        ApiRequest(
+          url: ApiUrls.completeTrip,
+          body: {
+            "tripId": tripId,
+            "dropoffLatitude": dropOffLatitude,
+            "dropoffLongitude": dropOffLongitude,
+          },
+        ),
+      ),
       fromJSon: (json) => TripModel.fromJson(json),
     );
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})
-  async{
+  Future<Either<NetworkExceptions, Unit>> startTrip({
+    required int tripId,
+  }) async {
     return await callManager.callForEmptyResponse(
-        apiMethod: ()=>api.post(
-            ApiRequest(
-                url: ApiUrls.startTrip,
-                params: {
-                  "tripId":tripId
-                }
-            )
-        )
+      apiMethod: () => api.post(
+        ApiRequest(url: ApiUrls.startTrip, params: {"tripId": tripId}),
+      ),
     );
   }
 
@@ -84,7 +90,10 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> goOnline() async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOnline),
+        ApiRequest(
+          url: ApiUrls.goOnline,
+          body: {"currentLatitude": 33.522424, "currentLongitude": 36.310273},
+        ),
       ),
     );
   }
@@ -92,18 +101,35 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   @override
   Future<Either<NetworkExceptions, Unit>> goOffline() async {
     return await callManager.callForEmptyResponse(
-      apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOffline),
-      ),
+      apiMethod: () => api.post(ApiRequest(url: ApiUrls.goOffline)),
     );
   }
 
   @override
   Future<Either<NetworkExceptions, Unit>> goOnBreak() async {
     return await callManager.callForEmptyResponse(
+      apiMethod: () => api.post(ApiRequest(url: ApiUrls.goOnBreak)),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({
+    required String rideRequestId,
+    required bool accepted,
+    String? rejectionReason,
+  }) async {
+    return await callManager.callFor<AcceptRequestModel>(
       apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.goOnBreak),
+        ApiRequest(
+          url: ApiUrls.respondToRideRequest,
+          body: {
+            "rideRequestId": rideRequestId,
+            "accepted": accepted,
+            if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
+          },
+        ),
       ),
+      fromJSon: (json) => AcceptRequestModel.fromJson(json),
     );
   }
 }

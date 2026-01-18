@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/auth/domain/repoaitory/auth_repository.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 
+import '../../data/models/city_model.dart';
+
 class AuthUseCase {
   AuthRepository authRepository;
 
@@ -20,6 +22,7 @@ class AuthUseCase {
   }) => authRepository.getOtp(phoneNumber: phoneNumber);
 
   Future<Either<NetworkExceptions, void>> connectToken({
+    String ? fullName ,
     required String phoneNumber,
     required String code,
     String? cityId,
@@ -27,6 +30,7 @@ class AuthUseCase {
     String? iqamaNumber,
     String? passport,
   }) => authRepository.connectToken(
+    fullName: fullName,
     phoneNumber: phoneNumber,
     code: code,
     cityId: cityId,
@@ -34,4 +38,9 @@ class AuthUseCase {
     iqamaNumber: iqamaNumber,
     passport: passport,
   );
+
+
+  Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
+    String ? keyword,
+  })=>authRepository.getAllCity();
 }

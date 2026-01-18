@@ -35,7 +35,7 @@ class AppTextStyles {
      _getTextStyle(
       fontSize ?? FontSize.s12,
       FontWeightManager.light,
-      color ?? AppColors.grey,
+      color ?? AppColors.gray400,
     );
 
 
@@ -47,11 +47,18 @@ class AppTextStyles {
       color ?? AppColors.black,
     );
 
+  // extra bold style
+  static TextStyle getExtraBoldStyle({double? fontSize, Color? color}) =>
+      _getTextStyle(
+        fontSize ?? FontSize.s20,
+        FontWeightManager.bold,
+        color ?? AppColors.black,
+      );
 
   // bold style
   static TextStyle getBoldStyle({double? fontSize, Color? color}) =>
      _getTextStyle(
-      fontSize ?? FontSize.s20,
+      fontSize ?? FontSize.s26,
       FontWeightManager.bold,
       color ?? AppColors.black,
     );

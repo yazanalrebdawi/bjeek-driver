@@ -11,20 +11,22 @@ class AppTheme {
     return ThemeData(
       primaryColor: AppColors.primary500,
 
-      scaffoldBackgroundColor: AppColors.white,
+      scaffoldBackgroundColor: AppColors.backgroundColor,
 
       appBarTheme: AppBarTheme(
-        color: AppColors.white,
+        color: AppColors.backgroundColor,
+        surfaceTintColor: AppColors.backgroundColor,
+        foregroundColor: AppColors.backgroundColor,
         centerTitle: false,
       ),
 
       inputDecorationTheme: InputDecorationTheme(
-        border: AppBorders.defaultBorderFields(),
-        enabledBorder: AppBorders.defaultBorderFields(),
-        focusedBorder: AppBorders.defaultBorderFields(),
+        border: AppBorders.defaultBorder(),
+        enabledBorder: AppBorders.defaultBorder(),
+        focusedBorder: AppBorders.defaultBorder(),
         errorBorder: AppBorders.errorBorder(),
-        hintStyle: AppTextStyles.getRegularStyle(color: AppColors.grey),
-        labelStyle: AppTextStyles.getRegularStyle(color: AppColors.grey),
+        hintStyle: AppTextStyles.getRegularStyle(color: AppColors.gray500),
+        labelStyle: AppTextStyles.getRegularStyle(color: AppColors.gray500),
       ),
 
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -41,6 +43,7 @@ class AppTheme {
           textStyle: AppTextStyles.getMediumStyle(),
         ),
       ),
+      dropdownMenuTheme: DropdownMenuThemeData()
     );
   }
 }

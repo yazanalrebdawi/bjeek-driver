@@ -18,7 +18,7 @@ class BjeekApp extends StatelessWidget {
       fallbackLocale: Locale('ar'),
       assetLoader: TranslationAssetLoader(),
       child: ScreenUtilInit(
-          designSize: const Size(390, 844),
+          designSize: const Size(390, 911),
           minTextAdapt: true,
           splitScreenMode: true,
           child: Builder(

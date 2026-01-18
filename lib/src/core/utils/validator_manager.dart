@@ -68,12 +68,11 @@ class ValidatorManager {
   }
 
   /// ================= NUMBER =================
-  static String? number(
-      String? value, {
-        bool allowNull = false,
-        double min = double.negativeInfinity,
-        double max = double.infinity,
-      }) {
+  static String? number(String? value, {
+    bool allowNull = false,
+    double min = double.negativeInfinity,
+    double max = double.infinity,
+  }) {
     if (!value.nullValidate()) {
       return allowNull ? null : 'validate_null'.tr();
     }
@@ -91,13 +90,11 @@ class ValidatorManager {
 
   /// ================= EMPTY / NUll Value =================
 
-  static String? requiredField(String? value,String filedName) {
-    if (value == null || value.trim().isEmpty) {
-      return 'validate_null'.tr(
-        namedArgs: {
-          "field":filedName
-        }
-      );
+  static String? requiredField(String? value, String filedName) {
+    if (value == null || value
+        .trim()
+        .isEmpty) {
+      return 'validate_null'.tr(namedArgs: {"field": filedName});
     }
     return null;
   }
@@ -105,18 +102,140 @@ class ValidatorManager {
   /// ================= TERMS =================
 
   static String? requiredAcceptTerms(bool? value) {
-    if (value == null ) {
+    if (value == null) {
       return 'conditions_must_accept'.tr();
     }
-    if (value != true ) {
+    if (value != true) {
       return 'conditions_must_accept'.tr();
     }
     return null;
   }
 
+  ///================== year ==========
+  static String? validateYear(String? value) {
+    if (value == null || value.isEmpty) {
+      return "manufacture_year_required".tr();
+    }
 
-  static String? notBiggerThan(
-      String? value,
+    final year = int.tryParse(value);
+    if (year == null) {
+      return "manufacture_year_number".tr();
+    }
+
+    final currentYear = DateTime
+        .now()
+        .year;
+    if (year < 1900 || year > currentYear) {
+      return "manufacture_year_range".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle number ==========
+
+  static String? validateSaudiPlate(String? value) {
+    if (value == null || value.isEmpty) {
+      return "vehicle_plate_required".tr();
+    }
+
+    if (RegExp(r'^[A-Zأ-ي]{3}\d{3}$').hasMatch(value)) {
+      return "vehicle_plate_order_error".tr();
+    }
+
+    if (!_regex.saudiPlate.hasMatch(value)) {
+      return "vehicle_plate_invalid".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle structure number ==========
+
+  static String? validateSaudiVIN(String? value) {
+    if (value == null || value.isEmpty) {
+      return "vehicle_structure_required".tr();
+    }
+
+    if (value.length != 17) {
+      return "vin_length_error".tr();
+    }
+
+    if (RegExp(r'[IOQ]').hasMatch(value)) {
+      return "vin_invalid_chars".tr();
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(value) ||
+        !RegExp(r'\d').hasMatch(value)) {
+      return "vin_must_be_mixed".tr();
+    }
+
+    if (!_regex.saudiVin.hasMatch(value)) {
+      return "vehicle_structure_invalid".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle doc number ==========
+
+  static String? validateSaudiIstimara(String? value) {
+    if (value == null || value.isEmpty) {
+      return "istimara_required".tr();
+    }
+
+    if (_regex.saudiIstimaraRegex.hasMatch(value)) {
+      return "istimara_invalid".tr();
+    }
+
+    return null;
+  }
+
+  ///========= Iban Number =======
+  static String? ibanNumber(value) {
+    if (value == null || value.trim().isEmpty) {
+      return "iban_required".tr();
+    }
+    if (value.length < 10) {
+      return "invalid_iban".tr();
+    }
+    return null;
+  }
+
+
+  /// ================= KSA =================
+  static String? documentNumberKSA(String? value, String? type) {
+    if (value == null || value.isEmpty) {
+      return "required_field".tr();
+    }
+
+    switch (type) {
+      case "national_id":
+        if (!AppRegex.saudiNationalId.hasMatch(value)) {
+          return "invalid_national_id".tr();
+        }
+        break;
+
+      case "iqama_number":
+        if (!AppRegex.saudiIqama.hasMatch(value)) {
+          return "invalid_iqama".tr();
+        }
+        break;
+
+      case "passport":
+        if (!AppRegex.passport.hasMatch(value)) {
+          return "invalid_passport".tr();
+        }
+        break;
+
+      default:
+        return "select_document_type".tr();
+    }
+
+    return null;
+  }
+
+  static String? notBiggerThan(String? value,
       double maxValue, {
         bool allowNull = false,
       }) {
@@ -129,8 +248,7 @@ class ValidatorManager {
     return null;
   }
 
-  static String? notSmallerThan(
-      String? value,
+  static String? notSmallerThan(String? value,
       double minValue, {
         bool allowNull = false,
       }) {
@@ -144,21 +262,38 @@ class ValidatorManager {
   }
 }
 
-
 class AppRegex {
   /// Email
-  final RegExp email =
-  RegExp(r'^[\w-\.]+@([\w-]*\.)+[\w-]{2,4}$', caseSensitive: false);
+  final RegExp email = RegExp(
+    r'^[\w-\.]+@([\w-]*\.)+[\w-]{2,4}$',
+    caseSensitive: false,
+  );
 
   /// Phone
   final RegExp phone = RegExp(r'^\d{10}$');
   final RegExp saudiPhone = RegExp(r'^(?:\+966|966|0)?5[0-9]{8}$');
-  final RegExp number = RegExp(r'^\d+(\.\d+)?$');
+
+  /// Numbers
+  static final RegExp number = RegExp(r'^\d+$');
+
+  /// Saudi IDs
+  static final RegExp saudiNationalId = RegExp(r'^1\d{9}$');
+  static final RegExp saudiIqama = RegExp(r'^2\d{9}$');
+
+  /// Passport
+  static final RegExp passport = RegExp(r'^[A-Za-z0-9]{6,9}$');
 
   /// Password
   final RegExp upperCase = RegExp(r'[A-Z]');
   final RegExp lowerCase = RegExp(r'[a-z]');
   final RegExp digit = RegExp(r'[0-9]');
-  final RegExp specialChar =
-  RegExp(r'[!@#$%^&*(),.?":{}|<>]');
+  final RegExp specialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
+
+
+  ///saudi vehicles
+  final RegExp saudiPlate = RegExp(r'^(\d{3}\s?[أ-ي]{3}|\d{3}\s?[A-Z]{3})$');
+  final RegExp saudiVin = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
+  final RegExp saudiIstimaraRegex = RegExp(r'^\d{10}$');
+
+
 }

@@ -1,8 +1,8 @@
 import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_states.dart';
+import 'package:driver_app/src/features/auth/presentation/widgets/login_widgets/login_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,8 +10,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/routes/routes_path.dart';
 import '../../../../core/theme/typography.dart';
-import '../../../../core/widgets/buttons/custom_elevated_button.dart';
-import '../../../../core/widgets/buttons/gardinate_elevated_button.dart';
 import '../widgets/login_widgets/continue_with_buttons.dart';
 import '../widgets/login_widgets/create_account_phrase.dart';
 import '../widgets/login_widgets/line_widget.dart';
@@ -43,7 +41,7 @@ class LoginScreen extends StatelessWidget {
         builder: (context,state){
           return Scaffold(
             appBar: AppBar(
-              toolbarHeight: 100.h,
+              toolbarHeight: 80.h,
               title: Text(
                 "login".tr(),
                 style: AppTextStyles.getSemiBoldStyle(),
@@ -54,6 +52,7 @@ class LoginScreen extends StatelessWidget {
                 padding: AppPaddings.defaultScreen,
                 child: Column(
                   children: [
+                    SizedBox(height: 10.h,),
                     Form(
                       key: formKey,
                       child: numberRowWidget(
@@ -62,27 +61,7 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 16.h),
-                    GradientElevatedButton(
-                      label: "continue".tr(),
-                      fullWidth: true,
-                      onPressed: () {
-                        if (formKey.currentState!.validate()) {
-                          AuthBloc.get(context).add(SendOtpEvent(phoneNumber: "+966${phoneController.text}",processType: 1));
-                        }
-                      },
-                      suffix: Container(
-                        width: 32.w,
-                        height: 32.h,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.25),
-                          borderRadius: BorderRadius.circular(8.r)
-                        ),
-                        child: const Icon(
-                          Icons.arrow_forward,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
+                    loginButton(context: context, phoneController: phoneController, formKey: formKey),
                     orContinueWithRow(),
                     continueWithGoogle(),
                     continueWithFacebook(),

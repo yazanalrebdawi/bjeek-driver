@@ -27,7 +27,7 @@ class TripError extends TripState {
 }
 
 class TripRequestReceived extends TripState {
-  final dynamic requestData;
+  final TripRequestModel requestData;
   const TripRequestReceived(this.requestData);
   
   @override
@@ -40,4 +40,13 @@ class TripCancelled extends TripState {
 
   @override
   List<Object?> get props => [data];
+}
+
+class TripRequestResponded extends TripState {
+  final bool accepted;
+  final AcceptRequestModel acceptRequestModel;
+  const TripRequestResponded(this.accepted , this.acceptRequestModel);
+
+  @override
+  List<Object?> get props => [accepted];
 }

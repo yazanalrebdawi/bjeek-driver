@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppFonts {
-  static const String defaultFamily = 'cairo';
+  static const String defaultFamily = 'almarai';
+  static const String cairoFamily = 'cairo';
+
 
 
 }
@@ -18,6 +20,8 @@ class FontWeightManager {
 }
 
 class FontSize {
+  static final double s26 = 26.0.sp;
+
   static final double s22 = 22.0.sp;
   static final double s20 = 20.0.sp;
   static final double s18 = 18.0.sp;
