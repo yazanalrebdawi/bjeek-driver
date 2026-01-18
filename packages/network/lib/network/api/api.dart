@@ -110,7 +110,7 @@ class ApiImpl extends API {
   Future<ApiResponse> uploadMedia(ApiRequest request) async {
     final formDataMap = await request.toMultiPart();
     FormData formData = FormData.fromMap(formDataMap);
-    Logger.logApiRequest(request, request.media!.requestType.type);
+    //Logger.logApiRequest(request, request.media!.requestType.type);
 
     final Options options = Options(headers: request.headers);
     final Map<String, dynamic>? queryParameters = request.params;

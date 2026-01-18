@@ -8,7 +8,7 @@ class ApiUrls {
 
   static final String appUrl = "$baseUrl/app";
 
-  static final String tripService = "$domain/trip/services/app/Trip";
+  static final String tripService = "$domain/trip/services/app";
   static final String cityService = "$domain/trip/services/app/City";
 
 
@@ -24,21 +24,22 @@ class ApiUrls {
 
   //>>>>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<
 
-  static final String arriveAtPickupPoint ="$tripService/ArriveAtPickup";
-  static final String startTrip ="$tripService/StartTrip";
-  static final String completeTrip ="$tripService/CompleteTrip";
+  static final String arriveAtPickupPoint ="$tripService/Trip/ArriveAtPickup";
+  static final String startTrip ="$tripService/Trip/StartTrip";
+  static final String completeTrip ="$tripService/Trip/CompleteTrip";
 
   //>>>>>>>>>>>city<<<<<<<<<<<<<<<<<<<
   static final String getAllCity ="$cityService/GetAll";
 
   //>>>>>>>>>>>vehicle<<<<<<<<<<<<<<<<<<<
-  static final String getAllVehicleType ="$domain/trip/services/app/VehicleType/GetAll";
-  static final String getAllVehicleModel ="$domain/trip/services/app/VehicleModel/GetByMakeId";
-  static final String getAllVehicleManufacturer ="$domain/trip/services/app/Manufacturer/GetAll";
-  static final String createVehicle ="$domain/trip/services/app/Vehicle/Create";
+  static final String getAllVehicleType ="$tripService/VehicleType/GetAll";
+  static final String getAllVehicleModel ="$tripService/VehicleModel/GetByMakeId";
+  static final String getAllVehicleManufacturer ="$tripService/Manufacturer/GetAll";
+  static final String createVehicle ="$tripService/Vehicle/Create";
 
 
-
+  //>>>>>>>>>>>>Document<<<<<<<<<<<<<<<<
+  static final String uploadDocument ="$domain/document/api/DocumentUpload/Upload";
 
 
 }

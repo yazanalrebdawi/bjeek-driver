@@ -136,9 +136,11 @@ class ValidatorManager {
       return "vehicle_plate_required".tr();
     }
 
-    final regex = RegExp(r'^[اأإآبجدهوزحطيكلمنسعفصقرشتثخذضظغ]{3}\s?\d{4}$');
+    if (RegExp(r'^[A-Zأ-ي]{3}\d{3}$').hasMatch(value)) {
+      return "vehicle_plate_order_error".tr();
+    }
 
-    if (!regex.hasMatch(value)) {
+    if (!_regex.saudiPlate.hasMatch(value)) {
       return "vehicle_plate_invalid".tr();
     }
 
@@ -152,10 +154,35 @@ class ValidatorManager {
       return "vehicle_structure_required".tr();
     }
 
-    final regex = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
+    if (value.length != 17) {
+      return "vin_length_error".tr();
+    }
 
-    if (!regex.hasMatch(value)) {
+    if (RegExp(r'[IOQ]').hasMatch(value)) {
+      return "vin_invalid_chars".tr();
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(value) ||
+        !RegExp(r'\d').hasMatch(value)) {
+      return "vin_must_be_mixed".tr();
+    }
+
+    if (!_regex.saudiVin.hasMatch(value)) {
       return "vehicle_structure_invalid".tr();
+    }
+
+    return null;
+  }
+
+  ///================== vehicle doc number ==========
+
+  static String? validateSaudiIstimara(String? value) {
+    if (value == null || value.isEmpty) {
+      return "istimara_required".tr();
+    }
+
+    if (_regex.saudiIstimaraRegex.hasMatch(value)) {
+      return "istimara_invalid".tr();
     }
 
     return null;
@@ -249,4 +276,12 @@ class AppRegex {
   final RegExp lowerCase = RegExp(r'[a-z]');
   final RegExp digit = RegExp(r'[0-9]');
   final RegExp specialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
+
+
+  ///saudi vehicles
+  final RegExp saudiPlate =  RegExp(r'^(\d{3}\s?[أ-ي]{3}|\d{3}\s?[A-Z]{3})$');
+  final RegExp saudiVin = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
+  final RegExp saudiIstimaraRegex = RegExp(r'^\d{10}$');
+
+
 }

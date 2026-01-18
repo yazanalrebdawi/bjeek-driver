@@ -3,6 +3,7 @@
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_paddings.dart';
@@ -41,7 +42,8 @@ class CustomTextFormField extends StatefulWidget {
         this.errorBorder,
         this.suffixIcon,
         this.cursorColor,
-        this.contentPadding
+        this.contentPadding,
+        this.inputFormater
       });
 
   final TextInputAction textInputAction;
@@ -80,6 +82,7 @@ class CustomTextFormField extends StatefulWidget {
   final InputBorder? inputBorder;
   final OutlineInputBorder? errorBorder;
   final EdgeInsetsGeometry? contentPadding;
+  final List<TextInputFormatter>? inputFormater;
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -111,7 +114,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       validator: widget.validator,
       onChanged: widget.onChanged,
       onTap: widget.onTap,
-
+      inputFormatters: widget.inputFormater,
       onFieldSubmitted: widget.onSubmit,
       textInputAction: widget.textInputAction,
       keyboardType: widget.keyboardType,

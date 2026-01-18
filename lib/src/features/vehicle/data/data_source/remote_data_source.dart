@@ -1,12 +1,18 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
+import 'package:netwoek/enums/app_enums.dart';
 import 'package:netwoek/network.dart';
 import 'package:netwoek/network/api/api_call_manager.dart';
+import 'package:netwoek/network/api/media_option.dart';
 import 'package:netwoek/network/api/response_and_requests/api_request.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../../../../core/domain/api/api_urls.dart';
+import '../models/media_model.dart';
 import '../models/vehicle.dart';
 
 abstract class VehicleRemoteDataSource {
@@ -20,6 +26,11 @@ abstract class VehicleRemoteDataSource {
 
   Future<Either<NetworkExceptions, Unit>> createVehicle({
     required Vehicle vehicle,
+  });
+
+  Future<Either<NetworkExceptions, MediaModel>> uploadMedia({
+    required File file,
+    required String entityName,
   });
 }
 
@@ -57,8 +68,7 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   Future<Either<NetworkExceptions, List<VehicleType>>>
   getAllVehicleType() async {
     return await callManager.callForListOf(
-      apiMethod: () =>
-          api.get(ApiRequest(url: ApiUrls.getAllVehicleType)),
+      apiMethod: () => api.get(ApiRequest(url: ApiUrls.getAllVehicleType)),
       fromJSon: (json) => VehicleType.fromJson(json),
     );
   }
@@ -71,6 +81,30 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
       apiMethod: () => api.post(
         ApiRequest(url: ApiUrls.createVehicle, body: vehicle.toJson()),
       ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, MediaModel>> uploadMedia({
+    required File file,
+    required String entityName,
+  }) async {
+    final media = MediaOption(
+      files: [file],
+      keys: ["file"],
+      requestType: RequestType.POST,
+    );
+
+    return await callManager.callFor<MediaModel>(
+      apiMethod: () =>
+          api.uploadMedia(
+              ApiRequest(
+                  url: ApiUrls.uploadDocument,
+                  media: media,
+                  body: {
+                    "entityName":entityName
+                  })),
+      fromJSon: (Map<String, dynamic> fromJSon)=>MediaModel.fromJson(fromJSon),
     );
   }
 }

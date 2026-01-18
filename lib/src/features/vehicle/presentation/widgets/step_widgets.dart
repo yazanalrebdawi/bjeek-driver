@@ -1,5 +1,7 @@
+import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,14 +12,20 @@ import '../bloc/vehicle_events.dart';
 
 EasyStepper stepper({required BuildContext context}){
   return   EasyStepper(
-    enableStepTapping: false,
+    enableStepTapping: true,
     showTitle: false,
     showStepBorder: false,
     padding: EdgeInsetsGeometry.zero,
     stepRadius: 30.r,
     activeStep: VehicleBloc.get(context).activeStep,
     onStepReached: (index){
-      VehicleBloc.get(context).add(ChangeStepEvent(index:index));
+      if (index <=  VehicleBloc.get(context).lastCompleteStep + 1) {
+        VehicleBloc.get(context).add(ChangeStepEvent(index: index));
+      } else {
+        ToastHelper.notificationToast(msg: "complete_that_step_first".tr(namedArgs: {
+          "step":"$index"
+        }));
+      }
     },
     lineStyle: const LineStyle(
       lineLength: 30,

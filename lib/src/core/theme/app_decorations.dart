@@ -44,10 +44,10 @@ class AppDecorations {
   );
 
 
-  static BoxDecoration defContainerBorder({Color ? borderColor, double ? borderThick}){
+  static BoxDecoration defContainerBorder({Color ? borderColor, double ? borderThick,double ? radius}){
     return  BoxDecoration(
       color: AppColors.white,
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: BorderRadius.circular(radius ?? 16.r),
       border: Border.all(
         color: borderColor ?? AppColors.borderColor,
         width: borderThick ?? 1,

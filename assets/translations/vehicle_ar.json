@@ -36,8 +36,17 @@
   "manufacture_year_range": "سنة الصنع يجب أن تكون بين 1900 والسنة الحالية",
 
   "vehicle_plate_required": "الرجاء إدخال رقم لوحة المركبة",
-  "vehicle_plate_invalid": "رقم اللوحة غير صحيح، يجب أن يتكون من 3 حروف و4 أرقام",
+  "vehicle_plate_invalid": "رقم اللوحة غير صحيح، يجب أن يتكون من 3 حروف و 3 أرقام",
+  "vehicle_plate_order_error": "الرجاء إدخال الأرقام أولاً ثم الحروف (مثال: 123ABC)",
 
   "vehicle_structure_required": "الرجاء إدخال رقم هيكل المركبة",
-  "vehicle_structure_invalid": "رقم الهيكل غير صحيح، يجب أن يتكون من 17 خانة"
+  "vin_required": "رقم هيكل المركبة مطلوب",
+  "vin_length_error": "رقم هيكل المركبة يجب أن يتكون من 17 خانة",
+  "vin_invalid_chars": "رقم الهيكل لا يجب أن يحتوي على الأحرف I أو O أو Q",
+  "vin_must_be_mixed": "رقم الهيكل يجب أن يحتوي على أرقام وحروف",
+  "vehicle_structure_invalid": "رقم الهيكل غير صحيح، يجب أن يتكون من 17 خانة",
+  "complete_that_step_first" : "اكمل معلومات المرحلة {step} اولاََ",
+
+  "istimara_required": "رقم الاستمارة مطلوب",
+  "istimara_invalid": "رقم الاستمارة غير صحيح (يجب أن يتكون من 10 أرقام)"
 }

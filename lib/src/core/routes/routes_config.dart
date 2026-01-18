@@ -72,7 +72,7 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(FetchBrandsEvent())..add(FetchTypesEvent()),
+            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
             child: child,
           );
         },

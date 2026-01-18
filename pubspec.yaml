@@ -44,6 +44,8 @@ dependencies:
   flutter_screenutil: ^5.9.3
   geolocator: ^14.0.2
   bot_toast: ^4.1.3
+  image_picker: ^1.2.1
+
 
 
   netwoek:

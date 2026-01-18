@@ -1,5 +1,7 @@
-import 'package:equatable/equatable.dart';
+import 'dart:io';
 
+import 'package:equatable/equatable.dart';
+import '../../../../core/helpers/maps_helper.dart';
 import '../../data/models/vehicle.dart';
 
 abstract class VehicleEvents extends Equatable {}
@@ -10,31 +12,38 @@ class ChangeStepEvent extends VehicleEvents {
   ChangeStepEvent({required this.index});
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [index];
 }
 
-class FetchBrandsEvent extends VehicleEvents {
+class GetAllBrandsEvent extends VehicleEvents {
   @override
   List<Object?> get props => [];
 }
 
-class FetchModelsEvent extends VehicleEvents {
+class GetAllModelsEvent extends VehicleEvents {
   final String brandId;
 
-  FetchModelsEvent(this.brandId);
+  GetAllModelsEvent(this.brandId);
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [brandId];
 }
 
-class FetchTypesEvent extends VehicleEvents {
+class GetAllTypesEvent extends VehicleEvents {
   @override
   List<Object?> get props => [];
 }
 
 class CreateVehicleEvent extends VehicleEvents {
-  final Vehicle vehicle;
-  CreateVehicleEvent(this.vehicle);
+
+  @override
+  List<Object?> get props => [];
+}
+
+class UploadVehicleImageEvent extends VehicleEvents {
+  final VehicleDocumentType type;
+
+  UploadVehicleImageEvent({required this.type});
 
   @override
   List<Object?> get props => [];

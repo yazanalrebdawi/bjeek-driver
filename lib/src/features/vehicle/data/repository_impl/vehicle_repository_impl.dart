@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle.dart';
 
@@ -12,6 +15,7 @@ import 'package:netwoek/network_exception/network_exceptions.dart';
 
 import '../../domain/repository/vehicle_repository.dart';
 import '../data_source/remote_data_source.dart';
+import '../models/media_model.dart';
 
 class VehicleRepositoryImpl extends  VehicleRepository{
 
@@ -40,6 +44,11 @@ class VehicleRepositoryImpl extends  VehicleRepository{
   Future<Either<NetworkExceptions, List<VehicleType>>> getAllVehicleType()async {
     return  await vehicleRemoteDataSource.getAllVehicleType();
 
+  }
+
+  @override
+  Future<Either<NetworkExceptions, MediaModel>> uploadImage({required File file, required String entityName})async{
+    return await vehicleRemoteDataSource.uploadMedia(file: file, entityName: entityName);
   }
 
 }

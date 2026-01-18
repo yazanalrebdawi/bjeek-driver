@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/validator_manager.dart';
@@ -7,6 +9,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/helpers/input_formater_helper.dart';
 import '../../../../core/widgets/elevated_buttons/gardinate_elevated_button.dart';
 import '../../../auth/presentation/widgets/login_widgets/login_button.dart';
 import '../bloc/vehicle_bloc.dart';
@@ -18,14 +21,11 @@ class VehicleBasicInfo extends StatelessWidget {
   final formKey = GlobalKey<FormState>();
 
 
-
-  final TextEditingController vehicleColorController = TextEditingController();
-  final TextEditingController vehicleNumberController = TextEditingController();
-  final TextEditingController vehicleStructureNumController = TextEditingController();
-  final TextEditingController manufactureYearController = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
+
+    VehicleBloc bloc = VehicleBloc.get(context);
+
     return Form(
       key: formKey,
       child: Column(
@@ -47,52 +47,54 @@ class VehicleBasicInfo extends StatelessWidget {
           ),
           SizedBox(height: 30.h),
           CustomDropdown(
-            items: VehicleBloc.get(context).brands,
+            items: bloc.brandsList,
             onChanged: (v) {
-              VehicleBloc.get(context).manufacturer = v;
-              VehicleBloc.get(context).add(FetchModelsEvent(v));
+              bloc.vehicleManufacturer = v;
+              bloc.add(GetAllModelsEvent(v));
             },
             label: "manufacturer".tr(),
-            currentValue: VehicleBloc.get(context).manufacturer,
+            currentValue: bloc.vehicleManufacturer,
             validator: (v) => ValidatorManager.requiredField(v, "manufacturer".tr()),
           ),
           SizedBox(height: 15.h),
           CustomDropdown(
-            items:  VehicleBloc.get(context).models,
+            items:  bloc.modelsList,
             onChanged: (v) {
-              VehicleBloc.get(context).model=v;
+              bloc.vehicleModel=v;
             },
             label: "vehicle_model".tr(),
-            currentValue: VehicleBloc.get(context).model,
+            currentValue: bloc.vehicleModel,
             validator: (v) => ValidatorManager.requiredField(v, "vehicle_model".tr()),
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
             labelText: "vehicle_color".tr(),
-            controller: vehicleColorController,
+            controller: bloc.vehicleColorController,
             validator: (v) => ValidatorManager.requiredField(v, "vehicle_color".tr()),
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
             labelText: "vehicle_number".tr(),
-            controller: vehicleNumberController,
-            keyboardType: TextInputType.number,
+            controller: bloc.vehicleNumberController,
+            keyboardType: TextInputType.text,
+            inputFormater: [UpperCaseTextFormatter()],
             validator: (v) => ValidatorManager.validateSaudiPlate(v),
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
             labelText: "vehicle_structure_num".tr(),
-            controller: vehicleNumberController,
+            inputFormater: [UpperCaseTextFormatter()],
+            controller: bloc.vehicleStructureNumController,
             keyboardType: TextInputType.number,
             validator: (v) => ValidatorManager.validateSaudiVIN(v),
           ),
           SizedBox(height: 15.h),
           CustomDropdown(
-            items:  VehicleBloc.get(context).types,
+            items:  bloc.typesList,
             onChanged: (v) {
-              VehicleBloc.get(context).type=v;
+              bloc.vehicleType=v;
             },
-            currentValue: VehicleBloc.get(context).type,
+            currentValue: bloc.vehicleType,
             validator: (v) => ValidatorManager.requiredField(v, "vehicle_type".tr()),
             label: "vehicle_type".tr(),
           ),
@@ -100,7 +102,7 @@ class VehicleBasicInfo extends StatelessWidget {
           CustomTextFormField(
             labelText: "manufacture_year".tr(),
             keyboardType: TextInputType.number,
-            controller: manufactureYearController,
+            controller: bloc.manufactureYearController,
             validator: (v) => ValidatorManager.validateYear(v),
           ),
           SizedBox(height: 20.h),
@@ -110,9 +112,8 @@ class VehicleBasicInfo extends StatelessWidget {
               label: 'continue'.tr(),
               onPressed: () {
                 if(formKey.currentState!.validate()){
-                  VehicleBloc.get(context).add(
-                    ChangeStepEvent(index: VehicleBloc.get(context).activeStep + 1),
-                  );
+                  bloc.lastCompleteStep =max(bloc.lastCompleteStep, bloc.activeStep);
+                  bloc.add(ChangeStepEvent(index: bloc.activeStep + 1),);
                 }
               },
               suffix: arrowContainer(),

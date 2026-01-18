@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 
+import '../../data/models/media_model.dart';
 import '../../data/models/vehicle.dart';
 import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
@@ -13,4 +17,8 @@ abstract class VehicleRepository {
 
   Future<Either<NetworkExceptions, Unit>> createVehicle({required Vehicle vehicle});
 
+  Future<Either<NetworkExceptions, MediaModel>> uploadImage({
+    required File file,
+    required String entityName,
+  });
 }

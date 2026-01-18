@@ -1,3 +1,4 @@
+import '../../../../core/helpers/maps_helper.dart';
 import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
 import '../../data/models/vehicle_type.dart';
@@ -12,42 +13,64 @@ class ChangeStepState extends VehicleStates{}
 
 
 // ------------------- Brands -------------------
-class VehicleBrandsLoading extends VehicleStates {}
-class VehicleBrandsSuccess extends VehicleStates {
+class LoadingGetAllBrands extends VehicleStates {}
+class SuccessGetAllBrands extends VehicleStates {
   final List<VehicleBrand> brands;
-  VehicleBrandsSuccess(this.brands);
+  SuccessGetAllBrands(this.brands);
 }
-class VehicleBrandsError extends VehicleStates {
+class ErrorGetAllBrands extends VehicleStates {
   final String message;
-  VehicleBrandsError(this.message);
+  ErrorGetAllBrands(this.message);
 }
 
 // ------------------- Models -------------------
-class VehicleModelsLoading extends VehicleStates {}
-class VehicleModelsSuccess extends VehicleStates {
+class LoadingGetAllModels extends VehicleStates {}
+class SuccessGetAllModels extends VehicleStates {
   final List<VehicleModel> models;
-  VehicleModelsSuccess(this.models);
+  SuccessGetAllModels(this.models);
 }
-class VehicleModelsError extends VehicleStates {
+class ErrorGetAllModels extends VehicleStates {
   final String message;
-  VehicleModelsError(this.message);
+  ErrorGetAllModels(this.message);
 }
 
 // ------------------- Types -------------------
-class VehicleTypesLoading extends VehicleStates {}
-class VehicleTypesSuccess extends VehicleStates {
+class LoadingGetAllTypes extends VehicleStates {}
+class SuccessGetAllTypes extends VehicleStates {
   final List<VehicleType> types;
-  VehicleTypesSuccess(this.types);
+  SuccessGetAllTypes(this.types);
 }
-class VehicleTypesError extends VehicleStates {
+class ErrorGetAllTypes extends VehicleStates {
   final String message;
-  VehicleTypesError(this.message);
+  ErrorGetAllTypes(this.message);
 }
 
 // ------------------- Vehicle Creation -------------------
-class CreateVehicleLoading extends VehicleStates {}
-class CreateVehicleSuccess extends VehicleStates {}
-class CreateVehicleError extends VehicleStates {
+class LoadingCreateVehicle extends VehicleStates {}
+class SuccessCreateVehicle extends VehicleStates {}
+class ErrorCreateVehicle extends VehicleStates {
   final String message;
-  CreateVehicleError(this.message);
+  ErrorCreateVehicle(this.message);
 }
+
+//--------------------- Upload Image --------------------
+
+class LoadingUploadImageState extends VehicleStates {
+  final VehicleDocumentType type;
+  LoadingUploadImageState(this.type);
+}
+
+class SuccessUploadImageState extends VehicleStates {
+  final VehicleDocumentType type;
+  final String url;
+  SuccessUploadImageState({required this.type, required this.url});
+}
+
+class ErrorUploadImageState extends VehicleStates {
+  final VehicleDocumentType type;
+  final String message;
+  ErrorUploadImageState({required this.type, required this.message});
+}
+
+class RefreshImagesState extends VehicleStates {}
+

@@ -1,3 +1,4 @@
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'vehicle.g.dart';
@@ -12,8 +13,8 @@ class Vehicle {
   final String vinNumber;
   @JsonKey(name: 'istimaraNumber')
   final String isTimaraNumber;
-  final String driverId;
-  final String userId;
+  final String ?driverId;
+  final String ? userId;
   final List<VehicleDocument> documents;
 
   Vehicle({
@@ -24,8 +25,8 @@ class Vehicle {
     required this.vehicleNumber,
     required this.vinNumber,
     required this.isTimaraNumber,
-    required this.driverId,
-    required this.userId,
+    this.driverId,
+    this.userId,
     required this.documents,
   });
 
@@ -33,22 +34,38 @@ class Vehicle {
       _$VehicleFromJson(json);
 
   Map<String, dynamic> toJson() => _$VehicleToJson(this);
+
+
+  Vehicle copyWith({
+    String? vehicleModelId,
+    String? vehicleTypeId,
+    String? year,
+    String? color,
+    String? vehicleNumber,
+    String? vinNumber,
+    String? isTimaraNumber,
+    String? driverId,
+    String? userId,
+    List<VehicleDocument>? documents,
+  }) {
+    return Vehicle(
+      vehicleModelId: vehicleModelId ?? this.vehicleModelId,
+      vehicleTypeId: vehicleTypeId ?? this.vehicleTypeId,
+      year: year!=null ? int.tryParse(year) ?? this.year : this.year ,
+      color: color ?? this.color,
+      vehicleNumber: vehicleNumber ?? this.vehicleNumber,
+      vinNumber: vinNumber ?? this.vinNumber,
+      isTimaraNumber: isTimaraNumber ?? this.isTimaraNumber,
+      driverId: driverId ?? this.driverId,
+      userId: userId ?? this.userId,
+      documents: documents ?? this.documents,
+    );
+  }
+
+  @override
+  String toString() {
+    return 'Vehicle{vehicleModelId: $vehicleModelId, vehicleTypeId: $vehicleTypeId, year: $year, color: $color, vehicleNumber: $vehicleNumber, vinNumber: $vinNumber, isTimaraNumber: $isTimaraNumber, driverId: $driverId, userId: $userId, documents: $documents}';
+  }
 }
 
-@JsonSerializable()
-class VehicleDocument {
-  final String documentUrl;
-  final int documentType;
-  final String vehicleId;
 
-  VehicleDocument({
-    required this.documentUrl,
-    required this.documentType,
-    required this.vehicleId,
-  });
-
-  factory VehicleDocument.fromJson(Map<String, dynamic> json) =>
-      _$VehicleDocumentFromJson(json);
-
-  Map<String, dynamic> toJson() => _$VehicleDocumentToJson(this);
-}
