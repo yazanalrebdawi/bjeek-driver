@@ -74,6 +74,7 @@ Future<void> initDependencies() async {
 
   di.registerFactory(() => TripBloc(
       tripUseCase: di(),
-    signalRService: di()
+      signalRService: di(),
+      locationService: di(),
   ));
 }

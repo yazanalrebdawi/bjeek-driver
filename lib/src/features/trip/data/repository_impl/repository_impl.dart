@@ -27,8 +27,14 @@ class TripRepositoryImpl extends TripRepository{
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> goOnline() async {
-    return await tripRemoteDataSource.goOnline();
+  Future<Either<NetworkExceptions, Unit>> goOnline({
+    required double currentLatitude,
+    required double currentLongitude,
+  }) async {
+    return await tripRemoteDataSource.goOnline(
+      currentLatitude: currentLatitude,
+      currentLongitude: currentLongitude,
+    );
   }
 
   @override

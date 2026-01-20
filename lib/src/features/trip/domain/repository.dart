@@ -5,7 +5,10 @@ import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
 
 abstract class TripRepository {
-  Future<Either<NetworkExceptions, Unit>> goOnline();
+  Future<Either<NetworkExceptions, Unit>> goOnline({
+    required double currentLatitude,
+    required double currentLongitude,
+  });
 
   Future<Either<NetworkExceptions, Unit>> goOffline();
 

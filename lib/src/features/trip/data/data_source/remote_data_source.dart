@@ -5,7 +5,6 @@ import 'package:netwoek/network/api/api_call_manager.dart';
 import 'package:netwoek/network/api/response_and_requests/api_request.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../models/accept_request_model.dart';
-import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
 
 abstract class TripRemoteDataSource {
@@ -21,7 +20,10 @@ abstract class TripRemoteDataSource {
     required num dropOffLongitude,
   });
 
-  Future<Either<NetworkExceptions, Unit>> goOnline();
+  Future<Either<NetworkExceptions, Unit>> goOnline({
+    required double currentLatitude,
+    required double currentLongitude,
+  });
 
   Future<Either<NetworkExceptions, Unit>> goOffline();
 
@@ -87,12 +89,18 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> goOnline() async {
+  Future<Either<NetworkExceptions, Unit>> goOnline({
+    required double currentLatitude,
+    required double currentLongitude,
+  }) async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
         ApiRequest(
           url: ApiUrls.goOnline,
-          body: {"currentLatitude": 33.522424, "currentLongitude": 36.310273},
+          body: {
+            "currentLatitude": currentLatitude,
+            "currentLongitude": currentLongitude,
+          },
         ),
       ),
     );
@@ -125,7 +133,8 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
           body: {
             "rideRequestId": rideRequestId,
             "accepted": accepted,
-            if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
+            if (!accepted)
+              "rejectionReason": rejectionReason ?? "Driver declined",
           },
         ),
       ),
