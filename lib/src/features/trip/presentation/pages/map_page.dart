@@ -23,7 +23,7 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
-  
+
   static const CameraPosition _kDefaultPosition = CameraPosition(
     target: LatLng(33.5138, 36.2765),
     zoom: 14.0,
@@ -54,23 +54,33 @@ class _MapPageState extends State<MapPage> {
               left: 20,
               right: 20,
               child: BlocConsumer<TripBloc, TripState>(
-                listener: (context, state){
-                   if (state is TripError) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(state.message)),
-                    );
+                listener: (context, state) {
+                  if (state is TripError) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(state.message)));
                   } else if (state is TripRequestReceived) {
+                    // Render the polyline and markers on the map
                     _renderRequestOnMap(state.requestData);
+                    // Show the trip request dialog
                     showTripRequestDialog(context, state.requestData);
                   } else if (state is TripCancelled) {
-                     ScaffoldMessenger.of(context).showSnackBar(
+                    // Clear the map when trip is cancelled
+                    _clearMap();
+                    ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Trip Cancelled')),
                     );
-                  } else if (state is TripRequestResponded){
+                  } else if (state is TripRequestResponded) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(state.accepted ? "Request Accepted!" : "Request Declined")),
+                      SnackBar(
+                        content: Text(
+                          state.accepted
+                              ? "Request Accepted!"
+                              : "Request Declined",
+                        ),
+                      ),
                     );
-                    if (state.accepted){
+                    if (state.accepted) {
                       _startDriverTracking();
                     }
                   }
@@ -80,7 +90,7 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
             ),
-            
+
             BlocBuilder<TripBloc, TripState>(
               builder: (context, state) {
                 if (state is TripLoading) {
@@ -97,86 +107,217 @@ class _MapPageState extends State<MapPage> {
       ),
     );
   }
-  
+
   void _renderRequestOnMap(TripRequestModel request) {
-    final points = _decodePolyline(request.encodedPolyline);
-    if (points.isEmpty) return;
-    final polyline = Polyline(
-      polylineId: const PolylineId('route'),
-      points: points,
-      width: 6,
-      color: const Color(0xFF259244),
-      startCap: Cap.roundCap,
-      endCap: Cap.roundCap,
-      geodesic: true,
-    );
-    final pickup = Marker(
-      markerId: const MarkerId('pickup'),
-      position: LatLng(request.pickupLocation.lat, request.pickupLocation.lng),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-    );
-    final dropoff = Marker(
-      markerId: const MarkerId('dropoff'),
-      position: LatLng(request.dropoffLocation.lat, request.dropoffLocation.lng),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-    );
-    setState(() {
-      _polylines
-        ..removeWhere((p) => p.polylineId.value == 'route')
-        ..add(polyline);
-      _markers
-        ..removeWhere((m) => m.markerId.value == 'pickup' || m.markerId.value == 'dropoff')
-        ..add(pickup)
-        ..add(dropoff);
-    });
-    _fitCameraToPoints(points);
-  }
-  
-  List<LatLng> _decodePolyline(String encoded) {
-    List<LatLng> points = [];
-    int index = 0, lat = 0, lng = 0;
-    while (index < encoded.length) {
-      int b, shift = 0, result = 0;
-      do {
-        b = encoded.codeUnitAt(index++) - 63;
-        result |= (b & 0x1f) << shift;
-        shift += 5;
-      } while (b >= 0x20);
-      int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-      lat += dlat;
-      shift = 0;
-      result = 0;
-      do {
-        b = encoded.codeUnitAt(index++) - 63;
-        result |= (b & 0x1f) << shift;
-        shift += 5;
-      } while (b >= 0x20);
-      int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-      lng += dlng;
-      points.add(LatLng(lat / 1e5, lng / 1e5));
+    try {
+      // Validate request data
+      if (request.encodedPolyline.isEmpty) {
+        debugPrint(
+          'Warning: encodedPolyline is empty for request ${request.rideRequestId}',
+        );
+        return;
+      }
+
+      // Decode polyline
+      final points = _decodePolyline(request.encodedPolyline);
+      if (points.isEmpty) {
+        debugPrint(
+          'Warning: Failed to decode polyline for request ${request.rideRequestId}',
+        );
+        return;
+      }
+
+      debugPrint('Rendering trip request on map: ${request.rideRequestId}');
+      debugPrint('Polyline points count: ${points.length}');
+      debugPrint(
+        'Pickup: ${request.pickupLocation.lat}, ${request.pickupLocation.lng}',
+      );
+      debugPrint(
+        'Dropoff: ${request.dropoffLocation.lat}, ${request.dropoffLocation.lng}',
+      );
+
+      // Create polyline
+      final polyline = Polyline(
+        polylineId: const PolylineId('route'),
+        points: points,
+        width: 6,
+        color: const Color(0xFF259244),
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+        geodesic: true,
+      );
+
+      // Create pickup marker
+      final pickup = Marker(
+        markerId: const MarkerId('pickup'),
+        position: LatLng(
+          request.pickupLocation.lat,
+          request.pickupLocation.lng,
+        ),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        infoWindow: InfoWindow(
+          title: 'Pickup Location',
+          snippet: request.pickupLocation.address,
+        ),
+      );
+
+      // Create dropoff marker
+      final dropoff = Marker(
+        markerId: const MarkerId('dropoff'),
+        position: LatLng(
+          request.dropoffLocation.lat,
+          request.dropoffLocation.lng,
+        ),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        infoWindow: InfoWindow(
+          title: 'Dropoff Location',
+          snippet: request.dropoffLocation.address,
+        ),
+      );
+
+      // Update map state
+      if (mounted) {
+        setState(() {
+          // Clear previous route polylines and markers
+          _polylines.removeWhere((p) => p.polylineId.value == 'route');
+          _markers.removeWhere(
+            (m) =>
+                m.markerId.value == 'pickup' || m.markerId.value == 'dropoff',
+          );
+
+          // Add new polyline and markers
+          _polylines.add(polyline);
+          _markers.add(pickup);
+          _markers.add(dropoff);
+        });
+
+        // Fit camera to show the entire route
+        _fitCameraToPoints(points);
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Error rendering request on map: $e');
+      debugPrint('Stack trace: $stackTrace');
     }
+  }
+
+  List<LatLng> _decodePolyline(String encoded) {
+    if (encoded.isEmpty) {
+      debugPrint('Warning: Empty polyline string provided');
+      return [];
+    }
+
+    List<LatLng> points = [];
+    try {
+      int index = 0, lat = 0, lng = 0;
+
+      while (index < encoded.length) {
+        int b, shift = 0, result = 0;
+
+        // Decode latitude
+        do {
+          if (index >= encoded.length) {
+            debugPrint(
+              'Error: Unexpected end of polyline string while decoding latitude',
+            );
+            return points;
+          }
+          b = encoded.codeUnitAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+
+        int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
+        lat += dlat;
+
+        // Decode longitude
+        shift = 0;
+        result = 0;
+        do {
+          if (index >= encoded.length) {
+            debugPrint(
+              'Error: Unexpected end of polyline string while decoding longitude',
+            );
+            return points;
+          }
+          b = encoded.codeUnitAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+
+        int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
+        lng += dlng;
+
+        // Validate coordinates before adding
+        final latitude = lat / 1e5;
+        final longitude = lng / 1e5;
+
+        if (latitude >= -90 &&
+            latitude <= 90 &&
+            longitude >= -180 &&
+            longitude <= 180) {
+          points.add(LatLng(latitude, longitude));
+        } else {
+          debugPrint(
+            'Warning: Invalid coordinates decoded: lat=$latitude, lng=$longitude',
+          );
+        }
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Error decoding polyline: $e');
+      debugPrint('Stack trace: $stackTrace');
+      return points; // Return partial points if available
+    }
+
     return points;
   }
-  
+
   void _fitCameraToPoints(List<LatLng> points) {
-    if (_mapController == null || points.isEmpty) return;
-    double minLat = points.first.latitude;
-    double maxLat = points.first.latitude;
-    double minLng = points.first.longitude;
-    double maxLng = points.first.longitude;
-    for (final p in points) {
-      if (p.latitude < minLat) minLat = p.latitude;
-      if (p.latitude > maxLat) maxLat = p.latitude;
-      if (p.longitude < minLng) minLng = p.longitude;
-      if (p.longitude > maxLng) maxLng = p.longitude;
+    if (_mapController == null || points.isEmpty) {
+      debugPrint(
+        'Warning: Cannot fit camera - controller is null or points are empty',
+      );
+      return;
     }
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
-    _mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 60));
+
+    try {
+      double minLat = points.first.latitude;
+      double maxLat = points.first.latitude;
+      double minLng = points.first.longitude;
+      double maxLng = points.first.longitude;
+
+      for (final p in points) {
+        if (p.latitude < minLat) minLat = p.latitude;
+        if (p.latitude > maxLat) maxLat = p.latitude;
+        if (p.longitude < minLng) minLng = p.longitude;
+        if (p.longitude > maxLng) maxLng = p.longitude;
+      }
+
+      // Include pickup and dropoff markers in bounds if they exist
+      final bounds = LatLngBounds(
+        southwest: LatLng(minLat, minLng),
+        northeast: LatLng(maxLat, maxLng),
+      );
+
+      _mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 100));
+    } catch (e) {
+      debugPrint('Error fitting camera to points: $e');
+    }
   }
-  
+
+  void _clearMap() {
+    if (mounted) {
+      setState(() {
+        _polylines.clear();
+        _markers.removeWhere((m) {
+          final markerId = m.markerId.value;
+          return markerId == 'pickup' ||
+              markerId == 'dropoff' ||
+              markerId == 'route';
+        });
+      });
+    }
+  }
+
   void _startDriverTracking() {
     _driverLocationSub?.cancel();
     final locationService = di<LocationService>();
@@ -185,7 +326,7 @@ class _MapPageState extends State<MapPage> {
       _updateDriverMarker(latLng);
     });
   }
-  
+
   void _updateDriverMarker(LatLng position) {
     _driverLatLng = position;
     final marker = Marker(
@@ -196,40 +337,41 @@ class _MapPageState extends State<MapPage> {
       zIndex: 2,
     );
     setState(() {
-      _markers
-        ..removeWhere((m) => m.markerId.value == 'driver')
-        ..add(marker);
+      _markers.removeWhere((m) => m.markerId.value == 'driver');
+      _markers.add(marker);
     });
   }
-  
+
   @override
   void dispose() {
     _driverLocationSub?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
-  
+
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
     bool isOnline = state is DriverOnline;
     bool isOnBreak = state is DriverOnBreak;
-    String statusText = isOnline 
-        ? "Connected Now" 
-        : isOnBreak 
-            ? "On Break" 
-            : "Offline";
-    
-    Color statusColor = isOnline 
+    String statusText = isOnline
+        ? "Connected Now"
+        : isOnBreak
+        ? "On Break"
+        : "Offline";
+
+    Color statusColor = isOnline
         ? const Color(0xFF259244)
-        : isOnBreak 
-            ? Colors.orange 
-            : Colors.grey;
+        : isOnBreak
+        ? Colors.orange
+        : Colors.grey;
 
     return Row(
       children: [
         _buildCircleButton(Icons.menu, () {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
         }),
-        
+
         const Spacer(),
         GestureDetector(
           onTap: () => showStatusSelectionDialog(context),
@@ -260,7 +402,9 @@ class _MapPageState extends State<MapPage> {
                     children: [
                       AnimatedAlign(
                         duration: const Duration(milliseconds: 200),
-                        alignment: isOnline ? Alignment.centerRight : Alignment.centerLeft,
+                        alignment: isOnline
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
                         child: Padding(
                           padding: const EdgeInsets.all(3.0),
                           child: CircleAvatar(
@@ -286,11 +430,13 @@ class _MapPageState extends State<MapPage> {
             ),
           ),
         ),
-        
+
         const Spacer(),
 
         _buildCircleButton(Icons.person_outline, () {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
         }),
       ],
     );

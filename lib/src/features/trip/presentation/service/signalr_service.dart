@@ -11,14 +11,12 @@ class SignalRService {
   final LocationService locationService;
   HubConnection? _hubConnection;
   StreamSubscription? _locationSubscription;
-  
 
   final _newRequestController = StreamController<TripRequestModel>.broadcast();
   Stream<TripRequestModel> get onNewRequest => _newRequestController.stream;
 
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
-
 
   final String _hubUrl = ApiUrls.hubUrl;
 
@@ -29,7 +27,10 @@ class SignalRService {
     print('=============== 1 =====================');
 
     _hubConnection = HubConnectionBuilder()
-        .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => token))
+        .withUrl(
+          _hubUrl,
+          options: HttpConnectionOptions(accessTokenFactory: () async => token),
+        )
         .withAutomaticReconnect()
         .build();
     print('=============== 2 =====================');
@@ -38,7 +39,6 @@ class SignalRService {
       printRed("SignalR Connection Closed: $error");
     });
     print('=============== 3 =====================');
-
 
     _hubConnection?.onreconnecting(({error}) {
       printGreen("SignalR Reconnecting: $error");
@@ -57,16 +57,30 @@ class SignalRService {
   void enableRequestListening() {
     printBlue("SignalR: Enabling Request Listening");
     _hubConnection?.on("ReceiveNewRequest", (arguments) {
-      printGreen('============== argument enable request $arguments');
+      printGreen('============== ReceiveNewRequest received: $arguments');
       if (arguments != null && arguments.isNotEmpty) {
-       printGreen('============== ddddd request $arguments');
         try {
-          final data = arguments.first as Map<String, dynamic>;
-          final request = TripRequestModel.fromJson(data);
-          _newRequestController.add(request);
-        } catch (e) {
+          final data = arguments.first;
+          if (data is Map<String, dynamic>) {
+            final request = TripRequestModel.fromJson(data);
+            printGreen(
+              '============== TripRequestModel parsed successfully: ${request.rideRequestId}',
+            );
+            printGreen(
+              '============== EncodedPolyline length: ${request.encodedPolyline.length}',
+            );
+            _newRequestController.add(request);
+          } else {
+            printRed(
+              "Error: ReceiveNewRequest data is not Map<String, dynamic>, type: ${data.runtimeType}",
+            );
+          }
+        } catch (e, stackTrace) {
           printRed("Error parsing ReceiveNewRequest: $e");
+          printRed("Stack trace: $stackTrace");
         }
+      } else {
+        printRed("Error: ReceiveNewRequest arguments are null or empty");
       }
     });
 
@@ -110,26 +124,32 @@ class SignalRService {
       await _hubConnection?.stop();
     }
   }
-  
+
   void startLocationUpdates({String? tripId}) {
     _locationSubscription?.cancel();
     printBlue("SignalR: Starting Location Updates with tripId: $tripId");
 
-    _locationSubscription = locationService.trackForDriving().listen((location) async  {
-      if(tripId != null ){
-        printBlue('======== Joining trip tracking for tripId: $tripId =================');
-       await joinTripTracking(tripId.toString());
+    _locationSubscription = locationService.trackForDriving().listen((
+      location,
+    ) async {
+      if (tripId != null) {
+        printBlue(
+          '======== Joining trip tracking for tripId: $tripId =================',
+        );
+        await joinTripTracking(tripId.toString());
       }
 
       printGreen('========== location is $location');
-       if (_hubConnection?.state == HubConnectionState.Connected) {
-         printBlue('======== hub connection in location ${location.latitude} , ${location.longitude} =================');
-         await _invokeUpdateDriverLocation(
-           location.latitude, 
-           location.longitude, 
-           tripId
-         );
-       }
+      if (_hubConnection?.state == HubConnectionState.Connected) {
+        printBlue(
+          '======== hub connection in location ${location.latitude} , ${location.longitude} =================',
+        );
+        await _invokeUpdateDriverLocation(
+          location.latitude,
+          location.longitude,
+          tripId,
+        );
+      }
     });
   }
 
@@ -139,20 +159,29 @@ class SignalRService {
     _locationSubscription = null;
   }
 
-  Future<void> _invokeUpdateDriverLocation(double lat, double lng, String? tripId) async {
-      printBlue('=============== here invoke update location =================');
+  Future<void> _invokeUpdateDriverLocation(
+    double lat,
+    double lng,
+    String? tripId,
+  ) async {
+    printBlue('=============== here invoke update location =================');
     try {
-      printBlue("============= data is $lat, $lng, $tripId ====================");
+      printBlue(
+        "============= data is $lat, $lng, $tripId ====================",
+      );
       await _hubConnection?.invoke(
         "UpdateDriverLocation",
-        args: [lat.toString(), lng.toString(), tripId != null ? tripId.toString() : 'null'],
+        args: [
+          lat.toString(),
+          lng.toString(),
+          tripId != null ? tripId.toString() : 'null',
+        ],
       );
-
     } catch (e) {
       printRed("Error sending location update: $e");
     }
   }
-  
+
   void dispose() {
     _newRequestController.close();
     _requestCancelledController.close();
