@@ -27,7 +27,7 @@ class TripRequestModel {
     return TripRequestModel(
       rideRequestId: json['rideRequestId']?.toString() ?? '',
       bookingId: json['bookingId']?.toString() ?? '',
-      encodedPolyline: json['EncodedPolyline']?.toString() ?? '',
+      encodedPolyline: json['encodedPolyline']?.toString() ?? '',
       pickupLocation: TripLocation.fromJson(json['pickupLocation'] ?? {}),
       dropoffLocation: TripLocation.fromJson(json['dropoffLocation'] ?? {}),
       estimatedFare: (json['estimatedFare'] as num?)?.toDouble() ?? 0.0,

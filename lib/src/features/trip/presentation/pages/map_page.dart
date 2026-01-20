@@ -1,4 +1,13 @@
 import 'dart:async';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +18,7 @@ import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
 
 import '../dialogs/map_dialogs.dart';
+import '../service/polyline_decoder.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({Key? key}) : super(key: key);
@@ -112,31 +122,30 @@ class _MapPageState extends State<MapPage> {
     try {
       // Validate request data
       if (request.encodedPolyline.isEmpty) {
-        debugPrint(
+        printWarning(
           'Warning: encodedPolyline is empty for request ${request.rideRequestId}',
         );
         return;
       }
 
-      // Decode polyline
-      final points = _decodePolyline(request.encodedPolyline);
+
+      final points = PolylineDecoder.decodePolyline(request.encodedPolyline);
       if (points.isEmpty) {
-        debugPrint(
+        printWarning(
           'Warning: Failed to decode polyline for request ${request.rideRequestId}',
         );
         return;
       }
 
-      debugPrint('Rendering trip request on map: ${request.rideRequestId}');
-      debugPrint('Polyline points count: ${points.length}');
-      debugPrint(
+      printWarning('Rendering trip request on map: ${request.rideRequestId}');
+      printWarning('Polyline points count: ${points.length}');
+      printWarning(
         'Pickup: ${request.pickupLocation.lat}, ${request.pickupLocation.lng}',
       );
-      debugPrint(
+      printWarning(
         'Dropoff: ${request.dropoffLocation.lat}, ${request.dropoffLocation.lng}',
       );
 
-      // Create polyline
       final polyline = Polyline(
         polylineId: const PolylineId('route'),
         points: points,
@@ -147,7 +156,6 @@ class _MapPageState extends State<MapPage> {
         geodesic: true,
       );
 
-      // Create pickup marker
       final pickup = Marker(
         markerId: const MarkerId('pickup'),
         position: LatLng(
@@ -161,7 +169,6 @@ class _MapPageState extends State<MapPage> {
         ),
       );
 
-      // Create dropoff marker
       final dropoff = Marker(
         markerId: const MarkerId('dropoff'),
         position: LatLng(
@@ -175,105 +182,33 @@ class _MapPageState extends State<MapPage> {
         ),
       );
 
-      // Update map state
       if (mounted) {
         setState(() {
-          // Clear previous route polylines and markers
           _polylines.removeWhere((p) => p.polylineId.value == 'route');
           _markers.removeWhere(
             (m) =>
                 m.markerId.value == 'pickup' || m.markerId.value == 'dropoff',
           );
 
-          // Add new polyline and markers
           _polylines.add(polyline);
           _markers.add(pickup);
           _markers.add(dropoff);
         });
 
-        // Fit camera to show the entire route
         _fitCameraToPoints(points);
       }
     } catch (e, stackTrace) {
-      debugPrint('Error rendering request on map: $e');
-      debugPrint('Stack trace: $stackTrace');
+      printWarning('Error rendering request on map: $e');
+      printWarning('Stack trace: $stackTrace');
     }
+
+    setState(() {});
   }
 
-  List<LatLng> _decodePolyline(String encoded) {
-    if (encoded.isEmpty) {
-      debugPrint('Warning: Empty polyline string provided');
-      return [];
-    }
-
-    List<LatLng> points = [];
-    try {
-      int index = 0, lat = 0, lng = 0;
-
-      while (index < encoded.length) {
-        int b, shift = 0, result = 0;
-
-        // Decode latitude
-        do {
-          if (index >= encoded.length) {
-            debugPrint(
-              'Error: Unexpected end of polyline string while decoding latitude',
-            );
-            return points;
-          }
-          b = encoded.codeUnitAt(index++) - 63;
-          result |= (b & 0x1f) << shift;
-          shift += 5;
-        } while (b >= 0x20);
-
-        int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-        lat += dlat;
-
-        // Decode longitude
-        shift = 0;
-        result = 0;
-        do {
-          if (index >= encoded.length) {
-            debugPrint(
-              'Error: Unexpected end of polyline string while decoding longitude',
-            );
-            return points;
-          }
-          b = encoded.codeUnitAt(index++) - 63;
-          result |= (b & 0x1f) << shift;
-          shift += 5;
-        } while (b >= 0x20);
-
-        int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-        lng += dlng;
-
-        // Validate coordinates before adding
-        final latitude = lat / 1e5;
-        final longitude = lng / 1e5;
-
-        if (latitude >= -90 &&
-            latitude <= 90 &&
-            longitude >= -180 &&
-            longitude <= 180) {
-          points.add(LatLng(latitude, longitude));
-        } else {
-          debugPrint(
-            'Warning: Invalid coordinates decoded: lat=$latitude, lng=$longitude',
-          );
-        }
-      }
-    } catch (e, stackTrace) {
-      debugPrint('Error decoding polyline: $e');
-      debugPrint('Stack trace: $stackTrace');
-      return points; // Return partial points if available
-    }
-
-    return points;
-  }
 
   void _fitCameraToPoints(List<LatLng> points) {
     if (_mapController == null || points.isEmpty) {
-      debugPrint(
+      printWarning(
         'Warning: Cannot fit camera - controller is null or points are empty',
       );
       return;
