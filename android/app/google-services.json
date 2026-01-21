@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "789298103566",
+    "project_id": "bjeek-driver-app-912be",
+    "storage_bucket": "bjeek-driver-app-912be.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:789298103566:android:d27752a18e587fe8b5c35f",
+        "android_client_info": {
+          "package_name": "com.bjeek.driver_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAY8OeV2tLQQWKXY2Bd-qp-SD69J6eHWnE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
