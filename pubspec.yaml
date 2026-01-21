@@ -52,6 +52,7 @@ dependencies:
 
   netwoek:
     path: packages/network
+  flutter_spinkit: ^5.2.2
 
 #  swipe_to_complete-main:
 #    path: packages/swipe_to_complete-main
@@ -92,6 +93,7 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/images/vectors/
     - assets/fonts/
     - assets/translations/
 

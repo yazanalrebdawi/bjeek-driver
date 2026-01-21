@@ -1,14 +1,5 @@
 import 'dart:async';
 import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -128,7 +119,6 @@ class _MapPageState extends State<MapPage> {
         return;
       }
 
-
       final points = PolylineDecoder.decodePolyline(request.encodedPolyline);
       if (points.isEmpty) {
         printWarning(
@@ -204,7 +194,6 @@ class _MapPageState extends State<MapPage> {
 
     setState(() {});
   }
-
 
   void _fitCameraToPoints(List<LatLng> points) {
     if (_mapController == null || points.isEmpty) {

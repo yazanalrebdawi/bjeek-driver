@@ -9,10 +9,9 @@ class AppColors {
 
   static const Color slate400 = Color(0xFF98A2B3);
 
-
-
   // ===== Primary (Green) =====
-  static const Color primary50  = Color(0xFFF0F4EC);
+  static const Color ligthPrimary = Color(0xFFD9EBE0);
+  static const Color primary50 = Color(0xFFF0F4EC);
   static const Color primary100 = Color(0xFFBBDDC5);
   static const Color primary200 = Color(0xFF9BCDA9);
   static const Color primary300 = Color(0xFF6DB882);
@@ -24,7 +23,7 @@ class AppColors {
   static const Color primary900 = Color(0xFF103D1D);
 
   // ===== Secondary (Dark Blue/Gray) =====
-  static const Color secondary50  = Color(0xFFEAEEEC);
+  static const Color secondary50 = Color(0xFFEAEEEC);
   static const Color secondary100 = Color(0xFFBBC4C4);
   static const Color secondary200 = Color(0xFF9FA8A6);
   static const Color secondary300 = Color(0xFF6C7380);
@@ -36,7 +35,7 @@ class AppColors {
   static const Color secondary900 = Color(0xFF0F131C);
 
   // ===== Black Palette =====
-  static const Color black50  = Color(0xFFF2F2F2);
+  static const Color black50 = Color(0xFFF2F2F2);
   static const Color black100 = Color(0xFFE6E6E6);
   static const Color black200 = Color(0xFFCCCCCC);
   static const Color black300 = Color(0xFF999999);
@@ -45,9 +44,10 @@ class AppColors {
 
   // ===== White Palette =====
   static const Color white50 = Color(0xFFFFFFFF);
+  static const Color sugarWhite = Color(0xFFF9F9F9);
 
   // ===== Gray Palette =====
-  static const Color gray50  = Color(0xFFFAFAFA);
+  static const Color gray50 = Color(0xFFFAFAFA);
   static const Color gray100 = Color(0xFFF5F5F5);
   static const Color gray200 = Color(0xFFEEEEEE);
   static const Color gray300 = Color(0xFFE0E0E0);
@@ -59,7 +59,7 @@ class AppColors {
   static const Color gray900 = Color(0xFF212121);
 
   // ===== Blue Palette =====
-  static const Color blue50  = Color(0xFFE3F2FD);
+  static const Color blue50 = Color(0xFFE3F2FD);
   static const Color blue100 = Color(0xFFBBDEFB);
   static const Color blue200 = Color(0xFF90CAF9);
   static const Color blue300 = Color(0xFF64B5F6);
@@ -72,5 +72,12 @@ class AppColors {
 
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);
+  static const Color iconBlack = Color(0xFF1E293B);
   static const Color red = Color(0xFFC50000);
+  static const Color sugarBorder = Color(0xFFE2E2E4);
+
+  // Snackbar colors
+  static const Color snackbarSuccessRight = Color(0xFF11B647);
+  static const Color snackbarWarningLeft = Color(0xFFF59E0B);
+  static const Color snackbarWarningRight = Color(0xFFB45309);
 }

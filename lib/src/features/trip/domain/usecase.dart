@@ -10,7 +10,13 @@ class TripUseCase{
 
   TripUseCase({required this.tripRepository});
 
-  Future<Either<NetworkExceptions, Unit>> goOnline() => tripRepository.goOnline();
+  Future<Either<NetworkExceptions, Unit>> goOnline({
+    required double currentLatitude,
+    required double currentLongitude,
+  }) => tripRepository.goOnline(
+    currentLatitude: currentLatitude,
+    currentLongitude: currentLongitude,
+  );
 
   Future<Either<NetworkExceptions, Unit>> goOffline() => tripRepository.goOffline();
 
