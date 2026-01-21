@@ -22,6 +22,7 @@ import '../domain/api/domain_manager.dart';
 import '../domain/local_data_source/secure_storage_service.dart';
 import '../services/location_service/location_cubit.dart';
 import '../services/location_service/location_service.dart';
+import '../widgets/app_snackbar.dart';
 final di = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -77,4 +78,7 @@ Future<void> initDependencies() async {
       signalRService: di(),
       locationService: di(),
   ));
+
+  //>>>>>>>>>>>>>>>>>>>> App Snackbar <<<<<<<<<<<<<<<<<<<<<<
+  di.registerLazySingleton<AppSnackBar>(() => AppSnackBarImp());
 }
