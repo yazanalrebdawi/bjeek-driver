@@ -99,6 +99,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
     final items = _normalizeItems();
 
     return DropdownButtonFormField<String>(
+
       dropdownColor: AppColors.white,
       borderRadius: BorderRadius.circular(12.r),
       menuMaxHeight: 300.h,

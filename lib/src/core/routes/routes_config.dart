@@ -19,8 +19,9 @@ import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {
   AppRoutes._();
+
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.mapPage,
+    initialLocation: RoutesPath.loginPage,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
@@ -40,7 +41,9 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => AuthBloc(authUseCase: di<AuthUseCase>())..add(GetAllCityEvent()),
+            create: (_) =>
+                AuthBloc(authUseCase: di<AuthUseCase>())
+                  ..add(GetAllCityEvent()),
             child: child,
           );
         },
@@ -61,25 +64,28 @@ class AppRoutes {
             path: RoutesPath.loginOtpPage,
             builder: (BuildContext context, GoRouterState state) {
               String phoneNumber = state.extra as String;
-              return LoginOtpScreen(phoneNumber: phoneNumber,);
+              return LoginOtpScreen(phoneNumber: phoneNumber);
             },
           ),
           GoRoute(
             path: RoutesPath.signupOtpPage,
             builder: (BuildContext context, GoRouterState state) {
               SignupEntity entity = state.extra as SignupEntity;
-              return SignupOtpScreen(signupEntity: entity,);
+              return SignupOtpScreen(signupEntity: entity);
             },
           ),
         ],
       ),
 
-
       //>>>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<<<<<<<<<
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(di<VehicleUseCase>())..add(ResetVehicleEvent())..add(GetAllBrandsEvent())..add(GetAllTypesEvent()),
+            create: (_) => VehicleBloc(di<VehicleUseCase>())
+              ..add(ResetVehicleEvent())
+              ..add(GetAllBrandsEvent())
+              ..add(GetAllTypesEvent())
+              ..add(GetAllBanksEvent()),
             child: child,
           );
         },

@@ -4,7 +4,6 @@ import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_paddings.dart';
 
@@ -30,7 +29,7 @@ class CustomTextFormField extends StatefulWidget {
         this.minLine = 1,
         this.fillColor = AppColors.white,
         this.textFieldHintColor = AppColors.gray600,
-        this.textFieldLabelColor = AppColors.gray600,
+        this.textFieldLabelColor = AppColors.medGray,
         this.isPasswordField = false,
         this.filled = true,
         this.inputBorder,
@@ -43,7 +42,8 @@ class CustomTextFormField extends StatefulWidget {
         this.suffixIcon,
         this.cursorColor,
         this.contentPadding,
-        this.inputFormater
+        this.inputFormater,
+        this.enabled
       });
 
   final TextInputAction textInputAction;
@@ -83,6 +83,8 @@ class CustomTextFormField extends StatefulWidget {
   final OutlineInputBorder? errorBorder;
   final EdgeInsetsGeometry? contentPadding;
   final List<TextInputFormatter>? inputFormater;
+  final bool? enabled;
+
 
   @override
   State<CustomTextFormField> createState() => _CustomTextFormFieldState();
@@ -107,6 +109,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      enabled:  widget.enabled,
       maxLines: widget.maxLine,
       minLines: widget.minLine,
       readOnly: widget.readOnly,
@@ -121,7 +124,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       obscureText: widget.isPasswordField ? _obscureText : false,
       controller: widget.controller,
       cursorColor: widget.cursorColor ?? AppColors.gray500,
-      style: widget.style ?? AppTextStyles.getMediumStyle(),
+      style: widget.style ?? ((widget.readOnly==false) ?AppTextStyles.getRegularStyle() :AppTextStyles.getRegularStyle(color: AppColors.gray400)) ,
       textAlign: TextAlign.right,
 
       decoration: InputDecoration(
@@ -136,7 +139,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         focusedBorder: widget.inputBorder,
         errorBorder: widget.errorBorder,
         filled: widget.filled ,
-        fillColor: widget.fillColor,
+        fillColor:  widget.fillColor,
         hintStyle:  widget.hintStyle   ?? AppTextStyles.getRegularStyle(color: widget.textFieldHintColor),
         labelStyle: widget.labelStyle  ?? AppTextStyles.getRegularStyle(color: widget.textFieldLabelColor),
         prefixIcon: widget.prefixIconData == null

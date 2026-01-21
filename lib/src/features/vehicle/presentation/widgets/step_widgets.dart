@@ -16,13 +16,14 @@ EasyStepper stepper({required BuildContext context}){
     showTitle: false,
     showStepBorder: false,
     padding: EdgeInsetsGeometry.zero,
-    stepRadius: 30.r,
+    stepRadius: 28.r,
     activeStep: VehicleBloc.get(context).activeStep,
     onStepReached: (index){
       if (index <=  VehicleBloc.get(context).lastCompleteStep + 1) {
         VehicleBloc.get(context).add(ChangeStepEvent(index: index));
       } else {
-        ToastHelper.notificationToast(msg: "complete_that_step_first".tr(namedArgs: {
+        ToastHelper.notificationToast(
+            msg: "complete_that_step_first".tr(namedArgs: {
           "step":"$index"
         }));
       }
@@ -34,29 +35,9 @@ EasyStepper stepper({required BuildContext context}){
       defaultLineColor: AppColors.backgroundColor,
     ),
     finishedStepIconColor: AppColors.white,
-    finishedStepBoxShadow: [
-      BoxShadow(
-        color: AppColors.black.withOpacity(0.1),
-        blurRadius: 10,
-        offset: const Offset(0, 5),
-        spreadRadius: 0
-    ),],
-    activeStepBoxShadow: [
-      BoxShadow(
-          color: AppColors.black.withOpacity(0.1),
-          blurRadius: 10,
-          offset: const Offset(0, 5),
-          spreadRadius: 0
-      ),
-    ],
-    unreachedStepBoxShadow: [
-      BoxShadow(
-          color: AppColors.black.withOpacity(0.1),
-          blurRadius: 10,
-          offset: const Offset(0, 5),
-          spreadRadius: 0
-      ),
-    ],
+    finishedStepBoxShadow: [AppDecorations.stepShadow],
+    activeStepBoxShadow: [AppDecorations.stepShadow],
+    unreachedStepBoxShadow: [AppDecorations.stepShadow],
     activeStepBackgroundColor: AppColors.primary600,
     finishedStepBackgroundColor: AppColors.primary600,
     activeStepTextColor: AppColors.white,
@@ -94,6 +75,6 @@ StepProgressIndicator stepsIndicator({required int totalStep,required int active
     size: 6.w,
     roundedEdges: Radius.circular(30.r),
     selectedColor: AppColors.primary300,
-    unselectedColor: AppColors.borderColor,
+    unselectedColor: AppColors.sliderBackground,
   );
 }

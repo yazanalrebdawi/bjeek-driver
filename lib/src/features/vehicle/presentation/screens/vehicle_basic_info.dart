@@ -48,6 +48,7 @@ class VehicleBasicInfo extends StatelessWidget {
           SizedBox(height: 30.h),
           CustomDropdown(
             items: bloc.brandsList,
+            readOnly: bloc.isStepsLocked,
             onChanged: (v) {
               bloc.vehicleManufacturer = v;
               bloc.add(GetAllModelsEvent(v));
@@ -59,6 +60,7 @@ class VehicleBasicInfo extends StatelessWidget {
           SizedBox(height: 15.h),
           CustomDropdown(
             items:  bloc.modelsList,
+            readOnly: bloc.isStepsLocked,
             onChanged: (v) {
               bloc.vehicleModel=v;
             },
@@ -68,12 +70,14 @@ class VehicleBasicInfo extends StatelessWidget {
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             labelText: "vehicle_color".tr(),
             controller: bloc.vehicleColorController,
             validator: (v) => ValidatorManager.requiredField(v, "vehicle_color".tr()),
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             labelText: "vehicle_number".tr(),
             controller: bloc.vehicleNumberController,
             keyboardType: TextInputType.text,
@@ -82,14 +86,16 @@ class VehicleBasicInfo extends StatelessWidget {
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             labelText: "vehicle_structure_num".tr(),
             inputFormater: [UpperCaseTextFormatter()],
             controller: bloc.vehicleStructureNumController,
-            keyboardType: TextInputType.number,
+            keyboardType: TextInputType.text,
             validator: (v) => ValidatorManager.validateSaudiVIN(v),
           ),
           SizedBox(height: 15.h),
           CustomDropdown(
+            readOnly: bloc.isStepsLocked,
             items:  bloc.typesList,
             onChanged: (v) {
               bloc.vehicleType=v;
@@ -100,6 +106,7 @@ class VehicleBasicInfo extends StatelessWidget {
           ),
           SizedBox(height: 15.h),
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             labelText: "manufacture_year".tr(),
             keyboardType: TextInputType.number,
             controller: bloc.manufactureYearController,
@@ -111,9 +118,14 @@ class VehicleBasicInfo extends StatelessWidget {
             child: GradientElevatedButton(
               label: 'continue'.tr(),
               onPressed: () {
-                if(formKey.currentState!.validate()){
-                  bloc.lastCompleteStep =max(bloc.lastCompleteStep, bloc.activeStep);
-                  bloc.add(ChangeStepEvent(index: bloc.activeStep + 1),);
+                if(bloc.isStepsLocked==false) {
+                  if (formKey.currentState!.validate()) {
+                    bloc.lastCompleteStep = max(
+                      bloc.lastCompleteStep,
+                      bloc.activeStep,
+                    );
+                    bloc.add(ChangeStepEvent(index: bloc.activeStep + 1));
+                  }
                 }
               },
               suffix: arrowContainer(),

@@ -13,6 +13,8 @@ class UploadRow extends StatelessWidget {
   final Future<void> Function() onUpload;
   final File? previewImage;
   final String? uploadText;
+  final bool readOnly;
+
 
   const UploadRow({
     super.key,
@@ -21,6 +23,7 @@ class UploadRow extends StatelessWidget {
     required this.onUpload,
     this.previewImage,
     this.uploadText,
+    this.readOnly = false,
   });
 
   @override
@@ -66,51 +69,56 @@ class UploadRow extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  GestureDetector(
-                    onTap: () async {
-                      await onUpload();
-                      fieldState.didChange(previewImage); // notify FormField
-                    },
-                    child: Container(
-                      width: 120.w,
-                      height: 120.h,
-                      decoration: AppDecorations.defContainerBorder(),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16.r),
-                        child: previewImage != null
-                            ? Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.h,
-                            vertical: 20.w,
-                          ),
-                          decoration: AppDecorations.defContainerBorder(
-                            borderThick: 0,
-                            radius: 4.r,
-                          ),
-                          child: Image.file(
-                            previewImage!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.broken_image, size: 40),
-                          ),
-                        )
-                            : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.add,
-                              size: 24.sp,
-                              color: AppColors.slate400,
+                  IgnorePointer(
+                    ignoring: readOnly,
+                    child: GestureDetector(
+                      onTap: () async {
+                        if (readOnly) return;
+
+                        await onUpload();
+                        fieldState.didChange(previewImage); // notify FormField
+                      },
+                      child: Container(
+                        width: 120.w,
+                        height: 120.h,
+                        decoration: AppDecorations.defContainerBorder(),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16.r),
+                          child: previewImage != null
+                              ? Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.h,
+                              vertical: 20.w,
                             ),
-                            SizedBox(height: 4.h),
-                            Text(
-                              uploadText ?? 'upload_image'.tr(),
-                              style: TextStyle(
-                                fontSize: 12.sp,
+                            decoration: AppDecorations.defContainerBorder(
+                              borderThick: 0,
+                              radius: 4.r,
+                            ),
+                            child: Image.file(
+                              previewImage!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.broken_image, size: 40),
+                            ),
+                          )
+                              : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add,
+                                size: 24.sp,
                                 color: AppColors.slate400,
                               ),
-                            ),
-                          ],
+                              SizedBox(height: 4.h),
+                              Text(
+                                uploadText ?? 'upload_image'.tr(),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: AppColors.slate400,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

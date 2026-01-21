@@ -96,7 +96,7 @@ flutter:
     - assets/translations/
 
   fonts:
-    - family: cairo
+    - family: Cairo
       fonts:
         - asset: assets/fonts/cairo/Cairo-ExtraBold.ttf
           weight: 800
@@ -112,6 +112,9 @@ flutter:
           weight: 300
         - asset: assets/fonts/cairo/Cairo-ExtraLight.ttf
           weight: 200
+
+    - family: Almarai
+      fonts:
         - asset: assets/fonts/almarai/Almarai-ExtraBold.ttf
           weight: 800
         - asset: assets/fonts/almarai/Almarai-Bold.ttf

@@ -72,3 +72,9 @@ class ResetVehicleEvent extends VehicleEvents {
   @override
   List<Object?> get props => [];
 }
+
+class LockStepsEvent extends VehicleEvents {
+
+  @override
+  List<Object?> get props => [];
+}

@@ -29,6 +29,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     on<GetAllBanksEvent>(_getAllBanks);
     on<CreatePaymentAccountEvent>(_createPaymentAccount);
     on<ResetVehicleEvent>(_resetVehicleData);
+
+    on<LockStepsEvent>(_lockStepEvent);
   }
 
   static VehicleBloc get(context) => BlocProvider.of(context);
@@ -38,6 +40,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   int lastCompleteStep = -1;
   int activeStep = 0;
   final totalStep = 4;
+  bool isStepsLocked  = false;
 
   String? vehicleManufacturer;
   String? vehicleType;
@@ -251,6 +254,9 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
       },
       (_) {
         emit(SuccessCreatePaymentAccount());
+        add(LockStepsEvent());
+
+
       },
     );
   }
@@ -272,4 +278,11 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     documentsList.clear();
     imageFiles.clear();
   }
+
+
+  void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
+    isStepsLocked=true;
+    emit(StepsLockedState());
+  }
+
 }
