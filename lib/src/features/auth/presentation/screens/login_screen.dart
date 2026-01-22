@@ -51,7 +51,7 @@ class LoginScreen extends StatelessWidget {
                   SizedBox(height: 10.h),
                   Form(
                     key: formKey,
-                    child: numberRowWidget(
+                    child: PhoneNumberField(
                       phoneController: phoneController,
                       numCodeController: numCodeController,
                     ),

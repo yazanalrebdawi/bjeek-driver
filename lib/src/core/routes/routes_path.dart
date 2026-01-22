@@ -8,7 +8,7 @@ class RoutesPath {
   static String loginOtpPage = '/login-otp-page';
   static String signupOtpPage = '/signup-otp-page';
   //>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<<<<
-  static String mapPage = '/';
+  static String mapPage = '/map-page';
 
   //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<
   static String addVehicleInfoScreen = '/add-vehicle-info-page';
