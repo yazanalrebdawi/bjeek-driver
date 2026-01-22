@@ -61,12 +61,9 @@ class _MapPageState extends State<MapPage> {
                       context,
                     ).showSnackBar(SnackBar(content: Text(state.message)));
                   } else if (state is TripRequestReceived) {
-                    // Render the polyline and markers on the map
                     _renderRequestOnMap(state.requestData);
-                    // Show the trip request dialog
                     showTripRequestDialog(context, state.requestData);
                   } else if (state is TripCancelled) {
-                    // Clear the map when trip is cancelled
                     _clearMap();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Trip Cancelled')),
@@ -84,6 +81,12 @@ class _MapPageState extends State<MapPage> {
                     if (state.accepted) {
                       _startDriverTracking();
                     }
+                  } else if (state is ArrivedAtPickupPoint) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Arrived at pickup point!'),
+                      ),
+                    );
                   }
                 },
                 builder: (context, state) {
@@ -98,6 +101,20 @@ class _MapPageState extends State<MapPage> {
                   return Container(
                     color: Colors.black45,
                     child: const Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is TripRequestResponded && state.accepted) {
+                  return Positioned(
+                    bottom: 30,
+                    left: 20,
+                    right: 20,
+                    child: _buildArriveToUserButton(context, state),
                   );
                 }
                 return const SizedBox.shrink();
@@ -215,8 +232,6 @@ class _MapPageState extends State<MapPage> {
         if (p.longitude < minLng) minLng = p.longitude;
         if (p.longitude > maxLng) maxLng = p.longitude;
       }
-
-      // Include pickup and dropoff markers in bounds if they exist
       final bounds = LatLngBounds(
         southwest: LatLng(minLat, minLng),
         northeast: LatLng(maxLat, maxLng),
@@ -384,6 +399,51 @@ class _MapPageState extends State<MapPage> {
           ],
         ),
         child: Icon(icon, color: Colors.black87),
+      ),
+    );
+  }
+
+  Widget _buildArriveToUserButton(
+    BuildContext context,
+    TripRequestResponded state,
+  ) {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        color: const Color(0xFF259244),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            final tripId = state.acceptRequestModel.id;
+            printWarning('===== trip id $tripId');
+              context.read<TripBloc>().add(
+                    ArriveAtPickupPointEvent(tripId: tripId),
+                  );
+
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: const Center(
+            child: Text(
+              'ArriveToUser',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

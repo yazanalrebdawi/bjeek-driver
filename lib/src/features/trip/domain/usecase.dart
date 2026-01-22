@@ -23,7 +23,7 @@ class TripUseCase{
   Future<Either<NetworkExceptions, Unit>> goOnBreak() => tripRepository.goOnBreak();
 
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
-    required int tripId,
+    required String tripId,
   })=>tripRepository.arriveAtPickupPoint(tripId: tripId);
 
   Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})=>

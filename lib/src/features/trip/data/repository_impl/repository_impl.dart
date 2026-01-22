@@ -12,7 +12,7 @@ class TripRepositoryImpl extends TripRepository{
   TripRepositoryImpl({required this.tripRemoteDataSource});
 
   @override
-  Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({required int tripId})async {
+  Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({required String tripId})async {
     return await tripRemoteDataSource.arriveAtPickupPoint(tripId: tripId);
   }
 

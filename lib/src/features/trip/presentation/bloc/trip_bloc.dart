@@ -41,6 +41,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<NewTripRequestReceivedEvent>(_onNewTripRequestReceived);
     on<TripRequestCancelledEvent>(_onTripRequestCancelled);
     on<RespondToRideRequestEvent>(_onRespondToRideRequest);
+    on<ArriveAtPickupPointEvent>(_onArriveAtPickupPoint);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -132,6 +133,20 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       signalRService.startLocationUpdates(tripId: response.id);
       emit(TripRequestResponded(event.accepted, response));
     });
+  }
+
+  Future<void> _onArriveAtPickupPoint(
+    ArriveAtPickupPointEvent event,
+    Emitter<TripState> emit,
+  ) async {
+    emit(TripLoading());
+    final result = await tripUseCase.arriveAtPickupPoint(
+      tripId: event.tripId,
+    );
+    result.fold(
+      (error) => emit(TripError(message: error.toString())),
+      (_) => emit(ArrivedAtPickupPoint()),
+    );
   }
 
   @override

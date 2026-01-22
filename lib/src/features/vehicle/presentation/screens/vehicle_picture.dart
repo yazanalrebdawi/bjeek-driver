@@ -20,7 +20,6 @@ class VehiclePicture extends StatelessWidget {
 
   final formKey = GlobalKey<FormState>();
 
-
   @override
   Widget build(BuildContext context) {
     VehicleBloc bloc = VehicleBloc.get(context);
@@ -32,18 +31,27 @@ class VehiclePicture extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Text("vehicle_pictures".tr(), style: AppTextStyles.getBoldStyle(fontSize: 26.sp)),
-            SizedBox(height: 3.h,),
+            Text(
+              "vehicle_pictures".tr(),
+              style: AppTextStyles.getBoldStyle(fontSize: 26.sp),
+            ),
+            SizedBox(height: 3.h),
             Text(
               "ensure_details".tr(),
-              style: AppTextStyles.getBoldStyle(color: AppColors.gray500,fontSize: 12.sp),
+              style: AppTextStyles.getBoldStyle(
+                color: AppColors.gray500,
+                fontSize: 12.sp,
+              ),
             ),
-            SizedBox(height: 20.h,),
+            SizedBox(height: 20.h),
             UploadRow(
               title: 'front_image'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.frontPicture],
               onUpload: () async {
-                bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.frontPicture)
+                bloc.add(
+                  UploadVehicleImageEvent(
+                    type: VehicleDocumentType.frontPicture,
+                  ),
                 );
               },
               readOnly: bloc.isStepsLocked,
@@ -53,7 +61,10 @@ class VehiclePicture extends StatelessWidget {
               title: 'back_image'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.backPicture],
               onUpload: () async {
-                bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.backPicture)
+                bloc.add(
+                  UploadVehicleImageEvent(
+                    type: VehicleDocumentType.backPicture,
+                  ),
                 );
               },
               readOnly: bloc.isStepsLocked,
@@ -61,9 +72,13 @@ class VehiclePicture extends StatelessWidget {
 
             UploadRow(
               title: 'right_side_image'.tr(),
-              previewImage: bloc.imageFiles[VehicleDocumentType.sideRightPicture],
+              previewImage:
+                  bloc.imageFiles[VehicleDocumentType.sideRightPicture],
               onUpload: () async {
-                bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.sideRightPicture)
+                bloc.add(
+                  UploadVehicleImageEvent(
+                    type: VehicleDocumentType.sideRightPicture,
+                  ),
                 );
               },
               readOnly: bloc.isStepsLocked,
@@ -71,9 +86,13 @@ class VehiclePicture extends StatelessWidget {
 
             UploadRow(
               title: 'left_side_image'.tr(),
-              previewImage: bloc.imageFiles[VehicleDocumentType.sideLeftPicture],
+              previewImage:
+                  bloc.imageFiles[VehicleDocumentType.sideLeftPicture],
               onUpload: () async {
-                bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.sideLeftPicture)
+                bloc.add(
+                  UploadVehicleImageEvent(
+                    type: VehicleDocumentType.sideLeftPicture,
+                  ),
                 );
               },
               readOnly: bloc.isStepsLocked,
@@ -81,20 +100,24 @@ class VehiclePicture extends StatelessWidget {
 
             UploadRow(
               title: 'inside_vehicle_image'.tr(),
-              previewImage: bloc.imageFiles[VehicleDocumentType.interiorPicture],
+              previewImage:
+                  bloc.imageFiles[VehicleDocumentType.interiorPicture],
               onUpload: () async {
-                bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.interiorPicture)
+                bloc.add(
+                  UploadVehicleImageEvent(
+                    type: VehicleDocumentType.interiorPicture,
+                  ),
                 );
               },
               readOnly: bloc.isStepsLocked,
             ),
-            SizedBox(height: 20.h,),
+            SizedBox(height: 20.h),
             Align(
               alignment: AlignmentGeometry.bottomCenter,
               child: GradientElevatedButton(
                 label: 'continue'.tr(),
                 onPressed: () {
-                  if(bloc.isStepsLocked==false) {
+                  if (bloc.isStepsLocked == false) {
                     if (formKey.currentState!.validate()) {
                       bloc.add(CreateVehicleEvent());
                       bloc.lastCompleteStep = max(
@@ -108,13 +131,6 @@ class VehiclePicture extends StatelessWidget {
                 suffix: arrowContainer(),
               ),
             ),
-
-
-
-
-
-
-
           ],
         ),
       ),

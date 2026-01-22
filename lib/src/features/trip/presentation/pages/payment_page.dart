@@ -49,7 +49,6 @@ class PaymentScreen extends StatelessWidget {
                 ),
               ),
               24.sizedH,
-              // Text: يرجى اعطاء النقود للسائق
               Text(
                 'يرجى تحصيل النقود من الراكب',
                 style: AppTextStyles.getRegularStyle(

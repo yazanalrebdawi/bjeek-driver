@@ -9,7 +9,7 @@ import '../models/trip_model.dart';
 
 abstract class TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
-    required int tripId,
+    required String tripId,
   });
 
   Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId});
@@ -44,7 +44,7 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
 
   @override
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
-    required int tripId,
+    required String tripId,
   }) async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(

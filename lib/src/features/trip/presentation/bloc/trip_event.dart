@@ -50,3 +50,11 @@ class RespondToRideRequestEvent extends TripEvent {
   @override
   List<Object?> get props => [rideRequestId, accepted, rejectionReason];
 }
+
+class ArriveAtPickupPointEvent extends TripEvent {
+  final String tripId;
+  const ArriveAtPickupPointEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}

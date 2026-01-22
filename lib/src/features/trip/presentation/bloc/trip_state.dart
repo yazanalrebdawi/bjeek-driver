@@ -50,3 +50,7 @@ class TripRequestResponded extends TripState {
   @override
   List<Object?> get props => [accepted];
 }
+
+class ArrivedAtPickupPoint extends TripState {
+  const ArrivedAtPickupPoint();
+}

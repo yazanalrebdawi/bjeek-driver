@@ -21,7 +21,7 @@ class AppRoutes {
   AppRoutes._();
 
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.loginPage,
+    initialLocation: RoutesPath.mapPage,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,

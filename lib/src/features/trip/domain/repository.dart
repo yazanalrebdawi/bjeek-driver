@@ -15,7 +15,7 @@ abstract class TripRepository {
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
 
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
-    required int tripId,
+    required String tripId,
   });
 
   Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId});
