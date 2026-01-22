@@ -5,6 +5,7 @@ import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
+import '../../presentation/service/signalr_service.dart';
 import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
 
@@ -141,8 +142,14 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     // ),
     //   fromJSon: (json) => AcceptRequestModel.fromJson(json),
     // );
+    final headers  = {
+      "Authorization" : "Bearer $token"
+    };
     final response = await Dio().post(
       ApiUrls.respondToRideRequest,
+      options: Options(
+        headers: headers
+      ),
       data: {
         "rideRequestId": rideRequestId,
         "accepted": accepted,

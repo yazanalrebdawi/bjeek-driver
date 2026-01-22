@@ -84,6 +84,13 @@ class _MapPageState extends State<MapPage> {
                     );
                     if (state.accepted) {
                       _startDriverTracking();
+                      // Render driver polyline if available
+                      if (state.acceptRequestModel.encodedDriverPolyline != null &&
+                          state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
+                        _renderDriverPolyline(
+                          state.acceptRequestModel.encodedDriverPolyline!,
+                        );
+                      }
                     }
                   }
                   // else if (state is ArrivedAtPickupPoint) {
@@ -180,6 +187,49 @@ class _MapPageState extends State<MapPage> {
         ),
       ),
     );
+  }
+
+  void _renderDriverPolyline(String encodedPolyline) {
+    try {
+      if (encodedPolyline.isEmpty) {
+        printWarning(
+          'Warning: encodedDriverPolyline is empty',
+        );
+        return;
+      }
+
+      final points = PolylineDecoder.decodePolyline(encodedPolyline);
+      if (points.isEmpty) {
+        printWarning(
+          'Warning: Failed to decode driver polyline',
+        );
+        return;
+      }
+
+      printWarning('Rendering driver polyline on map');
+      printWarning('Driver polyline points count: ${points.length}');
+
+      final driverPolyline = Polyline(
+        polylineId: const PolylineId('driver-route'),
+        points: points,
+        width: 6,
+        color: Colors.red,
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+        geodesic: true,
+        patterns: [PatternItem.dash(20), PatternItem.gap(10)],
+      );
+
+      if (mounted) {
+        setState(() {
+          _polylines.removeWhere((p) => p.polylineId.value == 'driver-route');
+          _polylines.add(driverPolyline);
+        });
+      }
+    } catch (e, stackTrace) {
+      printWarning('Error rendering driver polyline on map: $e');
+      printWarning('Stack trace: $stackTrace');
+    }
   }
 
   void _renderRequestOnMap(TripRequestModel request) {
@@ -302,7 +352,10 @@ class _MapPageState extends State<MapPage> {
   void _clearMap() {
     if (mounted) {
       setState(() {
-        _polylines.clear();
+        _polylines.removeWhere((p) {
+          final polylineId = p.polylineId.value;
+          return polylineId == 'route' || polylineId == 'driver-route';
+        });
         _markers.removeWhere((m) {
           final markerId = m.markerId.value;
           return markerId == 'pickup' ||

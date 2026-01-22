@@ -44,7 +44,7 @@ class TripModel extends Model{
   final DateTime? cancelledAt;
 
   final String? driverFeedback;
-  final double driverRating;
+  final double? driverRating;
   final String? incidentReport;
 
   final int? currentPassengerSequence;
