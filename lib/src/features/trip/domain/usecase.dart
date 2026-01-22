@@ -29,7 +29,7 @@ class TripUseCase{
   Future<Either<NetworkExceptions, Unit>> startTrip({required String tripId})=>
     tripRepository.startTrip(tripId: tripId);
 
-  Future<Either<NetworkExceptions, TripModel>> completeTrip({
+  Future<Either<NetworkExceptions, Unit>> completeTrip({
     required String tripId,
     required String dropOffLatitude,
     required String dropOffLongitude,

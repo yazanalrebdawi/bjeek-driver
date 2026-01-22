@@ -16,7 +16,7 @@ abstract class TripRemoteDataSource {
 
   Future<Either<NetworkExceptions, Unit>> startTrip({required String tripId});
 
-  Future<Either<NetworkExceptions, TripModel>> completeTrip({
+  Future<Either<NetworkExceptions, Unit>> completeTrip({
     required String tripId,
     required String dropOffLatitude,
     required String dropOffLongitude,
@@ -59,12 +59,25 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, TripModel>> completeTrip({
+  Future<Either<NetworkExceptions, Unit>> completeTrip({
     required String tripId,
     required String dropOffLatitude,
     required String dropOffLongitude,
   }) async {
-    return await callManager.callFor<TripModel>(
+    // return await callManager.callFor<TripModel>(
+    //   apiMethod: () => api.post(
+    //     ApiRequest(
+    //       url: ApiUrls.completeTrip,
+    //       body: {
+    //         "tripId": tripId,
+    //         "dropoffLatitude": dropOffLatitude,
+    //         "dropoffLongitude": dropOffLongitude,
+    //       },
+    //     ),
+    //   ),
+    //   fromJSon: (json) => TripModel.fromJson(json),
+    // );
+    return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
         ApiRequest(
           url: ApiUrls.completeTrip,
@@ -75,7 +88,6 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
           },
         ),
       ),
-      fromJSon: (json) => TripModel.fromJson(json),
     );
   }
 
@@ -142,14 +154,10 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     // ),
     //   fromJSon: (json) => AcceptRequestModel.fromJson(json),
     // );
-    final headers  = {
-      "Authorization" : "Bearer $token"
-    };
+    final headers = {"Authorization": "Bearer $token"};
     final response = await Dio().post(
       ApiUrls.respondToRideRequest,
-      options: Options(
-        headers: headers
-      ),
+      options: Options(headers: headers),
       data: {
         "rideRequestId": rideRequestId,
         "accepted": accepted,

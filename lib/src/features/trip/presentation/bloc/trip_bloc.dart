@@ -176,7 +176,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (tripModel) => emit(TripCompleted(tripModel)),
+      (_) => emit(TripCompleted()),
     );
   }
 

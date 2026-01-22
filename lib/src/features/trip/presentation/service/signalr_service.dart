@@ -90,7 +90,7 @@ class SignalRService {
       }
     });
 
-    _hubConnection?.on('TripStatusUpdate', (arguments) {
+    _hubConnection?.on('TripStatusUpdated', (arguments) {
       printBlue('============== TripStatusUpdate ======================');
       if (arguments == null || arguments.isEmpty) return;
       printGreen(

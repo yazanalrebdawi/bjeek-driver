@@ -17,7 +17,7 @@ class TripRepositoryImpl extends TripRepository{
   }
 
   @override
-  Future<Either<NetworkExceptions, TripModel>> completeTrip({required String tripId, required String dropOffLatitude, required String dropOffLongitude}) async{
+  Future<Either<NetworkExceptions, Unit>> completeTrip({required String tripId, required String dropOffLatitude, required String dropOffLongitude}) async{
     return await tripRemoteDataSource.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
   }
 
