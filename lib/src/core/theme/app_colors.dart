@@ -76,6 +76,12 @@ class AppColors {
   static const Color red = Color(0xFFC50000);
   static const Color sugarBorder = Color(0xFFE2E2E4);
 
+  static const Color lightYellow = Color(0xfffffbeb);
+  static const Color yellow = Color(0xfffef3c7);
+  static const Color sliderBackground = Color(0xfff3f4f6);
+  static const Color medGray = Color(0xff64748B);
+  static const Color brown = Color(0xff78350f);
+
   // Snackbar colors
   static const Color snackbarSuccessRight = Color(0xFF11B647);
   static const Color snackbarWarningLeft = Color(0xFFF59E0B);
