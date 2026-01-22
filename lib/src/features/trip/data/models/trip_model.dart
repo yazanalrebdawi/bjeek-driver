@@ -1,6 +1,6 @@
 import 'package:driver_app/src/features/trip/data/models/trip_passenger_model.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:netwoek/mapper/base_model.dart';
+import 'package:network/mapper/base_model.dart';
 
 part 'trip_model.g.dart';
 

@@ -6,7 +6,7 @@ import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_states
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 import '../../../../core/helpers/maps_helper.dart';
 import '../../data/models/bank_model.dart';
 import '../../data/models/vehicle.dart';

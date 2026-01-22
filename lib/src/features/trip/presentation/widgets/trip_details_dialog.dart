@@ -9,6 +9,8 @@ import 'package:driver_app/src/features/trip/presentation/widgets/expected_benef
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import '../bloc/trip_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TripDetailsDialog extends StatelessWidget {
   final TripRequestModel request;
@@ -50,7 +52,14 @@ class TripDetailsDialog extends StatelessWidget {
                 ),
               ],
             ),
-            onPressed: () {},
+            onPressed: () {
+              context.read<TripBloc>().add(
+                RespondToRideRequestEvent(
+                  rideRequestId: request.rideRequestId,
+                  accepted: true,
+                ),
+              );
+            },
           ),
         ],
       ),

@@ -1,4 +1,4 @@
-import 'package:netwoek/mapper/base_model.dart';
+import 'package:network/mapper/base_model.dart';
 
 class AuthModel extends Model{
   final String accessToken;

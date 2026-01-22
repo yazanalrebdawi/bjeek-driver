@@ -3,9 +3,9 @@ import 'package:driver_app/src/features/vehicle/domain/repository/vehicle_reposi
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
-import 'package:netwoek/network.dart';
-import 'package:netwoek/network/api/api_call_manager.dart';
-import 'package:netwoek/network/app_dio.dart';
+import 'package:network/network/api/api.dart';
+import 'package:network/network/api/api_call_manager.dart';
+import 'package:network/network/app_dio.dart';
 import '../../features/auth/data/data_source/local_data_source.dart';
 import '../../features/auth/data/data_source/remote_data_source.dart';
 import '../../features/auth/data/repo_impl/auth_repository_impl.dart';

@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'package:netwoek/durations/duration_manager.dart';
+import 'package:network/durations/duration_manager.dart';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 
 class AppDio {
