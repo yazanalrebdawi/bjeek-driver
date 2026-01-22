@@ -46,6 +46,7 @@ class VehiclePicture extends StatelessWidget {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.frontPicture)
                 );
               },
+              readOnly: bloc.isStepsLocked,
             ),
 
             UploadRow(
@@ -55,6 +56,7 @@ class VehiclePicture extends StatelessWidget {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.backPicture)
                 );
               },
+              readOnly: bloc.isStepsLocked,
             ),
 
             UploadRow(
@@ -64,6 +66,7 @@ class VehiclePicture extends StatelessWidget {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.sideRightPicture)
                 );
               },
+              readOnly: bloc.isStepsLocked,
             ),
 
             UploadRow(
@@ -73,6 +76,7 @@ class VehiclePicture extends StatelessWidget {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.sideLeftPicture)
                 );
               },
+              readOnly: bloc.isStepsLocked,
             ),
 
             UploadRow(
@@ -82,6 +86,7 @@ class VehiclePicture extends StatelessWidget {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.interiorPicture)
                 );
               },
+              readOnly: bloc.isStepsLocked,
             ),
             SizedBox(height: 20.h,),
             Align(
@@ -89,16 +94,16 @@ class VehiclePicture extends StatelessWidget {
               child: GradientElevatedButton(
                 label: 'continue'.tr(),
                 onPressed: () {
-                  if(formKey.currentState!.validate()){
-
-                    bloc.add(CreateVehicleEvent());
-                    bloc.lastCompleteStep = max(
-                      bloc.lastCompleteStep,
-                      bloc.activeStep,
-                    );
-                    bloc.add(ChangeStepEvent(index: bloc.activeStep + 1));
+                  if(bloc.isStepsLocked==false) {
+                    if (formKey.currentState!.validate()) {
+                      bloc.add(CreateVehicleEvent());
+                      bloc.lastCompleteStep = max(
+                        bloc.lastCompleteStep,
+                        bloc.activeStep,
+                      );
+                      bloc.add(ChangeStepEvent(index: bloc.activeStep + 1));
+                    }
                   }
-
                 },
                 suffix: arrowContainer(),
               ),

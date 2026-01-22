@@ -1,7 +1,6 @@
 import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
-import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_basic_info.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_picture.dart';
@@ -11,10 +10,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/back_arrow_button.dart';
-import '../../../../core/widgets/elevated_buttons/gardinate_elevated_button.dart';
-import '../../../auth/presentation/widgets/login_widgets/login_button.dart';
 import '../bloc/vehicle_bloc.dart';
 import '../bloc/vehicle_states.dart';
+import '../widgets/locked_bottom_sheet.dart';
 import '../widgets/step_widgets.dart';
 import 'bank_info_section.dart';
 
@@ -25,27 +23,31 @@ class AddVehicleInfoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<VehicleBloc, VehicleStates>(
       listener: (context, state) {
-        if(state is ErrorCreatePaymentAccount){
+        if (state is ErrorCreatePaymentAccount) {
           ToastHelper.notificationToast(msg: state.message);
         }
-        if(state is ErrorCreateVehicle){
+        if (state is ErrorCreateVehicle) {
           ToastHelper.notificationToast(msg: state.message);
         }
       },
       builder: (context, state) {
         int activeStep = VehicleBloc.get(context).activeStep;
         int totalStep = VehicleBloc.get(context).totalStep;
+        bool isLocked = VehicleBloc.get(context).isStepsLocked;
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 78.h,
-            leadingWidth: 75.w,
+            leadingWidth: 68.w,
             leading: backArrowButton(context: context),
             actions: [
               Padding(
                 padding: EdgeInsets.only(left: 16.w),
                 child: Text(
                   "step_from".tr(
-                    namedArgs: {"active": "${activeStep+1}", "total": "$totalStep"},
+                    namedArgs: {
+                      "active": "${activeStep + 1}",
+                      "total": "$totalStep",
+                    },
                   ),
                   style: AppTextStyles.getBoldStyle(
                     color: AppColors.black,
@@ -55,6 +57,7 @@ class AddVehicleInfoScreen extends StatelessWidget {
               ),
             ],
           ),
+          bottomSheet: isLocked ? lockedBottomSheet(context) : null,
           body: SingleChildScrollView(
             child: Padding(
               padding: AppPaddings.defaultScreen,
@@ -65,8 +68,9 @@ class AddVehicleInfoScreen extends StatelessWidget {
                   stepper(context: context),
                   SizedBox(height: 20.h),
                   stepsIndicator(totalStep: totalStep, activeStep: activeStep),
-                  SizedBox(height: 30.h,),
+                  SizedBox(height: 30.h),
                   _buildStepBody(activeStep),
+                  if (isLocked) SizedBox(height: 150.h),
                 ],
               ),
             ),
@@ -80,7 +84,7 @@ class AddVehicleInfoScreen extends StatelessWidget {
     switch (step) {
       case 0:
         return VehicleBasicInfo();
-       case 1:
+      case 1:
         return VehicleLegalDocument();
       case 2:
         return VehiclePicture();

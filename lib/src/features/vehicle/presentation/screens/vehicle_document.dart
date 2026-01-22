@@ -43,6 +43,7 @@ class VehicleLegalDocument extends StatelessWidget {
             ),
             SizedBox(height: 30.h),
             CustomTextFormField(
+              readOnly: bloc.isStepsLocked,
               controller: bloc.vehicleFormNumber,
               labelText: "vehicle_form_num".tr(),
               keyboardType: TextInputType.number,
@@ -55,6 +56,7 @@ class VehicleLegalDocument extends StatelessWidget {
             SizedBox(height: 20.h),
 
             UploadRow(
+              readOnly: bloc.isStepsLocked,
               title: 'vehicle_form'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.istimara],
               onUpload: () async {
@@ -66,6 +68,7 @@ class VehicleLegalDocument extends StatelessWidget {
             SizedBox(height: 20.h),
 
             UploadRow(
+              readOnly: bloc.isStepsLocked,
               title: 'Insurance_policy'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.insurance],
               onUpload: () async {
@@ -80,13 +83,16 @@ class VehicleLegalDocument extends StatelessWidget {
               child: GradientElevatedButton(
                 label: 'continue'.tr(),
                 onPressed: () {
-                  if (formKey.currentState!.validate()) {
-                    bloc.lastCompleteStep = max(bloc.lastCompleteStep, bloc.activeStep,);
-                    bloc.add(
-                      ChangeStepEvent(
-                        index: bloc.activeStep + 1,
-                      ),
-                    );
+                  if(bloc.isStepsLocked==false) {
+                    if (formKey.currentState!.validate()) {
+                      bloc.lastCompleteStep =
+                          max(bloc.lastCompleteStep, bloc.activeStep,);
+                      bloc.add(
+                        ChangeStepEvent(
+                          index: bloc.activeStep + 1,
+                        ),
+                      );
+                    }
                   }
                 },
                 suffix: arrowContainer(),

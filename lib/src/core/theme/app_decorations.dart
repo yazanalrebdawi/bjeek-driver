@@ -43,16 +43,41 @@ class AppDecorations {
     ],
   );
 
+  static BoxShadow stepShadow = BoxShadow(
+  color: AppColors.black.withOpacity(0.1),
+  blurRadius: 10,
+  offset: const Offset(0, 5),
+  spreadRadius: 0
+  );
 
-  static BoxDecoration defContainerBorder({Color ? borderColor, double ? borderThick,double ? radius}){
+
+  static BoxDecoration defContainerBorder({Color ? color,Color ? borderColor, double ? borderThick,double ? radius}){
     return  BoxDecoration(
-      color: AppColors.white,
+      color: color ?? AppColors.white,
       borderRadius: BorderRadius.circular(radius ?? 16.r),
       border: Border.all(
         color: borderColor ?? AppColors.borderColor,
         width: borderThick ?? 1,
       ),
+    );
+  }
 
+  static BoxDecoration topBorderDecoration({Color ? color , Color ? borderColor}){
+    return BoxDecoration(
+      color: color ?? AppColors.white,
+      border: Border(
+          top: BorderSide(
+              width: 1,
+              color: borderColor ?? AppColors.borderColor
+          )
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.black.withOpacity(0.2),
+          blurRadius: 24,
+          offset: const Offset(0, -4),
+        ),
+      ],
     );
   }
 

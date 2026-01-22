@@ -45,6 +45,7 @@ class BankInfoSection extends StatelessWidget {
           CustomDropdown(
             items: bloc.banksList,
             currentValue: bloc.bankName,
+            readOnly: bloc.isStepsLocked,
             onChanged: (v) {
               bloc.bankName = v;
             },
@@ -56,6 +57,7 @@ class BankInfoSection extends StatelessWidget {
           SizedBox(height: 15.h),
 
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             controller: bloc.accountHolderNameController,
             labelText: "account_holder_name".tr(),
             validator: (v) =>
@@ -65,6 +67,7 @@ class BankInfoSection extends StatelessWidget {
           SizedBox(height: 15.h),
 
           CustomTextFormField(
+            readOnly: bloc.isStepsLocked,
             controller: bloc.ibanNumberController,
             hintText: "iban_number".tr(),
             inputFormater: [IbanTextInputFormatter()],
@@ -78,6 +81,7 @@ class BankInfoSection extends StatelessWidget {
                   height: 64.h,width: 167.w,
                   label: 'skip'.tr(),
                   onPressed: () {
+                    bloc.add(LockStepsEvent());
                     ///todo go to the home screen
                   },
                 ),
@@ -88,10 +92,12 @@ class BankInfoSection extends StatelessWidget {
                   height: 64.h,width: 167.w,
                   label: 'send'.tr(),
                   onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      bloc.add(CreatePaymentAccountEvent());
+                    if(bloc.isStepsLocked==false) {
+                      if (formKey.currentState!.validate()) {
+                        bloc.add(CreatePaymentAccountEvent());
 
-                      ///todo go to the home screen
+                        ///todo go to the home screen
+                      }
                     }
                   },
                   suffix: arrowContainer(),

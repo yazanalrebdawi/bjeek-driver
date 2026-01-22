@@ -101,3 +101,7 @@ class ErrorCreatePaymentAccount extends VehicleStates {
 
   ErrorCreatePaymentAccount(this.message);
 }
+
+class StepsLockedState extends VehicleStates {
+
+}
