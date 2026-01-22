@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:netwoek/network.dart';
+import 'package:network/network.dart';
 
 part 'vehicle_model.g.dart';
 @JsonSerializable()

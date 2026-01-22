@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:netwoek/failures/failures.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/failures/failures.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 
 import '../../data/models/city_model.dart';
 

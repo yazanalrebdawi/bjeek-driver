@@ -4,7 +4,7 @@ import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart'
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_states.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 
 class AuthBloc extends Bloc<AuthEvents, AuthStates> {
   AuthUseCase authUseCase;

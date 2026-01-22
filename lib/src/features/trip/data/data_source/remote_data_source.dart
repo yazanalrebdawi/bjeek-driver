@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
-import 'package:netwoek/network/api/api.dart';
-import 'package:netwoek/network/api/api_call_manager.dart';
-import 'package:netwoek/network/api/response_and_requests/api_request.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/network/api/api.dart';
+import 'package:network/network/api/api_call_manager.dart';
+import 'package:network/network/api/response_and_requests/api_request.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
 
@@ -26,6 +26,7 @@ abstract class TripRemoteDataSource {
   });
 
   Future<Either<NetworkExceptions, Unit>> goOffline();
+
 
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
 
