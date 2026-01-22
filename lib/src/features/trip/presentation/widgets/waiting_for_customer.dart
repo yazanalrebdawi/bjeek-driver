@@ -6,6 +6,8 @@ import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:driver_app/src/features/trip/presentation/widgets/driver_info_card.dart';
+import 'package:driver_app/src/features/trip/presentation/widgets/location_card.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/trip_info_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -118,11 +120,10 @@ class WaitingForCustomer extends StatelessWidget {
                   height: 6.h,
                   margin: EdgeInsets.symmetric(vertical: 12.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFB4D6BE),
+                    color: AppColors.gray300,
                     borderRadius: BorderRadius.circular(3.r),
                   ),
                 ),
-
                 Container(
                   width: 358.w,
                   padding: EdgeInsets.symmetric(vertical: 16.h),
@@ -130,57 +131,14 @@ class WaitingForCustomer extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            if (requestData != null) ...[
-                              Text(
-                                requestData!.driverName.isNotEmpty
-                                    ? requestData!.driverName
-                                    : 'السائق',
-                                style: AppTextStyles.getBoldStyle(
-                                  fontSize: FontSize.s20,
-                                  color: const Color(0xFF0F172A),
-                                ).copyWith(height: 1.4, letterSpacing: -0.5),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                              SizedBox(height: 3.h),
-                              Text(
-                                requestData!.carNumber.isNotEmpty
-                                    ? '${requestData!.carNumber} - ${requestData!.carColor}'
-                                    : 'جاري توصيلك للوجهة',
-                                style: AppTextStyles.getRegularStyle(
-                                  fontSize: FontSize.s14,
-                                  color: AppColors.gray600,
-                                ).copyWith(height: 1.4285714285714286),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                            ] else ...[
-                              Text(
-                                '٤ دقائق متبقية',
-                                style: AppTextStyles.getBoldStyle(
-                                  fontSize: FontSize.s20,
-                                  color: const Color(0xFF0F172A),
-                                ).copyWith(height: 1.4, letterSpacing: -0.5),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                              SizedBox(height: 3.h),
-                              Text(
-                                'جاري توصيلك للوجهة',
-                                style: AppTextStyles.getRegularStyle(
-                                  fontSize: FontSize.s14,
-                                  color: AppColors.gray600,
-                                ).copyWith(height: 1.4285714285714286),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                            ],
-                          ],
-                        ),
+                      Text(
+                        '٤ دقائق متبقية',
+                        style: AppTextStyles.getBoldStyle(
+                          fontSize: FontSize.s20,
+                          color: const Color(0xFF0F172A),
+                        ).copyWith(height: 1.4, letterSpacing: -0.5),
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
                       ),
                       Container(
                         width: 48.w,
@@ -212,12 +170,14 @@ class WaitingForCustomer extends StatelessWidget {
                   ),
                 ),
                 16.sizedH,
+                const DriverInfoCard(),
 
-                const TripInfoCard(),
+                16.sizedH,
+                LocationsCard(),
                 16.sizedH,
                 Padding(
                   padding: AppPaddings.defaultScreen,
-                  child: NewSwiper(callback: () {}, isStart: false),
+                  child: NewSwiper(callback: () {}),
                 ),
                 16.sizedH,
               ],

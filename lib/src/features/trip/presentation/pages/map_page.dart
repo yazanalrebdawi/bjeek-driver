@@ -10,17 +10,6 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 
 import '../dialogs/map_dialogs.dart';
 import '../service/polyline_decoder.dart';
-import '../widgets/waiting_for_customer.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:driver_app/src/core/extensions/num_extenstion.dart';
-import 'package:driver_app/src/core/theme/app_colors.dart';
-import 'package:driver_app/src/core/theme/app_fonts.dart';
-import 'package:driver_app/src/core/theme/app_paddings.dart';
-import 'package:driver_app/src/core/theme/typography.dart';
-import 'package:driver_app/src/core/utils/app_assets.dart';
-import '../widgets/trip_info_card.dart';
-import 'package:swipe_to_complete/view/swiper_widget.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({Key? key}) : super(key: key);
@@ -114,50 +103,7 @@ class _MapPageState extends State<MapPage> {
                 return const SizedBox.shrink();
               },
             ),
-
-            // Test button to show waiting for customer widget
-            Positioned(
-              bottom: 20,
-              right: 20,
-              child: FloatingActionButton(
-                onPressed: () => _showWaitingForCustomerBottomSheet(context),
-                backgroundColor: const Color(0xFF259244),
-                child: const Icon(Icons.person, color: Colors.white),
-              ),
-            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _showWaitingForCustomerBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.6,
-        minChildSize: 0.4,
-        maxChildSize: 0.9,
-        builder: (context, scrollController) => Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(40.r),
-              topRight: Radius.circular(40.r),
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(40.r),
-              topRight: Radius.circular(40.r),
-            ),
-            child: SingleChildScrollView(
-              controller: scrollController,
-              child: WaitingForCustomer(),
-            ),
-          ),
         ),
       ),
     );
