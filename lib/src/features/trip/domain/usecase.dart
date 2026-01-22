@@ -26,13 +26,13 @@ class TripUseCase{
     required String tripId,
   })=>tripRepository.arriveAtPickupPoint(tripId: tripId);
 
-  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})=>
+  Future<Either<NetworkExceptions, Unit>> startTrip({required String tripId})=>
     tripRepository.startTrip(tripId: tripId);
 
   Future<Either<NetworkExceptions, TripModel>> completeTrip({
-    required int tripId,
-    required num dropOffLatitude,
-    required num dropOffLongitude,
+    required String tripId,
+    required String dropOffLatitude,
+    required String dropOffLongitude,
   })=>tripRepository.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
 
   Future<Either<NetworkExceptions, AcceptRequestModel>> respondToRideRequest({

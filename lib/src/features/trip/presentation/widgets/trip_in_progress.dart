@@ -26,8 +26,13 @@ class TripRequestData {
 
 class TripInProgressWidget extends StatelessWidget {
   final TripRequestData? requestData;
+  final VoidCallback? onSwipeCallback;
 
-  const TripInProgressWidget({super.key, this.requestData});
+  const TripInProgressWidget({
+    super.key,
+    this.requestData,
+    this.onSwipeCallback,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -217,7 +222,10 @@ class TripInProgressWidget extends StatelessWidget {
                 16.sizedH,
                 Padding(
                   padding: AppPaddings.defaultScreen,
-                  child: NewSwiper(callback: () {}, isStart: false),
+                  child: NewSwiper(
+                    callback: onSwipeCallback ?? () {},
+                    isStart: false,
+                  ),
                 ),
                 16.sizedH,
               ],

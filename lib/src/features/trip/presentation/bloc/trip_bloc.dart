@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../data/models/accept_request_model.dart';
 import '../../data/models/trip_request_model.dart';
+import '../../data/models/trip_model.dart';
 import '../../domain/usecase.dart';
 import '../../../../core/services/location_service/location_service.dart';
 import '../service/signalr_service.dart';
@@ -42,6 +43,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<TripRequestCancelledEvent>(_onTripRequestCancelled);
     on<RespondToRideRequestEvent>(_onRespondToRideRequest);
     on<ArriveAtPickupPointEvent>(_onArriveAtPickupPoint);
+    on<StartTripEvent>(_onStartTrip);
+    on<CompleteTripEvent>(_onCompleteTrip);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -145,7 +148,35 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (_) => emit(ArrivedAtPickupPoint()),
+      (_) => emit(ArrivedAtPickupPoint(event.tripId)),
+    );
+  }
+
+  Future<void> _onStartTrip(
+    StartTripEvent event,
+    Emitter<TripState> emit,
+  ) async {
+    emit(TripLoading());
+    final result = await tripUseCase.startTrip(tripId: event.tripId);
+    result.fold(
+      (error) => emit(TripError(message: error.toString())),
+      (_) => emit(TripStarted(event.tripId)),
+    );
+  }
+
+  Future<void> _onCompleteTrip(
+    CompleteTripEvent event,
+    Emitter<TripState> emit,
+  ) async {
+    emit(TripLoading());
+    final result = await tripUseCase.completeTrip(
+      tripId: event.tripId,
+      dropOffLatitude: event.dropOffLatitude,
+      dropOffLongitude: event.dropOffLongitude,
+    );
+    result.fold(
+      (error) => emit(TripError(message: error.toString())),
+      (tripModel) => emit(TripCompleted(tripModel)),
     );
   }
 

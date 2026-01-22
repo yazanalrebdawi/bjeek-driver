@@ -58,3 +58,25 @@ class ArriveAtPickupPointEvent extends TripEvent {
   @override
   List<Object?> get props => [tripId];
 }
+
+class StartTripEvent extends TripEvent {
+  final String tripId;
+  const StartTripEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
+class CompleteTripEvent extends TripEvent {
+  final String tripId;
+  final String dropOffLatitude;
+  final String dropOffLongitude;
+  const CompleteTripEvent({
+    required this.tripId,
+    required this.dropOffLatitude,
+    required this.dropOffLongitude,
+  });
+
+  @override
+  List<Object?> get props => [tripId, dropOffLatitude, dropOffLongitude];
+}

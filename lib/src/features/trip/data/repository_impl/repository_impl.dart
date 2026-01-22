@@ -17,12 +17,12 @@ class TripRepositoryImpl extends TripRepository{
   }
 
   @override
-  Future<Either<NetworkExceptions, TripModel>> completeTrip({required int tripId, required num dropOffLatitude, required num dropOffLongitude}) async{
+  Future<Either<NetworkExceptions, TripModel>> completeTrip({required String tripId, required String dropOffLatitude, required String dropOffLongitude}) async{
     return await tripRemoteDataSource.completeTrip(tripId: tripId, dropOffLatitude: dropOffLatitude, dropOffLongitude: dropOffLongitude);
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> startTrip({required int tripId})async{
+  Future<Either<NetworkExceptions, Unit>> startTrip({required String tripId})async{
     return await tripRemoteDataSource.startTrip(tripId: tripId);
   }
 

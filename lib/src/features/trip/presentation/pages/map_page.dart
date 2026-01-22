@@ -3,13 +3,17 @@ import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
+import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:driver_app/src/features/trip/presentation/bloc/trip_bloc.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
 
 import '../dialogs/map_dialogs.dart';
 import '../service/polyline_decoder.dart';
+import '../widgets/waiting_for_customer.dart';
+import '../widgets/trip_in_progress.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({Key? key}) : super(key: key);
@@ -83,10 +87,14 @@ class _MapPageState extends State<MapPage> {
                     }
                   } else if (state is ArrivedAtPickupPoint) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Arrived at pickup point!'),
-                      ),
+                      const SnackBar(content: Text('Arrived at pickup point!')),
                     );
+                  } else if (state is TripStarted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Trip started!')),
+                    );
+                  } else if (state is TripCompleted) {
+                    context.push(RoutesPath.paymentPage);
                   }
                 },
                 builder: (context, state) {
@@ -115,6 +123,51 @@ class _MapPageState extends State<MapPage> {
                     left: 20,
                     right: 20,
                     child: _buildArriveToUserButton(context, state),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is ArrivedAtPickupPoint) {
+                  return WaitingForCustomer(
+                    onSwipeCallback: () {
+                      context.read<TripBloc>().add(
+                        StartTripEvent(tripId: state.tripId),
+                      );
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is TripStarted) {
+                  return TripInProgressWidget(
+                    onSwipeCallback: () async {
+                      try {
+                        final locationService = di<LocationService>();
+                        final currentLocation = await locationService
+                            .getCurrentLocation();
+                        context.read<TripBloc>().add(
+                          CompleteTripEvent(
+                            tripId: state.tripId,
+                            dropOffLatitude: currentLocation.latitude
+                                .toString(),
+                            dropOffLongitude: currentLocation.longitude
+                                .toString(),
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to get location: $e')),
+                        );
+                      }
+                    },
                   );
                 }
                 return const SizedBox.shrink();
@@ -427,10 +480,9 @@ class _MapPageState extends State<MapPage> {
           onTap: () {
             final tripId = state.acceptRequestModel.id;
             printWarning('===== trip id $tripId');
-              context.read<TripBloc>().add(
-                    ArriveAtPickupPointEvent(tripId: tripId),
-                  );
-
+            context.read<TripBloc>().add(
+              ArriveAtPickupPointEvent(tripId: tripId),
+            );
           },
           borderRadius: BorderRadius.circular(12),
           child: const Center(

@@ -28,8 +28,13 @@ class TripRequestData {
 
 class WaitingForCustomer extends StatelessWidget {
   final TripRequestData? requestData;
+  final VoidCallback? onSwipeCallback;
 
-  const WaitingForCustomer({super.key, this.requestData});
+  const WaitingForCustomer({
+    super.key,
+    this.requestData,
+    this.onSwipeCallback,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -177,7 +182,9 @@ class WaitingForCustomer extends StatelessWidget {
                 16.sizedH,
                 Padding(
                   padding: AppPaddings.defaultScreen,
-                  child: NewSwiper(callback: () {}),
+                  child: NewSwiper(
+                    callback: onSwipeCallback ?? () {},
+                  ),
                 ),
                 16.sizedH,
               ],
