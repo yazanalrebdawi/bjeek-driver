@@ -7,8 +7,8 @@ class TripPassengerModel {
   final String id;
   final String tripId;
   final String passengerId;
-  final String passengerName;
-  final String rideRequestId;
+  final String? passengerName;
+  final String? rideRequestId;
 
   final String pickupLocationName;
   final double pickupLatitude;

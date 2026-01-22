@@ -5,7 +5,7 @@ import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
-String token = 'oGRIcL4bFExe1LrMMmA6U6HjUK2_L1hmua4UipNTxiM';
+String token = '1BCa3e5116zITHhvFuhrgpE_rtzVMEcU1ReXidEIeJ0';
 
 class SignalRService {
   final LocationService locationService;
@@ -88,6 +88,23 @@ class SignalRService {
       if (arguments != null && arguments.isNotEmpty) {
         _requestCancelledController.add(arguments.first);
       }
+    });
+
+    _hubConnection?.on('TripStatusUpdate', (arguments) {
+      printBlue('============== TripStatusUpdate ======================');
+      if (arguments == null || arguments.isEmpty) return;
+      printGreen(
+        '============== payload : ${arguments.first} ======================',
+      );
+      // final payload = arguments.first;
+      // if (payload is Map) {
+      //   final data = TripStatusData(
+      //     driverName: payload['driverName']?.toString() ?? '',
+      //     carNumber: payload['carNumber']?.toString() ?? '',
+      //     carColor: payload['carColor']?.toString() ?? '',
+      //   );
+      //   _tripStatusController.add(data);
+      // }
     });
   }
 

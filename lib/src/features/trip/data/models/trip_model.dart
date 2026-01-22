@@ -12,7 +12,7 @@ class TripModel extends Model{
   final String rideRequestId;
   final String rideType;
   final String status;
-  final String vehicleId;
+  final String? vehicleId;
 
   final String pickupLocationName;
   final double pickupLatitude;
@@ -25,19 +25,19 @@ class TripModel extends Model{
   final double baseFare;
   final double perMinuteRate;
   final double perKilometerRate;
-  final double totalDistance;
-  final int totalDurationMinutes;
+  final double? totalDistance;
+  final int? totalDurationMinutes;
   final double surgeMultiplier;
-  final double waitingCharges;
-  final double bonusAmount;
+  final double? waitingCharges;
+  final double? bonusAmount;
   final double totalFare;
-  final double tipAmount;
-  final double driverEarnings;
+  final double? tipAmount;
+  final double? driverEarnings;
 
   final String paymentMethod;
   final bool isPaymentConfirmed;
 
-  final String routePath;
+  final String? routePath;
   final bool isPassengerNoShow;
 
   final String? cancellationReason;
@@ -47,9 +47,9 @@ class TripModel extends Model{
   final double driverRating;
   final String? incidentReport;
 
-  final int currentPassengerSequence;
+  final int? currentPassengerSequence;
 
-  final List<TripPassengerModel> passengers;
+  // final List<TripPassengerModel> passengers;
 
   TripModel({
     required this.id,
@@ -86,7 +86,7 @@ class TripModel extends Model{
     required this.driverRating,
     this.incidentReport,
     required this.currentPassengerSequence,
-    required this.passengers,
+    // required this.passengers,
   });
 
   factory TripModel.fromJson(Map<String, dynamic> json) =>

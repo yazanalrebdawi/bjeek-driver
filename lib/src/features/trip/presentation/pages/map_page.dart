@@ -85,15 +85,18 @@ class _MapPageState extends State<MapPage> {
                     if (state.accepted) {
                       _startDriverTracking();
                     }
-                  } else if (state is ArrivedAtPickupPoint) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Arrived at pickup point!')),
-                    );
-                  } else if (state is TripStarted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Trip started!')),
-                    );
-                  } else if (state is TripCompleted) {
+                  }
+                  // else if (state is ArrivedAtPickupPoint) {
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     const SnackBar(content: Text('Arrived at pickup point!')),
+                  //   );
+                  // }
+                  // else if (state is TripStarted) {
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     const SnackBar(content: Text('Trip started!')),
+                  //   );
+                  // }
+                  else if (state is TripCompleted) {
                     context.push(RoutesPath.paymentPage);
                   }
                 },

@@ -8,7 +8,7 @@ part of 'payment_account.dart';
 
 PaymentAccountModel _$PaymentAccountModelFromJson(Map<String, dynamic> json) =>
     PaymentAccountModel(
-      id: json['id'] as String,
+      id: json['id'] as String?,
       accountHolderName: json['accountHolderName'] as String,
       iban: json['iban'] as String?,
       accountNumber: json['accountNumber'] as String?,

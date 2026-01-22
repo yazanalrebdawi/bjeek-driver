@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
@@ -26,7 +27,6 @@ abstract class TripRemoteDataSource {
   });
 
   Future<Either<NetworkExceptions, Unit>> goOffline();
-
 
   Future<Either<NetworkExceptions, Unit>> goOnBreak();
 
@@ -127,19 +127,35 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     required bool accepted,
     String? rejectionReason,
   }) async {
-    return await callManager.callFor<AcceptRequestModel>(
-      apiMethod: () => api.post(
-        ApiRequest(
-          url: ApiUrls.respondToRideRequest,
-          body: {
-            "rideRequestId": rideRequestId,
-            "accepted": accepted,
-            if (!accepted)
-              "rejectionReason": rejectionReason ?? "Driver declined",
-          },
-        ),
-      ),
-      fromJSon: (json) => AcceptRequestModel.fromJson(json),
+    // return await callManager.callFor<AcceptRequestModel>(
+    //   apiMethod: () => api.post(
+    //     ApiRequest(
+    //       url: ApiUrls.respondToRideRequest,
+    //       body: {
+    //         "rideRequestId": rideRequestId,
+    //         "accepted": accepted,
+    //         if (!accepted)
+    //           "rejectionReason": rejectionReason ?? "Driver declined",
+    //       },
+    // ),
+    // ),
+    //   fromJSon: (json) => AcceptRequestModel.fromJson(json),
+    // );
+    final response = await Dio().post(
+      ApiUrls.respondToRideRequest,
+      data: {
+        "rideRequestId": rideRequestId,
+        "accepted": accepted,
+        if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
+      },
     );
+
+    if (response.statusCode == 200) {
+      return Right(AcceptRequestModel.fromJson(response.data['result']));
+    } else {
+      return Left(
+        NetworkExceptions.notFound(response.statusMessage ?? "some errors"),
+      );
+    }
   }
 }
