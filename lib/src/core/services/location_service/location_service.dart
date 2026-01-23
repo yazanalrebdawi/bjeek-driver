@@ -4,6 +4,7 @@ import '../../domain/models/app_location_model.dart';
 abstract class LocationService {
   Stream<AppLocation> trackEverySixMinutes();
   Stream<AppLocation> trackForDriving();
+  Future<AppLocation> getCurrentLocation();
 }
 
 class GeolocatorLocationService implements LocationService {
@@ -47,6 +48,21 @@ class GeolocatorLocationService implements LocationService {
 
       await Future.delayed(_intervalThreeSeconds);
     }
+  }
+
+  @override
+  Future<AppLocation> getCurrentLocation() async {
+    await _ensurePermission();
+    
+    final position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+    
+    return AppLocation(
+      latitude: position.latitude,
+      longitude: position.longitude,
+      timestamp: DateTime.now(),
+    );
   }
 
   Future<void> _ensurePermission() async {

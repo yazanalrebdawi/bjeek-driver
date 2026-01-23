@@ -1,16 +1,18 @@
-import 'package:netwoek/mapper/base_model.dart';
+import 'package:network/mapper/base_model.dart';
 
 class AcceptRequestModel extends Model {
   final String driverId;
   final String rideRequestId;
   final String id;
   final String encodedPolyline;
+  final String? encodedDriverPolyline;
 
   AcceptRequestModel({
     required this.driverId,
     required this.rideRequestId,
     required this.id,
-    required this.encodedPolyline
+    required this.encodedPolyline,
+    this.encodedDriverPolyline
   });
 
   factory AcceptRequestModel.fromJson(Map<String, dynamic> json) {
@@ -19,6 +21,7 @@ class AcceptRequestModel extends Model {
       rideRequestId: json['rideRequestId']?.toString() ?? '',
       id: json['id']?.toString() ?? '',
       encodedPolyline: json['encodedPolyline']?.toString() ?? '',
+      encodedDriverPolyline: json['encodedDriverPolyline']?.toString() ?? '',
     );
   }
 

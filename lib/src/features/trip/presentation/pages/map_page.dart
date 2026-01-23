@@ -1,14 +1,19 @@
 import 'dart:async';
-import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
+import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:driver_app/src/features/trip/presentation/bloc/trip_bloc.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
 
 import '../dialogs/map_dialogs.dart';
+import '../service/polyline_decoder.dart';
+import '../widgets/waiting_for_customer.dart';
+import '../widgets/trip_in_progress.dart';
 
 class MapPage extends StatefulWidget {
   const MapPage({Key? key}) : super(key: key);
@@ -23,7 +28,7 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
-  
+
   static const CameraPosition _kDefaultPosition = CameraPosition(
     target: LatLng(33.5138, 36.2765),
     zoom: 14.0,
@@ -31,8 +36,8 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => di<TripBloc>(),
+    return BlocProvider.value(
+      value: di<TripBloc>(),
       child: Scaffold(
         body: Stack(
           children: [
@@ -54,25 +59,69 @@ class _MapPageState extends State<MapPage> {
               left: 20,
               right: 20,
               child: BlocConsumer<TripBloc, TripState>(
-                listener: (context, state){
-                   if (state is TripError) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(state.message)),
-                    );
+                listener: (context, state) {
+                  if (state is TripError) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(state.message)));
                   } else if (state is TripRequestReceived) {
                     _renderRequestOnMap(state.requestData);
-                    showTripRequestDialog(context, state.requestData);
+                    showTripRequestDialog(
+                      context,
+                      state.requestData,
+                      onCancel: () {
+                        // Clear all routes on map when cancel icon is clicked
+                        _clearMap();
+                      },
+                    );
                   } else if (state is TripCancelled) {
-                     ScaffoldMessenger.of(context).showSnackBar(
+                    _clearMap();
+                    ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Trip Cancelled')),
                     );
-                  } else if (state is TripRequestResponded){
+                  } else if (state is TripRequestResponded) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(state.accepted ? "Request Accepted!" : "Request Declined")),
+                      SnackBar(
+                        content: Text(
+                          state.accepted
+                              ? "Request Accepted!"
+                              : "Request Declined",
+                        ),
+                      ),
                     );
-                    if (state.accepted){
+                    if (state.accepted) {
                       _startDriverTracking();
+                      // Render driver polyline if available
+                      if (state.acceptRequestModel.encodedDriverPolyline != null &&
+                          state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
+                        _renderDriverPolyline(
+                          state.acceptRequestModel.encodedDriverPolyline!,
+                        );
+                      }
+                    } else {
+                      // If request was declined, clear the map
+                      _clearMap();
                     }
+                  }
+                  // else if (state is ArrivedAtPickupPoint) {
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     const SnackBar(content: Text('Arrived at pickup point!')),
+                  //   );
+                  // }
+                  // else if (state is TripStarted) {
+                  //   ScaffoldMessenger.of(context).showSnackBar(
+                  //     const SnackBar(content: Text('Trip started!')),
+                  //   );
+                  // }
+                  else if (state is TripCompleted) {
+                    context.push(RoutesPath.paymentPage);
+                  }                   else if (state is DriverOnline) {
+                    // When returning to online state (e.g., after payment), clear trip-related UI
+                    _clearMap();
+                    _driverLocationSub?.cancel();
+                    _driverLocationSub = null;
+                    // Zoom camera to driver's location
+                    _zoomToDriverLocation();
                   }
                 },
                 builder: (context, state) {
@@ -80,7 +129,7 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
             ),
-            
+
             BlocBuilder<TripBloc, TripState>(
               builder: (context, state) {
                 if (state is TripLoading) {
@@ -92,91 +141,248 @@ class _MapPageState extends State<MapPage> {
                 return const SizedBox.shrink();
               },
             ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is TripRequestResponded && state.accepted) {
+                  return Positioned(
+                    bottom: 30,
+                    left: 20,
+                    right: 20,
+                    child: _buildArriveToUserButton(context, state),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is ArrivedAtPickupPoint) {
+                  return WaitingForCustomer(
+                    onSwipeCallback: () {
+                      context.read<TripBloc>().add(
+                        StartTripEvent(tripId: state.tripId),
+                      );
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+            BlocBuilder<TripBloc, TripState>(
+              builder: (context, state) {
+                if (state is TripStarted) {
+                  return TripInProgressWidget(
+                    onSwipeCallback: () async {
+                      try {
+                        final locationService = di<LocationService>();
+                        final currentLocation = await locationService
+                            .getCurrentLocation();
+                        context.read<TripBloc>().add(
+                          CompleteTripEvent(
+                            tripId: state.tripId,
+                            dropOffLatitude: currentLocation.latitude
+                                .toString(),
+                            dropOffLongitude: currentLocation.longitude
+                                .toString(),
+                          ),
+                        );
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to get location: $e')),
+                        );
+                      }
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
           ],
         ),
       ),
     );
   }
-  
+
+  void _renderDriverPolyline(String encodedPolyline) {
+    try {
+      if (encodedPolyline.isEmpty) {
+        printWarning(
+          'Warning: encodedDriverPolyline is empty',
+        );
+        return;
+      }
+
+      final points = PolylineDecoder.decodePolyline(encodedPolyline);
+      if (points.isEmpty) {
+        printWarning(
+          'Warning: Failed to decode driver polyline',
+        );
+        return;
+      }
+
+      printWarning('Rendering driver polyline on map');
+      printWarning('Driver polyline points count: ${points.length}');
+
+      final driverPolyline = Polyline(
+        polylineId: const PolylineId('driver-route'),
+        points: points,
+        width: 6,
+        color: Colors.red,
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+        geodesic: true,
+        patterns: [PatternItem.dash(20), PatternItem.gap(10)],
+      );
+
+      if (mounted) {
+        setState(() {
+          _polylines.removeWhere((p) => p.polylineId.value == 'driver-route');
+          _polylines.add(driverPolyline);
+        });
+      }
+    } catch (e, stackTrace) {
+      printWarning('Error rendering driver polyline on map: $e');
+      printWarning('Stack trace: $stackTrace');
+    }
+  }
+
   void _renderRequestOnMap(TripRequestModel request) {
-    final points = _decodePolyline(request.encodedPolyline);
-    if (points.isEmpty) return;
-    final polyline = Polyline(
-      polylineId: const PolylineId('route'),
-      points: points,
-      width: 6,
-      color: const Color(0xFF259244),
-      startCap: Cap.roundCap,
-      endCap: Cap.roundCap,
-      geodesic: true,
-    );
-    final pickup = Marker(
-      markerId: const MarkerId('pickup'),
-      position: LatLng(request.pickupLocation.lat, request.pickupLocation.lng),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-    );
-    final dropoff = Marker(
-      markerId: const MarkerId('dropoff'),
-      position: LatLng(request.dropoffLocation.lat, request.dropoffLocation.lng),
-      icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-    );
-    setState(() {
-      _polylines
-        ..removeWhere((p) => p.polylineId.value == 'route')
-        ..add(polyline);
-      _markers
-        ..removeWhere((m) => m.markerId.value == 'pickup' || m.markerId.value == 'dropoff')
-        ..add(pickup)
-        ..add(dropoff);
-    });
-    _fitCameraToPoints(points);
-  }
-  
-  List<LatLng> _decodePolyline(String encoded) {
-    List<LatLng> points = [];
-    int index = 0, lat = 0, lng = 0;
-    while (index < encoded.length) {
-      int b, shift = 0, result = 0;
-      do {
-        b = encoded.codeUnitAt(index++) - 63;
-        result |= (b & 0x1f) << shift;
-        shift += 5;
-      } while (b >= 0x20);
-      int dlat = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-      lat += dlat;
-      shift = 0;
-      result = 0;
-      do {
-        b = encoded.codeUnitAt(index++) - 63;
-        result |= (b & 0x1f) << shift;
-        shift += 5;
-      } while (b >= 0x20);
-      int dlng = ((result & 1) != 0) ? ~(result >> 1) : (result >> 1);
-      lng += dlng;
-      points.add(LatLng(lat / 1e5, lng / 1e5));
+    try {
+      // Validate request data
+      if (request.encodedPolyline.isEmpty) {
+        printWarning(
+          'Warning: encodedPolyline is empty for request ${request.rideRequestId}',
+        );
+        return;
+      }
+
+      final points = PolylineDecoder.decodePolyline(request.encodedPolyline);
+      if (points.isEmpty) {
+        printWarning(
+          'Warning: Failed to decode polyline for request ${request.rideRequestId}',
+        );
+        return;
+      }
+
+      printWarning('Rendering trip request on map: ${request.rideRequestId}');
+      printWarning('Polyline points count: ${points.length}');
+      printWarning(
+        'Pickup: ${request.pickupLocation.lat}, ${request.pickupLocation.lng}',
+      );
+      printWarning(
+        'Dropoff: ${request.dropoffLocation.lat}, ${request.dropoffLocation.lng}',
+      );
+
+      final polyline = Polyline(
+        polylineId: const PolylineId('route'),
+        points: points,
+        width: 6,
+        color: const Color(0xFF259244),
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+        geodesic: true,
+      );
+
+      final pickup = Marker(
+        markerId: const MarkerId('pickup'),
+        position: LatLng(
+          request.pickupLocation.lat,
+          request.pickupLocation.lng,
+        ),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        infoWindow: InfoWindow(
+          title: 'Pickup Location',
+          snippet: request.pickupLocation.address,
+        ),
+      );
+
+      final dropoff = Marker(
+        markerId: const MarkerId('dropoff'),
+        position: LatLng(
+          request.dropoffLocation.lat,
+          request.dropoffLocation.lng,
+        ),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
+        infoWindow: InfoWindow(
+          title: 'Dropoff Location',
+          snippet: request.dropoffLocation.address,
+        ),
+      );
+
+      if (mounted) {
+        setState(() {
+          _polylines.removeWhere((p) => p.polylineId.value == 'route');
+          _markers.removeWhere(
+            (m) =>
+                m.markerId.value == 'pickup' || m.markerId.value == 'dropoff',
+          );
+
+          _polylines.add(polyline);
+          _markers.add(pickup);
+          _markers.add(dropoff);
+        });
+
+        _fitCameraToPoints(points);
+      }
+    } catch (e, stackTrace) {
+      printWarning('Error rendering request on map: $e');
+      printWarning('Stack trace: $stackTrace');
     }
-    return points;
+
+    setState(() {});
   }
-  
+
   void _fitCameraToPoints(List<LatLng> points) {
-    if (_mapController == null || points.isEmpty) return;
-    double minLat = points.first.latitude;
-    double maxLat = points.first.latitude;
-    double minLng = points.first.longitude;
-    double maxLng = points.first.longitude;
-    for (final p in points) {
-      if (p.latitude < minLat) minLat = p.latitude;
-      if (p.latitude > maxLat) maxLat = p.latitude;
-      if (p.longitude < minLng) minLng = p.longitude;
-      if (p.longitude > maxLng) maxLng = p.longitude;
+    if (_mapController == null || points.isEmpty) {
+      printWarning(
+        'Warning: Cannot fit camera - controller is null or points are empty',
+      );
+      return;
     }
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
-    _mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 60));
+
+    try {
+      double minLat = points.first.latitude;
+      double maxLat = points.first.latitude;
+      double minLng = points.first.longitude;
+      double maxLng = points.first.longitude;
+
+      for (final p in points) {
+        if (p.latitude < minLat) minLat = p.latitude;
+        if (p.latitude > maxLat) maxLat = p.latitude;
+        if (p.longitude < minLng) minLng = p.longitude;
+        if (p.longitude > maxLng) maxLng = p.longitude;
+      }
+      final bounds = LatLngBounds(
+        southwest: LatLng(minLat, minLng),
+        northeast: LatLng(maxLat, maxLng),
+      );
+
+      _mapController!.animateCamera(CameraUpdate.newLatLngBounds(bounds, 100));
+    } catch (e) {
+      debugPrint('Error fitting camera to points: $e');
+    }
   }
-  
+
+  void _clearMap() {
+    if (mounted) {
+      setState(() {
+        _polylines.removeWhere((p) {
+          final polylineId = p.polylineId.value;
+          return polylineId == 'route' || polylineId == 'driver-route';
+        });
+        _markers.removeWhere((m) {
+          final markerId = m.markerId.value;
+          return markerId == 'pickup' ||
+              markerId == 'dropoff' ||
+              markerId == 'route';
+        });
+      });
+    }
+  }
+
   void _startDriverTracking() {
     _driverLocationSub?.cancel();
     final locationService = di<LocationService>();
@@ -185,7 +391,7 @@ class _MapPageState extends State<MapPage> {
       _updateDriverMarker(latLng);
     });
   }
-  
+
   void _updateDriverMarker(LatLng position) {
     _driverLatLng = position;
     final marker = Marker(
@@ -196,40 +402,98 @@ class _MapPageState extends State<MapPage> {
       zIndex: 2,
     );
     setState(() {
-      _markers
-        ..removeWhere((m) => m.markerId.value == 'driver')
-        ..add(marker);
+      _markers.removeWhere((m) => m.markerId.value == 'driver');
+      _markers.add(marker);
     });
   }
-  
+
+  Future<void> _zoomToDriverLocation() async {
+    if (_mapController == null) {
+      printWarning('Warning: Cannot zoom to driver location - controller is null');
+      return;
+    }
+
+    try {
+      // If we have the driver's last known location, use it
+      if (_driverLatLng != null) {
+        _mapController!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: _driverLatLng!,
+              zoom: 16.0, // Good zoom level for driver location
+            ),
+          ),
+        );
+        return;
+      }
+
+      // Otherwise, get current location
+      final locationService = di<LocationService>();
+      final currentLocation = await locationService.getCurrentLocation();
+      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+      
+      _driverLatLng = latLng;
+      _mapController!.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(
+            target: latLng,
+            zoom: 16.0, // Good zoom level for driver location
+          ),
+        ),
+      );
+    } catch (e) {
+      printWarning('Error zooming to driver location: $e');
+    }
+  }
+
   @override
   void dispose() {
     _driverLocationSub?.cancel();
     _mapController?.dispose();
     super.dispose();
   }
-  
+
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
-    bool isOnline = state is DriverOnline;
+    // Priority: Offline/OnBreak states take precedence
+    // Then check if driver is online (explicitly or during trip states)
     bool isOnBreak = state is DriverOnBreak;
-    String statusText = isOnline 
-        ? "Connected Now" 
-        : isOnBreak 
-            ? "On Break" 
-            : "Offline";
+    bool isOffline = state is DriverOffline;
     
-    Color statusColor = isOnline 
+    // Consider driver online if:
+    // 1. Explicitly DriverOnline state
+    // 2. Any trip-related state (new request, accepted, arrived, started, completed)
+    // This ensures the switcher shows "online" during active trip states
+    // But only if not explicitly offline or on break
+    bool isOnline = !isOffline && !isOnBreak && (
+        state is DriverOnline ||
+        state is TripRequestReceived ||
+        (state is TripRequestResponded && state.accepted) ||
+        state is ArrivedAtPickupPoint ||
+        state is TripStarted ||
+        state is TripCompleted ||
+        state is TripStatusUpdated
+    );
+    
+    String statusText = isOnline
+        ? "Connected Now"
+        : isOnBreak
+        ? "On Break"
+        : "Offline";
+
+    Color statusColor = isOnline
         ? const Color(0xFF259244)
-        : isOnBreak 
-            ? Colors.orange 
-            : Colors.grey;
+        : isOnBreak
+        ? Colors.orange
+        : Colors.grey;
 
     return Row(
       children: [
         _buildCircleButton(Icons.menu, () {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
         }),
-        
+
         const Spacer(),
         GestureDetector(
           onTap: () => showStatusSelectionDialog(context),
@@ -260,7 +524,9 @@ class _MapPageState extends State<MapPage> {
                     children: [
                       AnimatedAlign(
                         duration: const Duration(milliseconds: 200),
-                        alignment: isOnline ? Alignment.centerRight : Alignment.centerLeft,
+                        alignment: isOnline
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
                         child: Padding(
                           padding: const EdgeInsets.all(3.0),
                           child: CircleAvatar(
@@ -286,11 +552,13 @@ class _MapPageState extends State<MapPage> {
             ),
           ),
         ),
-        
+
         const Spacer(),
 
         _buildCircleButton(Icons.person_outline, () {
-           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
         }),
       ],
     );
@@ -314,6 +582,50 @@ class _MapPageState extends State<MapPage> {
           ],
         ),
         child: Icon(icon, color: Colors.black87),
+      ),
+    );
+  }
+
+  Widget _buildArriveToUserButton(
+    BuildContext context,
+    TripRequestResponded state,
+  ) {
+    return Container(
+      width: double.infinity,
+      height: 56,
+      decoration: BoxDecoration(
+        color: const Color(0xFF259244),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            final tripId = state.acceptRequestModel.id;
+            printWarning('===== trip id $tripId');
+            context.read<TripBloc>().add(
+              ArriveAtPickupPointEvent(tripId: tripId),
+            );
+          },
+          borderRadius: BorderRadius.circular(12),
+          child: const Center(
+            child: Text(
+              'ArriveToUser',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,12 +1,11 @@
-name: netwoek
+name: network
 description: "A new Flutter package project."
 version: 0.0.1
-# homepage: 
+# homepage:
 
 environment:
-  sdk: '>=3.8.0-299.0.dev <4.0.0'
+  sdk: ">=3.8.0-299.0.dev <4.0.0"
   flutter: ">=1.17.0"
-
 
 dependencies:
   flutter:

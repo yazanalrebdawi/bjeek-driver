@@ -1,6 +1,6 @@
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:netwoek/network.dart';
+import 'package:network/network.dart';
 
 part 'vehicle_manufacturer.g.dart';
 

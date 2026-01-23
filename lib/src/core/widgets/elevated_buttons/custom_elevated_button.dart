@@ -6,7 +6,8 @@ import '../../theme/typography.dart';
 class CustomElevatedButton extends StatelessWidget {
   const CustomElevatedButton({
     super.key,
-    required this.label,
+    this.label,
+    this.child,
     required this.onPressed,
     this.suffix,
     this.prefix,
@@ -20,14 +21,17 @@ class CustomElevatedButton extends StatelessWidget {
     this.elevation = 2.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
     this.fullWidth = false,
-    this.shape
-  });
+    this.shape,
+  }) : assert(
+         label != null || child != null,
+         'Either label or child must be provided',
+       );
 
-  final String label;
+  final String? label;
+  final Widget? child;
   final Function()? onPressed;
   final Widget? suffix;
   final Widget? prefix;
-
 
   final double? width;
   final double? height;
@@ -41,7 +45,7 @@ class CustomElevatedButton extends StatelessWidget {
   final double elevation;
   final EdgeInsetsGeometry padding;
   final bool fullWidth;
-  final OutlinedBorder ?shape;
+  final OutlinedBorder? shape;
 
   @override
   Widget build(BuildContext context) {
@@ -53,34 +57,36 @@ class CustomElevatedButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         minimumSize: Size(btnWidth, btnHeight),
         backgroundColor: buttonColor ?? AppColors.primary500,
-        overlayColor:    overlayColor?? AppColors.primary100,
+        overlayColor: overlayColor ?? AppColors.primary100,
         elevation: elevation,
-        shape: shape ?? RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
+        shape:
+            shape ??
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
         padding: padding,
       ),
-      child:  Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.max,
         children: [
-          if (prefix != null) ...[
-            prefix!,
-            SizedBox(width: 8.w),
-          ],
+          if (prefix != null) ...[prefix!, SizedBox(width: 8.w)],
           Expanded(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: textStyle ?? AppTextStyles.getMediumStyle(color: textColor ?? AppColors.white,),
-            ),
+            child:
+                child ??
+                Text(
+                  label ?? '',
+                  textAlign: TextAlign.center,
+                  style:
+                      textStyle ??
+                      AppTextStyles.getMediumStyle(
+                        color: textColor ?? AppColors.white,
+                      ),
+                ),
           ),
-          if(suffix!=null) ...[
-            SizedBox(width: 10.w),
-            suffix!
-          ],
+          if (suffix != null) ...[SizedBox(width: 10.w), suffix!],
         ],
-      )
+      ),
     );
   }
 }

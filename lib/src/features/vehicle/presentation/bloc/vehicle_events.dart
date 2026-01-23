@@ -37,7 +37,6 @@ class GetAllTypesEvent extends VehicleEvents {
 }
 
 class CreateVehicleEvent extends VehicleEvents {
-
   @override
   List<Object?> get props => [];
 }
@@ -61,21 +60,16 @@ class GetAllBanksEvent extends VehicleEvents {
 }
 
 class CreatePaymentAccountEvent extends VehicleEvents {
-
-
   @override
   List<Object?> get props => [];
 }
 
-
 class ResetVehicleEvent extends VehicleEvents {
-
   @override
   List<Object?> get props => [];
 }
 
 class LockStepsEvent extends VehicleEvents {
-
   @override
   List<Object?> get props => [];
 }

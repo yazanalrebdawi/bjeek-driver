@@ -1,25 +1,22 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:swipe_to_complete/bloc/swiper_bloc.dart';
+import 'package:driver_app/src/core/theme/app_colors.dart';
+import 'package:driver_app/src/core/theme/typography.dart';
 
 class NewSwiper extends StatefulWidget {
   const NewSwiper({
     super.key,
-    this.type = SwiperType.horizontal,
     required this.callback,
-    required this.title,
+    this.isStart = true,
   });
 
-  /// Defines which [SwiperType] the widget will render
-  final SwiperType type;
-  final String title;
-
-  /// User can define a custom callback when the swipe action is completed
   final FutureOr<void> Function() callback;
-
+  final bool isStart;
   @override
   State<NewSwiper> createState() => _NewSwiperState();
 }
@@ -33,70 +30,53 @@ class _NewSwiperState extends State<NewSwiper> {
         return Stack(
           children: [
             Container(
-              height: widget.type == SwiperType.horizontal ? 85 : 255,
-              width:
-                  widget.type == SwiperType.horizontal ? double.infinity : 85,
+              height: 64,
+              width: double.infinity,
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.65),
+                gradient: LinearGradient(
+                    colors: widget.isStart
+                        ? [
+                            AppColors.primary500,
+                            const Color(0xff45D36D),
+                          ]
+                        : [
+                            const Color(0xffF64542),
+                            const Color(0xffE42E67),
+                          ]),
                 borderRadius: const BorderRadius.all(Radius.circular(100)),
               ),
             ),
-            if (widget.type == SwiperType.horizontal)
-              Positioned.fill(
-                child: Center(
-                  child: Text(
-                    widget.title,
-                    style: const TextStyle(color: Colors.white),
+            Positioned.fill(
+              child: Center(
+                child: Text(
+                  widget.isStart ? 'start_trip'.tr() : 'end_trip'.tr(),
+                  style: AppTextStyles.getBoldStyle(
+                    fontSize: 18,
+                    color: AppColors.white,
                   ),
                 ),
-              ),
-            Positioned(
-              top: widget.type == SwiperType.horizontal ? 8 : 85,
-              right: widget.type == SwiperType.horizontal ? 8 : -22,
-              child: SizedBox(
-                height: 75,
-                width: 75,
-                child: _AnimatingArrows(type: widget.type),
               ),
             ),
-            if (widget.type == SwiperType.vertical)
-              Positioned(
-                bottom: 5,
-                left: 5,
-                child: Container(
-                  height: 75,
-                  width: 75,
-                  decoration: const BoxDecoration(
-                    color: Colors.black,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.check,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+            const Positioned(
+              top: -4,
+              right: 265,
+              child: SizedBox(
+                height: 75,
+                width: 300,
+                child: _AnimatingArrows(type: SwiperType.horizontal),
               ),
+            ),
             BlocBuilder<SwiperBloc, SwiperState>(
               builder: (context, state) {
                 return GestureDetector(
                   onPanStart: (details) {
                     context.read<SwiperBloc>().add(
-                          RecordStartPosition(
-                            val: widget.type == SwiperType.horizontal
-                                ? details.globalPosition.dx
-                                : details.globalPosition.dy,
-                          ),
+                          RecordStartPosition(val: details.globalPosition.dx),
                         );
                   },
                   onPanUpdate: (details) {
                     context.read<SwiperBloc>().add(
-                          RecordUpdate(
-                            val: widget.type == SwiperType.horizontal
-                                ? details.delta.dx
-                                : details.delta.dy,
-                          ),
+                          RecordUpdate(val: details.delta.dx),
                         );
                   },
                   onPanEnd: (details) {
@@ -108,26 +88,23 @@ class _NewSwiperState extends State<NewSwiper> {
                   },
                   child: Transform.translate(
                     offset: Offset(
-                      widget.type == SwiperType.horizontal
-                          ? state.current + 5
-                          : 5,
-                      widget.type == SwiperType.vertical
-                          ? state.current + 5
-                          : 5,
+                      state.current - 6,
+                      5,
                     ),
                     child: Container(
-                      height: 75,
-                      width: 75,
+                      height: 52,
+                      width: 52,
                       decoration: const BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
                         child: Icon(
-                          widget.type == SwiperType.horizontal
-                              ? Icons.arrow_forward
-                              : Icons.arrow_downward,
-                          color: Colors.black,
+                          Icons.arrow_forward,
+                          color: widget.isStart
+                              ? AppColors.primary500
+                              : const Color(0xffE42E67),
+                          size: 24,
                         ),
                       ),
                     ),

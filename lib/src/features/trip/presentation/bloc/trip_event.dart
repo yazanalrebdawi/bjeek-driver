@@ -50,3 +50,53 @@ class RespondToRideRequestEvent extends TripEvent {
   @override
   List<Object?> get props => [rideRequestId, accepted, rejectionReason];
 }
+
+class ArriveAtPickupPointEvent extends TripEvent {
+  final String tripId;
+  const ArriveAtPickupPointEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
+class StartTripEvent extends TripEvent {
+  final String tripId;
+  const StartTripEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
+class CompleteTripEvent extends TripEvent {
+  final String tripId;
+  final String dropOffLatitude;
+  final String dropOffLongitude;
+  const CompleteTripEvent({
+    required this.tripId,
+    required this.dropOffLatitude,
+    required this.dropOffLongitude,
+  });
+
+  @override
+  List<Object?> get props => [tripId, dropOffLatitude, dropOffLongitude];
+}
+
+class TripCompletedReceivedEvent extends TripEvent {
+  final TripPaymentData paymentData;
+  const TripCompletedReceivedEvent(this.paymentData);
+
+  @override
+  List<Object?> get props => [paymentData];
+}
+
+class TripStatusUpdatedReceivedEvent extends TripEvent {
+  final TripStatusData tripStatusData;
+  const TripStatusUpdatedReceivedEvent(this.tripStatusData);
+
+  @override
+  List<Object?> get props => [tripStatusData];
+}
+
+class ResetToOnlineEvent extends TripEvent {
+  const ResetToOnlineEvent();
+}

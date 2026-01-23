@@ -13,7 +13,7 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
       rideRequestId: json['rideRequestId'] as String,
       rideType: json['rideType'] as String,
       status: json['status'] as String,
-      vehicleId: json['vehicleId'] as String,
+      vehicleId: json['vehicleId'] as String?,
       pickupLocationName: json['pickupLocationName'] as String,
       pickupLatitude: (json['pickupLatitude'] as num).toDouble(),
       pickupLongitude: (json['pickupLongitude'] as num).toDouble(),
@@ -29,17 +29,17 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
       baseFare: (json['baseFare'] as num).toDouble(),
       perMinuteRate: (json['perMinuteRate'] as num).toDouble(),
       perKilometerRate: (json['perKilometerRate'] as num).toDouble(),
-      totalDistance: (json['totalDistance'] as num).toDouble(),
+      totalDistance: (json['totalDistance'] as num?)?.toDouble(),
       totalDurationMinutes: (json['totalDurationMinutes'] as num).toInt(),
       surgeMultiplier: (json['surgeMultiplier'] as num).toDouble(),
-      waitingCharges: (json['waitingCharges'] as num).toDouble(),
-      bonusAmount: (json['bonusAmount'] as num).toDouble(),
+      waitingCharges: (json['waitingCharges'] as num?)?.toDouble(),
+      bonusAmount: (json['bonusAmount'] as num?)?.toDouble(),
       totalFare: (json['totalFare'] as num).toDouble(),
-      tipAmount: (json['tipAmount'] as num).toDouble(),
-      driverEarnings: (json['driverEarnings'] as num).toDouble(),
+      tipAmount: (json['tipAmount'] as num?)?.toDouble(),
+      driverEarnings: (json['driverEarnings'] as num?)?.toDouble(),
       paymentMethod: json['paymentMethod'] as String,
       isPaymentConfirmed: json['isPaymentConfirmed'] as bool,
-      routePath: json['routePath'] as String,
+      routePath: json['routePath'] as String?,
       isPassengerNoShow: json['isPassengerNoShow'] as bool,
       cancellationReason: json['cancellationReason'] as String?,
       cancelledAt: json['cancelledAt'] == null
@@ -49,10 +49,7 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
       driverRating: (json['driverRating'] as num).toDouble(),
       incidentReport: json['incidentReport'] as String?,
       currentPassengerSequence:
-          (json['currentPassengerSequence'] as num).toInt(),
-      passengers: (json['passengers'] as List<dynamic>)
-          .map((e) => TripPassengerModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
+          (json['currentPassengerSequence'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$TripModelToJson(TripModel instance) => <String, dynamic>{
@@ -90,5 +87,4 @@ Map<String, dynamic> _$TripModelToJson(TripModel instance) => <String, dynamic>{
       'driverRating': instance.driverRating,
       'incidentReport': instance.incidentReport,
       'currentPassengerSequence': instance.currentPassengerSequence,
-      'passengers': instance.passengers.map((e) => e.toJson()).toList(),
     };

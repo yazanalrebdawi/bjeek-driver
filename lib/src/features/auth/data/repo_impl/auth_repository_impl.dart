@@ -4,6 +4,7 @@ import 'package:driver_app/src/features/auth/domain/repoaitory/auth_repository.d
 import 'package:netwoek/network/app_dio.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../../../../core/dependency_injection/service_locator.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 import '../data_source/local_data_source.dart';
 import '../data_source/remote_data_source.dart';
 

@@ -4,7 +4,7 @@ version: 0.0.1
 repository: https://github.com/srujanmhase/swipe_to_complete
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: ">=3.0.0 <4.0.0"
   flutter: ">=1.17.0"
 
 dependencies:
@@ -12,6 +12,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  driver_app:
+    path: ../../
 
 dev_dependencies:
   flutter_test:
@@ -22,4 +24,3 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
-flutter:

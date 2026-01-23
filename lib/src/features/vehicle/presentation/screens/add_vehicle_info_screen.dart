@@ -9,12 +9,11 @@ import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_doc
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_picture.dart';
 import 'package:driver_app/src/features/vehicle/presentation/service/cached_steps.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:netwoek/network/app_dio.dart';
-import '../../../../core/dependency_injection/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/back_arrow_button.dart';
 import '../bloc/vehicle_bloc.dart';
@@ -74,48 +73,54 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
         bool isLocked = VehicleBloc.get(context).isStepsLocked;
         int status = VehicleBloc.get(context).driverStatus;
 
-        return Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 78.h,
-            leadingWidth: 68.w,
-            leading: backArrowButton(context: context),
-            actions: [
-              Padding(
-                padding: EdgeInsets.only(left: 16.w),
-                child: Text(
-                  "step_from".tr(
-                    namedArgs: {
-                      "active": "${activeStep + 1}",
-                      "total": "$totalStep",
-                    },
-                  ),
-                  style: AppTextStyles.getBoldStyle(
-                    color: AppColors.black,
-                    fontSize: 16.sp,
+        return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              FocusScope.of(context).unfocus();
+
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).maybePop();
+              }
+            },
+          child: Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 78.h,
+              leadingWidth: 68.w,
+              leading: backArrowButton(context: context),
+              actions: [
+                Padding(
+                  padding: EdgeInsets.only(left: 16.w),
+                  child: Text(
+                    "step_from".tr(
+                      namedArgs: {
+                        "active": "${activeStep + 1}",
+                        "total": "$totalStep",
+                      },
+                    ),
+                    style: AppTextStyles.getBoldStyle(
+                      color: AppColors.black,
+                      fontSize: 16.sp,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          bottomSheet: (isLocked || status!=-1) ? getBottomSheet(context) : null,
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: AppPaddings.defaultScreen,
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  stepper(context: context),
-                  SizedBox(height: 20.h),
-                  stepsIndicator(totalStep: totalStep, activeStep: activeStep),
-                  SizedBox(height: 30.h),
-                  _buildStepBody(activeStep),
-                  if (isLocked) SizedBox(height: 150.h),
-                ],
-              ),
+              ],
             ),
-          ),
-        );
+            bottomSheet: (isLocked || status!=-1) ? getBottomSheet(context) : null,
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: AppPaddings.defaultScreen,
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    stepper(context: context),
+                    SizedBox(height: 20.h),
+                    stepsIndicator(totalStep: totalStep, activeStep: activeStep),
+                    SizedBox(height: 30.h),
+                    _buildStepBody(activeStep),
+                    if (isLocked) SizedBox(height: 150.h),
+                  ],)))
+          ))
       },
     );
   }

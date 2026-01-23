@@ -1,3 +1,4 @@
+import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/widgets/custom_drop_down.dart';
@@ -64,10 +65,11 @@ class SignUpScreen extends StatelessWidget {
             padding: AppPaddings.defaultScreen,
             child: SingleChildScrollView(
               child: Form(
+                autovalidateMode: AutovalidateMode.onUserInteraction,
                 key: formKey,
                 child: Column(
                   children: [
-                    SizedBox(height: 10.h,),
+                    SizedBox(height: 10.h),
                     CustomTextFormField(
                       controller: fullNameController,
                       labelText: "full_name".tr(),
@@ -76,12 +78,12 @@ class SignUpScreen extends StatelessWidget {
                         "full_name".tr(),
                       ),
                     ),
-                    SizedBox(height: 10.h),
-                    numberRowWidget(
+                    16.sizedH,
+                    PhoneNumberField(
                       phoneController: phoneNumberController,
                       numCodeController: numCodeController,
                     ),
-                    SizedBox(height: 10.h),
+                    16.sizedH,
                     CustomDropdown(
                       currentValue: cityController,
                       label: "city".tr(),
@@ -92,12 +94,12 @@ class SignUpScreen extends StatelessWidget {
                         cityController = value;
                       },
                     ),
-                    SizedBox(height: 10.h),
+                    16.sizedH,
                     identityTypeRow(
                       context: context,
                       documentNumController: documentNumController,
                       type: docType,
-                      onTypeChanged: (v)=>docType=v
+                      onTypeChanged: (v) => docType = v,
                     ),
                     SizedBox(height: 30.h),
                     GradientElevatedButton(

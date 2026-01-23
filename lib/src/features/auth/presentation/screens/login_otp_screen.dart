@@ -10,6 +10,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:netwoek/extensions/string_extension.dart';
+import 'package:network/extensions/string_extension.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/theme/typography.dart';
 import '../widgets/otp_count_down_widget.dart';

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 
 import '../../../driver/data/models/driver_model.dart';
 import '../../data/models/bank_model.dart';

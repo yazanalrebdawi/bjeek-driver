@@ -13,7 +13,7 @@ import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
 
-import 'package:netwoek/network_exception/network_exceptions.dart';
+import 'package:network/network_exception/network_exceptions.dart';
 
 import '../../domain/repository/vehicle_repository.dart';
 import '../data_source/remote_data_source.dart';

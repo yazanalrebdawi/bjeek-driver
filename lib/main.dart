@@ -3,10 +3,13 @@ import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
 import 'package:driver_app/src/core/observers/bloc_observer.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
+
+import 'firebase_options.dart';
 
 void main() async {
   await initApp();
@@ -34,6 +37,9 @@ Future<void> initApp() async {
   }catch(e) {
     printRed('========== error $e');
   }
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   Bloc.observer = MyBlocObserver();
 
 }

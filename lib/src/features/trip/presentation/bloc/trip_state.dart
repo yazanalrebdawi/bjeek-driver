@@ -50,3 +50,35 @@ class TripRequestResponded extends TripState {
   @override
   List<Object?> get props => [accepted];
 }
+
+class ArrivedAtPickupPoint extends TripState {
+  final String tripId;
+  const ArrivedAtPickupPoint(this.tripId);
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
+class TripStarted extends TripState {
+  final String tripId;
+  const TripStarted(this.tripId);
+
+  @override
+  List<Object?> get props => [tripId];
+}
+
+class TripCompleted extends TripState {
+  final TripPaymentData paymentData;
+  const TripCompleted(this.paymentData);
+
+  @override
+  List<Object?> get props => [paymentData];
+}
+
+class TripStatusUpdated extends TripState {
+  final TripStatusData tripStatusData;
+  const TripStatusUpdated(this.tripStatusData);
+
+  @override
+  List<Object?> get props => [tripStatusData];
+}

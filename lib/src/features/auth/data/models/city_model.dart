@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:netwoek/mapper/base_model.dart';
+import 'package:network/mapper/base_model.dart';
 
 part 'city_model.g.dart';
 

@@ -1,9 +1,9 @@
 import 'dart:developer';
 
-import 'package:netwoek/network/api/api.dart';
+import 'package:network/network/api/api.dart';
 import 'package:flutter/foundation.dart';
-import 'package:netwoek/network/api/response_and_requests/api_request.dart';
-import 'package:netwoek/network/api/response_and_requests/api_response.dart';
+import 'package:network/network/api/response_and_requests/api_request.dart';
+import 'package:network/network/api/response_and_requests/api_response.dart';
 
 class Logger {
   static void logProcess({

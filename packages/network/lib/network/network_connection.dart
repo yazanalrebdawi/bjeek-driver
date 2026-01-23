@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:netwoek/enums/app_enums.dart';
-import 'package:netwoek/exceptions/exceptions.dart';
-import 'package:netwoek/extensions/exception_extension.dart';
-import 'package:netwoek/logger/log.dart';
+import 'package:network/enums/app_enums.dart';
+import 'package:network/exceptions/exceptions.dart';
+import 'package:network/extensions/exception_extension.dart';
+import 'package:network/logger/log.dart';
 
 // import 'package:connectivity_plus/connectivity_plus.dart';
 

@@ -17,6 +17,7 @@ import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
 import '../../features/vehicle/presentation/bloc/vehicle_events.dart';
 import '../../features/trip/presentation/pages/map_page.dart';
+import '../../features/trip/presentation/pages/payment_page.dart';
 import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {
@@ -56,6 +57,13 @@ class AppRoutes {
         path: RoutesPath.mapPage,
         builder: (BuildContext context, GoRouterState state) {
           return MapPage();
+        },
+      ),
+
+      GoRoute(
+        path: RoutesPath.paymentPage,
+        builder: (BuildContext context, GoRouterState state) {
+          return const PaymentScreen();
         },
       ),
 

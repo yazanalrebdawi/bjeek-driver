@@ -1,11 +1,11 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:netwoek/extensions/string_extension.dart';
+import 'package:network/extensions/string_extension.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:netwoek/extensions/string_extension.dart';
+import 'package:network/extensions/string_extension.dart';
 
 class ValidatorManager {
   ValidatorManager._();
@@ -68,7 +68,8 @@ class ValidatorManager {
   }
 
   /// ================= NUMBER =================
-  static String? number(String? value, {
+  static String? number(
+    String? value, {
     bool allowNull = false,
     double min = double.negativeInfinity,
     double max = double.infinity,
@@ -91,9 +92,7 @@ class ValidatorManager {
   /// ================= EMPTY / NUll Value =================
 
   static String? requiredField(String? value, String filedName) {
-    if (value == null || value
-        .trim()
-        .isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'validate_null'.tr(namedArgs: {"field": filedName});
     }
     return null;
@@ -122,9 +121,7 @@ class ValidatorManager {
       return "manufacture_year_number".tr();
     }
 
-    final currentYear = DateTime
-        .now()
-        .year;
+    final currentYear = DateTime.now().year;
     if (year < 1900 || year > currentYear) {
       return "manufacture_year_range".tr();
     }
@@ -165,8 +162,7 @@ class ValidatorManager {
       return "vin_invalid_chars".tr();
     }
 
-    if (!RegExp(r'[A-Z]').hasMatch(value) ||
-        !RegExp(r'\d').hasMatch(value)) {
+    if (!RegExp(r'[A-Z]').hasMatch(value) || !RegExp(r'\d').hasMatch(value)) {
       return "vin_must_be_mixed".tr();
     }
 
@@ -202,7 +198,6 @@ class ValidatorManager {
     return null;
   }
 
-
   /// ================= KSA =================
   static String? documentNumberKSA(String? value, String? type) {
     if (value == null || value.isEmpty) {
@@ -235,10 +230,11 @@ class ValidatorManager {
     return null;
   }
 
-  static String? notBiggerThan(String? value,
-      double maxValue, {
-        bool allowNull = false,
-      }) {
+  static String? notBiggerThan(
+    String? value,
+    double maxValue, {
+    bool allowNull = false,
+  }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -248,10 +244,11 @@ class ValidatorManager {
     return null;
   }
 
-  static String? notSmallerThan(String? value,
-      double minValue, {
-        bool allowNull = false,
-      }) {
+  static String? notSmallerThan(
+    String? value,
+    double minValue, {
+    bool allowNull = false,
+  }) {
     final error = number(value, allowNull: allowNull);
     if (error != null) return error;
 
@@ -289,11 +286,8 @@ class AppRegex {
   final RegExp digit = RegExp(r'[0-9]');
   final RegExp specialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
 
-
   ///saudi vehicles
   final RegExp saudiPlate = RegExp(r'^(\d{3}\s?[أ-ي]{3}|\d{3}\s?[A-Z]{3})$');
   final RegExp saudiVin = RegExp(r'^[A-HJ-NPR-Z0-9]{17}$');
   final RegExp saudiIstimaraRegex = RegExp(r'^\d{10}$');
-
-
 }

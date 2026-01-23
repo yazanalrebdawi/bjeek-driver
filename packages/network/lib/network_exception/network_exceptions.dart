@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:netwoek/mapper/api_response_mapper.dart';
-import 'package:netwoek/network/api/response_and_requests/api_response.dart';
+import 'package:network/mapper/api_response_mapper.dart';
+import 'package:network/network/api/response_and_requests/api_response.dart';
 
 import '../network/api/response_and_requests/error_response.dart';
 

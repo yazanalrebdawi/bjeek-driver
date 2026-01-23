@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
@@ -44,7 +45,6 @@ class AppDio {
       ),
     );
   }
-
 
   void addFieldToHeader(Map<String, dynamic> data) {
     _dio.options.headers.addAll(data);

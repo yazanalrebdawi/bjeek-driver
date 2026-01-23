@@ -3,9 +3,9 @@ import 'package:driver_app/src/features/vehicle/domain/repository/vehicle_reposi
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:get_it/get_it.dart';
 import 'package:dio/dio.dart';
-import 'package:netwoek/network.dart';
-import 'package:netwoek/network/api/api_call_manager.dart';
-import 'package:netwoek/network/app_dio.dart';
+import 'package:network/network/api/api.dart';
+import 'package:network/network/api/api_call_manager.dart';
+import 'package:network/network/app_dio.dart';
 import '../../features/auth/data/data_source/local_data_source.dart';
 import '../../features/auth/data/data_source/remote_data_source.dart';
 import '../../features/auth/data/repo_impl/auth_repository_impl.dart';
@@ -22,6 +22,7 @@ import '../domain/api/domain_manager.dart';
 import '../domain/local_data_source/secure_storage_service.dart';
 import '../services/location_service/location_cubit.dart';
 import '../services/location_service/location_service.dart';
+import '../widgets/app_snackbar.dart';
 final di = GetIt.instance;
 
 Future<void> initDependencies() async {
@@ -72,8 +73,12 @@ Future<void> initDependencies() async {
   di.registerLazySingleton<TripUseCase>(
       () => TripUseCase(tripRepository: di()));
 
-  di.registerFactory(() => TripBloc(
+  di.registerLazySingleton(() => TripBloc(
       tripUseCase: di(),
-    signalRService: di()
+      signalRService: di(),
+      locationService: di(),
   ));
+
+  //>>>>>>>>>>>>>>>>>>>> App Snackbar <<<<<<<<<<<<<<<<<<<<<<
+  di.registerLazySingleton<AppSnackBar>(() => AppSnackBarImp());
 }
