@@ -121,16 +121,16 @@ class DriverArrivingWidget extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              '٤ دقائق متبقية',
-                              style: AppTextStyles.getBoldStyle(
-                                fontSize: FontSize.s20,
-                                color: const Color(0xFF0F172A),
-                              ).copyWith(height: 1.4, letterSpacing: -0.5),
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
-                            ),
-                            SizedBox(height: 3.h),
+                            // Text(
+                            //   '٤ دقائق متبقية',
+                            //   style: AppTextStyles.getBoldStyle(
+                            //     fontSize: FontSize.s20,
+                            //     color: const Color(0xFF0F172A),
+                            //   ).copyWith(height: 1.4, letterSpacing: -0.5),
+                            //   textAlign: TextAlign.center,
+                            //   textDirection: TextDirection.rtl,
+                            // ),
+                            // SizedBox(height: 3.h),
                             Text(
                               'السائق في طريقه إليك',
                               style: AppTextStyles.getBoldStyle(

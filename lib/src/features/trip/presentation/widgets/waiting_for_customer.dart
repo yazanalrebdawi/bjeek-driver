@@ -271,15 +271,15 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        '٤ دقائق متبقية',
-                        style: AppTextStyles.getBoldStyle(
-                          fontSize: FontSize.s20,
-                          color: const Color(0xFF0F172A),
-                        ).copyWith(height: 1.4, letterSpacing: -0.5),
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                      ),
+                      // Text(
+                      //   '٤ دقائق متبقية',
+                      //   style: AppTextStyles.getBoldStyle(
+                      //     fontSize: FontSize.s20,
+                      //     color: const Color(0xFF0F172A),
+                      //   ).copyWith(height: 1.4, letterSpacing: -0.5),
+                      //   textAlign: TextAlign.center,
+                      //   textDirection: TextDirection.rtl,
+                      // ),
                       GestureDetector(
                         onTap:
                             passengerPhoneNumber != null &&

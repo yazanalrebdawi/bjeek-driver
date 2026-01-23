@@ -281,16 +281,16 @@ class _TripInProgressWidgetState extends State<TripInProgressWidget> {
                                 textDirection: TextDirection.rtl,
                               ),
                             ] else ...[
-                              Text(
-                                '٤ دقائق متبقية',
-                                style: AppTextStyles.getBoldStyle(
-                                  fontSize: FontSize.s20,
-                                  color: const Color(0xFF0F172A),
-                                ).copyWith(height: 1.4, letterSpacing: -0.5),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                              SizedBox(height: 3.h),
+                              // Text(
+                              //   '٤ دقائق متبقية',
+                              //   style: AppTextStyles.getBoldStyle(
+                              //     fontSize: FontSize.s20,
+                              //     color: const Color(0xFF0F172A),
+                              //   ).copyWith(height: 1.4, letterSpacing: -0.5),
+                              //   textAlign: TextAlign.center,
+                              //   textDirection: TextDirection.rtl,
+                              // ),
+                              // SizedBox(height: 3.h),
                               Text(
                                 'جاري توصيلك للوجهة',
                                 style: AppTextStyles.getRegularStyle(
