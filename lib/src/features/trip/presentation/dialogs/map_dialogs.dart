@@ -93,7 +93,7 @@ void showTripRequestDialog(BuildContext context, TripRequestModel request, {Void
                     Column(
                       children: [
                         Text(
-                          "Estimated Earnings",
+                          "Estimated Fare",
                           style: TextStyle(color: Colors.grey[600], fontSize: 12),
                         ),
                         const SizedBox(height: 4),
