@@ -70,6 +70,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     on<GetAllTypesEvent>(_getAllTypes);
     on<CreateVehicleEvent>(_createVehicle);
     on<UploadVehicleImageEvent>(_uploadVehicleImage);
+    on<UploadVehicleImagesListEvent>(_uploadMultipleVehicleImages);
 
     on<GetAllBanksEvent>(_getAllBanks);
     on<CreatePaymentAccountEvent>(_createPaymentAccount);
@@ -269,6 +270,48 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     );
   }
 
+  Future<void> _uploadMultipleVehicleImages(
+    UploadVehicleImagesListEvent event,
+    Emitter<VehicleStates> emit,
+  ) async {
+    final filesToUpload = imageFiles.entries
+        .where((entry) => entry.value != null)
+        .map((entry) => entry.value!)
+        .toList();
+
+    if (filesToUpload.isEmpty) return;
+
+    emit(LoadingUploadImagesState());
+
+    final result = await vehicleUseCase.uploadListOfMedia(files: filesToUpload, entityName: "vehicle_documents",);
+
+    result.fold(
+      (error) {
+        emit(
+          ErrorUploadImagesState(message: NetworkExceptions.getErrorMessage(error),),
+        );
+      },
+      (mediaResponse) {
+        int i = 0;
+        imageFiles.forEach((docType, file) {
+          if (file != null && i < mediaResponse.length) {
+            final mediaItem = mediaResponse[i];
+            documentsList.removeWhere((d) => d.documentType == docType.index);
+            documentsList.add(
+              VehicleDocument(
+                documentUrl: mediaItem.path,
+                documentType: docType.index,
+              ),
+            );
+            i++;
+          }
+        });
+
+        emit(SuccessUploadImagesState());
+      },
+    );
+  }
+
   //------------------get all banks-------------
 
   Future<void> _getAllBanks(
@@ -332,14 +375,12 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
         emit(ErrorGetCurrentDriver(NetworkExceptions.getErrorMessage(error)));
       },
       (driver) async {
-
         if (driver.status == 2) {
           isStepsLocked = false;
           StepsCache.saveIsStepsLocked(isStepsLocked);
         } else {
           isStepsLocked = true;
           StepsCache.saveIsStepsLocked(isStepsLocked);
-
         }
 
         driverStatus = driver.status;

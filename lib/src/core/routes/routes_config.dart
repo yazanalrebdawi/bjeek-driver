@@ -37,7 +37,7 @@ class AppRoutes {
               state.matchedLocation == RoutesPath.signupOtpPage;
 
       if (isLoggedIn && isOnLoginPage) {
-        return RoutesPath.addVehicleInfoScreen;
+        return RoutesPath.mapPage;
       }
 
       if (!isLoggedIn && !isOnLoginPage) {

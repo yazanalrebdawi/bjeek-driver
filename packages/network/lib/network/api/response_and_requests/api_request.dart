@@ -21,18 +21,20 @@ class ApiRequest {
   });
 
   Future<Map<String, dynamic>> toMultiPart() async {
-    if (media == null) {
-      return {};
-    }
+    if (media == null) return {...?params};
+
     final Map<String, dynamic> requestedMap = {
-      ...params ?? {},
+      ...?params,
     };
-    for (int i = 0; i < media!.files.length; i++) {
-      final file = await MultipartFile.fromFile(
-        media!.files[i].path,
-      );
-      requestedMap.addAll({media!.keys[i]: file});
+
+    // كل الملفات تحت نفس المفتاح "files"
+    final List<MultipartFile> multipartFiles = [];
+    for (final file in media!.files) {
+      final mf = await MultipartFile.fromFile(file.path, filename: file.path.split('/').last);
+      multipartFiles.add(mf);
     }
+
+    requestedMap['files'] = multipartFiles;
 
     return requestedMap;
   }

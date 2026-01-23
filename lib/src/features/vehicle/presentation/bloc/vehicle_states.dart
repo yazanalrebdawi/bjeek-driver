@@ -79,6 +79,15 @@ class ErrorUploadImageState extends VehicleStates {
 class RefreshImagesState extends VehicleStates {}
 
 
+class LoadingUploadImagesState extends VehicleStates {}
+
+class ErrorUploadImagesState extends VehicleStates {
+  final String message;
+  ErrorUploadImagesState({ required this.message});
+}
+
+class SuccessUploadImagesState extends VehicleStates {}
+
 //--------------get all banks -------
 class LoadingGetAllBanks extends VehicleStates {}
 

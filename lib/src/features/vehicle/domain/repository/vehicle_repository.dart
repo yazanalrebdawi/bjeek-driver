@@ -25,6 +25,11 @@ abstract class VehicleRepository {
     required String entityName,
   });
 
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({
+    required List<File> files,
+    required String entityName,
+  });
+
 
   Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
     String ? keyword
@@ -35,4 +40,6 @@ abstract class VehicleRepository {
   });
 
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver();
+
+
 }

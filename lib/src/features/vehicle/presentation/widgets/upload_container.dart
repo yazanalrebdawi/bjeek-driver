@@ -3,24 +3,30 @@ import 'dart:io';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/helpers/maps_helper.dart';
+import '../bloc/vehicle_states.dart' show RefreshImagesState;
+
 class UploadRow extends StatelessWidget {
   final String title;
   final bool isRequired;
-  final Future<void> Function() onUpload;
+ // final Future<void> Function() onUpload;
   final File? previewImage;
   final String? uploadText;
   final bool readOnly;
+  final VehicleDocumentType type;
 
 
   const UploadRow({
     super.key,
     required this.title,
     this.isRequired = true,
-    required this.onUpload,
+    //required this.onUpload,
+    required this.type,
     this.previewImage,
     this.uploadText,
     this.readOnly = false,
@@ -28,6 +34,7 @@ class UploadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    VehicleBloc bloc = VehicleBloc.get(context);
     return FormField<File>(
       validator: (value) {
         if (isRequired && previewImage == null) {
@@ -75,7 +82,12 @@ class UploadRow extends StatelessWidget {
                       onTap: () async {
                         if (readOnly) return;
 
-                        await onUpload();
+                        final file = await bloc.pickImage();
+                        if (file != null) {
+                          bloc.imageFiles[type] = file;
+                          bloc.emit(RefreshImagesState());
+                        }
+                        //await onUpload();
                         fieldState.didChange(previewImage); // notify FormField
                       },
                       child: Container(

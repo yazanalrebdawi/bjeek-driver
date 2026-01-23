@@ -68,4 +68,9 @@ class VehicleRepositoryImpl extends  VehicleRepository{
     return await vehicleRemoteDataSource.getCurrentDriver();
   }
 
+  @override
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({required List<File> files, required String entityName}) async{
+    return await vehicleRemoteDataSource.uploadListOfMedia(files: files, entityName: entityName);
+  }
+
 }

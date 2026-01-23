@@ -41,14 +41,6 @@ class CreateVehicleEvent extends VehicleEvents {
   List<Object?> get props => [];
 }
 
-class UploadVehicleImageEvent extends VehicleEvents {
-  final VehicleDocumentType type;
-
-  UploadVehicleImageEvent({required this.type});
-
-  @override
-  List<Object?> get props => [];
-}
 
 class GetAllBanksEvent extends VehicleEvents {
   final String? keyword;
@@ -116,6 +108,22 @@ class VehicleDocumentApprovedEvent extends VehicleEvents {
 }
 
 class GetCurrentDriverEvent extends VehicleEvents{
+  @override
+  List<Object?> get props => [];
+}
+
+class UploadVehicleImageEvent extends VehicleEvents {
+  final VehicleDocumentType type;
+
+  UploadVehicleImageEvent({required this.type});
+
+  @override
+  List<Object?> get props => [];
+}
+
+class UploadVehicleImagesListEvent extends VehicleEvents {
+
+
   @override
   List<Object?> get props => [];
 }

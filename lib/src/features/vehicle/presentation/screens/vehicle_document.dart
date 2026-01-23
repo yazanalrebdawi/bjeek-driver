@@ -59,11 +59,12 @@ class VehicleLegalDocument extends StatelessWidget {
               readOnly: bloc.isStepsLocked,
               title: 'vehicle_form'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.istimara],
-              onUpload: () async {
+              type: VehicleDocumentType.istimara ,
+             /* onUpload: () async {
                 bloc.add(
                   UploadVehicleImageEvent(type: VehicleDocumentType.istimara),
                 );
-              },
+              },*/
             ),
             SizedBox(height: 20.h),
 
@@ -71,10 +72,11 @@ class VehicleLegalDocument extends StatelessWidget {
               readOnly: bloc.isStepsLocked,
               title: 'Insurance_policy'.tr(),
               previewImage: bloc.imageFiles[VehicleDocumentType.insurance],
-              onUpload: () async {
+              type:VehicleDocumentType.insurance
+             /* onUpload: () async {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.insurance)
                 );
-              },
+              },*/
             ),
 
             SizedBox(height: 60.h),

@@ -23,6 +23,7 @@ abstract class API {
   Future<ApiResponse> delete(ApiRequest request);
 
   Future<ApiResponse> uploadMedia(ApiRequest request);
+
 }
 
 class ApiImpl extends API {
@@ -127,6 +128,8 @@ class ApiImpl extends API {
    // Logger.logApiResponse(apiResponse);
     return apiResponse;
   }
+
+
 
   Future<Response> _sendRequest(
     RequestType type,

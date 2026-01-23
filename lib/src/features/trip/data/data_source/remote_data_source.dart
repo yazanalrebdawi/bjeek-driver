@@ -154,10 +154,8 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     // ),
     //   fromJSon: (json) => AcceptRequestModel.fromJson(json),
     // );
-    final headers = {"Authorization": "Bearer $token"};
     final response = await Dio().post(
       ApiUrls.respondToRideRequest,
-      options: Options(headers: headers),
       data: {
         "rideRequestId": rideRequestId,
         "accepted": accepted,

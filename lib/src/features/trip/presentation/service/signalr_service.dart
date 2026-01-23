@@ -73,7 +73,7 @@ class SignalRService {
         .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => accessToken))
         .withUrl(
           _hubUrl,
-          options: HttpConnectionOptions(accessTokenFactory: () async => token),
+          options: HttpConnectionOptions(accessTokenFactory: () async => accessToken),
         )
         .withAutomaticReconnect()
         .build();

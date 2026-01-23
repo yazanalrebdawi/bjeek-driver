@@ -34,6 +34,11 @@ abstract class VehicleRemoteDataSource {
     required String entityName,
   });
 
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({
+    required List<File> files,
+    required String entityName,
+  });
+
   Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
     String? keyword,
   });
@@ -95,29 +100,6 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
     );
   }
 
-  @override
-  Future<Either<NetworkExceptions, MediaModel>> uploadMedia({
-    required File file,
-    required String entityName,
-  }) async {
-    final media = MediaOption(
-      files: [file],
-      keys: ["file"],
-      requestType: RequestType.POST,
-    );
-
-    return await callManager.callFor<MediaModel>(
-      apiMethod: () => api.uploadMedia(
-        ApiRequest(
-          url: ApiUrls.uploadDocument,
-          media: media,
-          body: {"entityName": entityName},
-        ),
-      ),
-      fromJSon: (Map<String, dynamic> fromJSon) =>
-          MediaModel.fromJson(fromJSon),
-    );
-  }
 
   @override
   Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
@@ -150,6 +132,53 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
     return await callManager.callFor<DriverModel>(
       apiMethod: () => api.get(ApiRequest(url: ApiUrls.getCurrentDriver)),
       fromJSon: (json) => DriverModel.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, MediaModel>> uploadMedia({
+    required File file,
+    required String entityName,
+  }) async {
+    final media = MediaOption(
+      files: [file],
+      keys: ["file"],
+      requestType: RequestType.POST,
+    );
+
+    return await callManager.callFor<MediaModel>(
+      apiMethod: () => api.uploadMedia(
+        ApiRequest(
+          url: ApiUrls.uploadDocument,
+          media: media,
+          body: {"entityName": entityName},
+        ),
+      ),
+      fromJSon: (Map<String, dynamic> fromJSon) =>
+          MediaModel.fromJson(fromJSon),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({required List<File> files, required String entityName})
+  async{
+    final media = MediaOption(
+      files: files,
+      keys:  files.asMap().keys.map((i) => 'files[$i]').toList(),
+      requestType: RequestType.POST,
+    );
+
+    return await callManager.callForListOf<MediaModel>(
+      apiMethod: () => api.uploadMedia(
+        ApiRequest(
+          url: ApiUrls.uploadListDocument,
+          media: media,
+          body: {"entityName": entityName},
+          headers: {'Content-Type': 'multipart/form-data'}
+        ),
+      ),
+      fromJSon: (Map<String, dynamic> fromJSon) =>
+          MediaModel.fromJson(fromJSon),
     );
   }
 }

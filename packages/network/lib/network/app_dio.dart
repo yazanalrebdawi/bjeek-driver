@@ -1,12 +1,12 @@
 import 'dart:developer';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import 'package:netwoek/durations/duration_manager.dart';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
+
+import '../durations/duration_manager.dart';
 
 
 class AppDio {

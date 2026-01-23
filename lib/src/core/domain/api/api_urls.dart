@@ -47,6 +47,7 @@ class ApiUrls {
 
   //>>>>>>>>>>>>Document<<<<<<<<<<<<<<<<
   static final String uploadDocument ="$domain/document/api/DocumentUpload/Upload";
+  static final String uploadListDocument ="$domain/document/api/DocumentUpload/UploadMultiple";
   static final String goOnline = "$driverAvailabilityService/GoOnline";
   static final String goOffline = "$driverAvailabilityService/GoOffline";
   static final String goOnBreak = "$driverAvailabilityService/GoOnBreak";

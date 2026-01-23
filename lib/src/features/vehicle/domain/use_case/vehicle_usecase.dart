@@ -3,7 +3,6 @@ import 'dart:io' show File;
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:driver_app/src/features/vehicle/domain/repository/vehicle_repository.dart';
-import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../../../driver/data/models/driver_model.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../data/models/bank_model.dart';
@@ -29,6 +28,12 @@ class VehicleUseCase {
     required File file,
     required String entityName,
   })=>vehicleRepository.uploadImage(file: file, entityName: entityName);
+
+
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({
+    required List<File> files,
+    required String entityName,
+  })=>vehicleRepository.uploadListOfMedia(files: files, entityName: entityName);
 
 
   Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
