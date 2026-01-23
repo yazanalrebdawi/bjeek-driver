@@ -10,7 +10,6 @@ import '../../../auth/data/data_source/local_data_source.dart';
 import '../../../vehicle/data/models/create_vehicle_inspection.dart';
 import '../../../vehicle/data/models/vehicle_document_state.dart';
 import '../../../vehicle/data/models/vehicle_inception_state.dart';
-import '../../data/models/trip_status_data.dart';
 
 
 class SignalRService {
@@ -168,18 +167,23 @@ class SignalRService {
 
         if (dataMap != null && dataMap.isNotEmpty) {
           printGreen('Parsed data map: $dataMap');
+          
           final tripStatusData = TripStatusData.fromJson(dataMap);
-          printGreen('TripStatusData created: status=${tripStatusData.status}, message=${tripStatusData.message}');
-
+          printGreen('TripStatusData created successfully:');
+          printGreen('  - status: ${tripStatusData.status}');
+          printGreen('  - message: ${tripStatusData.message}');
+          printGreen('  - pickupLocationName: ${tripStatusData.pickupLocationName}');
+          printGreen('  - dropoffLocationName: ${tripStatusData.dropoffLocationName}');
+          printGreen('  - passengerPhoneNumber: ${tripStatusData.passengerPhoneNumber}');
 
           if (!_tripStatusController.isClosed) {
             _tripStatusController.add(tripStatusData);
-            printGreen('============== TripStatusData emitted to stream ======================');
+            printGreen('============== ✅ TripStatusData emitted to stream successfully ======================');
           } else {
-            printRed("Error: _tripStatusController is closed");
+            printRed("❌ Error: _tripStatusController is closed, cannot emit data");
           }
         } else {
-          printRed("Error: Could not parse arguments to Map<String, dynamic>");
+          printRed("❌ Error: Could not parse arguments to Map<String, dynamic>");
         }
       } catch (e, stackTrace) {
         printRed("Error parsing TripStatusUpdated: $e");

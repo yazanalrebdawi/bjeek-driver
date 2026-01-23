@@ -45,6 +45,7 @@ dependencies:
   bot_toast: ^4.1.3
   google_maps_flutter: ^2.5.0
   image_picker: ^1.2.1
+  flutter_local_notifications:
 
   shared_preferences: ^2.5.4
 

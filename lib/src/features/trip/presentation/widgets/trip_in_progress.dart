@@ -7,6 +7,7 @@ import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
 import 'package:driver_app/src/features/trip/presentation/bloc/trip_bloc.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
@@ -53,34 +54,74 @@ class _TripInProgressWidgetState extends State<TripInProgressWidget> {
   @override
   void initState() {
     super.initState();
-    getDataFromSignalR();
+    printBlue('TripInProgressWidget: initState called');
+    _checkExistingBlocState();
+    _listenToTripStatusUpdated();
   }
 
-  void getDataFromSignalR() {
-    print('TripInProgressWidget: Setting up TripStatusUpdated listener');
-    _tripStatusUpdate = _signalR.onTripStatusUpdated.listen((data) {
-      print('TripInProgressWidget: Received TripStatusData');
-      print('  - status: ${data.status}');
-      print('  - message: ${data.message}');
-      print('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
-      
-      if (!mounted) {
-        print('TripInProgressWidget: Widget not mounted, skipping update');
-        return;
-      }
-
+  void _checkExistingBlocState() {
+    // Check if TripStatusUpdated data is already available in bloc state
+    final bloc = di<TripBloc>();
+    final currentState = bloc.state;
+    
+    printBlue('TripInProgressWidget: Current bloc state: ${currentState.runtimeType}');
+    
+    if (currentState is TripStatusUpdated) {
+      printGreen('TripInProgressWidget: Found existing TripStatusUpdated state in bloc');
       setState(() {
-        statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
-        passengerPhoneNumber = data.passengerPhoneNumber.isNotEmpty
-            ? data.passengerPhoneNumber
+        statusMessage = currentState.tripStatusData.message.isNotEmpty
+            ? currentState.tripStatusData.message
+            : statusMessage;
+        passengerPhoneNumber = currentState.tripStatusData.passengerPhoneNumber.isNotEmpty
+            ? currentState.tripStatusData.passengerPhoneNumber
             : null;
       });
+      printGreen('TripInProgressWidget: UI initialized with bloc data');
+      printGreen('  - statusMessage: $statusMessage');
+      printGreen('  - passengerPhoneNumber: $passengerPhoneNumber');
+    } else {
+      printBlue('TripInProgressWidget: No existing TripStatusUpdated state, waiting for SignalR event');
+    }
+  }
 
-      print('TripInProgressWidget: UI updated with new data');
+  void _listenToTripStatusUpdated() {
+    printBlue('TripInProgressWidget: Setting up TripStatusUpdated listener');
+    
+    _tripStatusUpdate = _signalR.onTripStatusUpdated.listen(
+      (data) {
+        printBlue('TripInProgressWidget: ========== Received TripStatusData ==========');
+        printBlue('  - status: ${data.status}');
+        printBlue('  - message: ${data.message}');
+        printBlue('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
+        
+        if (!mounted) {
+          printWarning('TripInProgressWidget: Widget not mounted, skipping update');
+          return;
+        }
 
-      // Also dispatch to bloc for other parts of the app
-      context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
-    });
+        setState(() {
+          statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
+          passengerPhoneNumber = data.passengerPhoneNumber.isNotEmpty
+              ? data.passengerPhoneNumber
+              : null;
+        });
+
+        printGreen('TripInProgressWidget: ✅ UI updated successfully!');
+        printGreen('  - Displaying statusMessage: $statusMessage');
+        printGreen('  - Displaying passengerPhoneNumber: $passengerPhoneNumber');
+
+        // Also dispatch to bloc for other parts of the app
+        context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
+      },
+      onError: (error) {
+        printRed('TripInProgressWidget: ❌ Error in TripStatusUpdated stream: $error');
+      },
+      onDone: () {
+        printWarning('TripInProgressWidget: TripStatusUpdated stream closed');
+      },
+    );
+    
+    printBlue('TripInProgressWidget: Listener setup complete');
   }
 
   @override

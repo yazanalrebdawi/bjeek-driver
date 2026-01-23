@@ -7,6 +7,7 @@ import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/presentation/bloc/trip_bloc.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/driver_info_card.dart';
@@ -55,42 +56,92 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
   @override
   void initState() {
     super.initState();
-    getDataFromSignalR();
+    printBlue('WaitingForCustomer: initState called');
+    _checkExistingBlocState();
+    _listenToTripStatusUpdated();
   }
 
-  void getDataFromSignalR() {
-    print('WaitingForCustomer: Setting up TripStatusUpdated listener');
-    _tripStatusUpdate = _signalR.onTripStatusUpdated.listen((data) {
-      print('WaitingForCustomer: Received TripStatusData');
-      print('  - status: ${data.status}');
-      print('  - message: ${data.message}');
-      print('  - pickupLocationName: ${data.pickupLocationName}');
-      print('  - dropoffLocationName: ${data.dropoffLocationName}');
-      print('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
-      
-      if (!mounted) {
-        print('WaitingForCustomer: Widget not mounted, skipping update');
-        return;
-      }
-
+  void _checkExistingBlocState() {
+    // Check if TripStatusUpdated data is already available in bloc state
+    final bloc = di<TripBloc>();
+    final currentState = bloc.state;
+    
+    printBlue('WaitingForCustomer: Current bloc state: ${currentState.runtimeType}');
+    
+    if (currentState is TripStatusUpdated) {
+      printGreen('WaitingForCustomer: Found existing TripStatusUpdated state in bloc');
       setState(() {
-        statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
-        pickupLocationName = data.pickupLocationName.isNotEmpty
-            ? data.pickupLocationName
+        statusMessage = currentState.tripStatusData.message.isNotEmpty
+            ? currentState.tripStatusData.message
+            : statusMessage;
+        pickupLocationName = currentState.tripStatusData.pickupLocationName.isNotEmpty
+            ? currentState.tripStatusData.pickupLocationName
             : null;
-        dropoffLocationName = data.dropoffLocationName.isNotEmpty
-            ? data.dropoffLocationName
+        dropoffLocationName = currentState.tripStatusData.dropoffLocationName.isNotEmpty
+            ? currentState.tripStatusData.dropoffLocationName
             : null;
-        passengerPhoneNumber = data.passengerPhoneNumber.isNotEmpty
-            ? data.passengerPhoneNumber
+        passengerPhoneNumber = currentState.tripStatusData.passengerPhoneNumber.isNotEmpty
+            ? currentState.tripStatusData.passengerPhoneNumber
             : null;
       });
+      printGreen('WaitingForCustomer: UI initialized with bloc data');
+      printGreen('  - statusMessage: $statusMessage');
+      printGreen('  - pickupLocationName: $pickupLocationName');
+      printGreen('  - dropoffLocationName: $dropoffLocationName');
+      printGreen('  - passengerPhoneNumber: $passengerPhoneNumber');
+    } else {
+      printBlue('WaitingForCustomer: No existing TripStatusUpdated state, waiting for SignalR event');
+    }
+  }
 
-      print('WaitingForCustomer: UI updated with new data');
+  void _listenToTripStatusUpdated() {
+    printBlue('WaitingForCustomer: Setting up TripStatusUpdated listener');
+    
+    _tripStatusUpdate = _signalR.onTripStatusUpdated.listen(
+      (data) {
+        printBlue('WaitingForCustomer: ========== Received TripStatusData ==========');
+        printBlue('  - status: ${data.status}');
+        printBlue('  - message: ${data.message}');
+        printBlue('  - pickupLocationName: ${data.pickupLocationName}');
+        printBlue('  - dropoffLocationName: ${data.dropoffLocationName}');
+        printBlue('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
+        
+        if (!mounted) {
+          printWarning('WaitingForCustomer: Widget not mounted, skipping update');
+          return;
+        }
 
-      // Also dispatch to bloc for other parts of the app
-      context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
-    });
+        setState(() {
+          statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
+          pickupLocationName = data.pickupLocationName.isNotEmpty
+              ? data.pickupLocationName
+              : null;
+          dropoffLocationName = data.dropoffLocationName.isNotEmpty
+              ? data.dropoffLocationName
+              : null;
+          passengerPhoneNumber = data.passengerPhoneNumber.isNotEmpty
+              ? data.passengerPhoneNumber
+              : null;
+        });
+
+        printGreen('WaitingForCustomer: ✅ UI updated successfully!');
+        printGreen('  - Displaying statusMessage: $statusMessage');
+        printGreen('  - Displaying pickupLocationName: $pickupLocationName');
+        printGreen('  - Displaying dropoffLocationName: $dropoffLocationName');
+        printGreen('  - Displaying passengerPhoneNumber: $passengerPhoneNumber');
+
+        // Also dispatch to bloc for other parts of the app
+        context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
+      },
+      onError: (error) {
+        printRed('WaitingForCustomer: ❌ Error in TripStatusUpdated stream: $error');
+      },
+      onDone: () {
+        printWarning('WaitingForCustomer: TripStatusUpdated stream closed');
+      },
+    );
+    
+    printBlue('WaitingForCustomer: Listener setup complete');
   }
 
   @override
