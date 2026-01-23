@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:network/extensions/string_extension.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/theme/typography.dart';
+import '../widgets/back_or_continue_buttons.dart';
 import '../widgets/otp_count_down_widget.dart';
 import '../widgets/otp_digit_widget.dart';
 
@@ -59,21 +60,22 @@ class LoginOtpScreen extends StatelessWidget {
                   SizedBox(height: 32.h),
                   OtpDigit(
                     onCompleted: (otp) {
-                      AuthBloc.get(context).add(
+                   /*   AuthBloc.get(context).add(
                         LoginEvent(
                           phoneNumber: "+966$phoneNumber",
                           code: AuthBloc.get(context).otpController.text,
                         ),
-                      );
+                      );*/
                     },
                     controller: AuthBloc.get(context).otpController,
                   ),
                   SizedBox(height: 16.h),
-                  OtpCountdownTimer(onResend: () {
+                  OtpCountdownTimer(
+                      onResend: () {
                     AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966$phoneNumber"));
                   }),
                   SizedBox(height: 16.h),
-                 /* backOrContinueButtons(
+                  backOrContinueButtons(
                     context: context,
                     press: () {
                       AuthBloc.get(context).add(
@@ -83,7 +85,7 @@ class LoginOtpScreen extends StatelessWidget {
                         ),
                       );
                     },
-                  ),*/
+                  ),
                 ],
               ),
             ),
