@@ -5,6 +5,16 @@ class MapsHelper {
     "iqama_number": "الإقامة",
     "passport": "جواز السفر",
   };
+
+  static final Map<int, String> driverStatusMap = {
+    1: 'PendingVerification ',
+    2: 'PendingResubmission',
+    3: 'Verified',
+    4: 'PendingActivation',
+    5: 'Active',
+    6: 'Suspended',
+    7: 'Blocked',
+  };
 }
 
 
@@ -18,3 +28,6 @@ enum VehicleDocumentType {
   insurance,        // 6
   istimara          // 7
 }
+
+
+

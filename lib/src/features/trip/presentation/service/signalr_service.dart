@@ -5,13 +5,21 @@ import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
-String token = 'oGRIcL4bFExe1LrMMmA6U6HjUK2_L1hmua4UipNTxiM';
+import '../../../../core/dependency_injection/service_locator.dart';
+import '../../../auth/data/data_source/local_data_source.dart';
+import '../../../vehicle/data/models/create_vehicle_inspection.dart';
+import '../../../vehicle/data/models/vehicle_document_state.dart';
+import '../../../vehicle/data/models/vehicle_inception_state.dart';
+
 
 class SignalRService {
   final LocationService locationService;
   HubConnection? _hubConnection;
   StreamSubscription? _locationSubscription;
-  
+
+  late final accessToken;
+
+
 
   final _newRequestController = StreamController<TripRequestModel>.broadcast();
   Stream<TripRequestModel> get onNewRequest => _newRequestController.stream;
@@ -19,17 +27,44 @@ class SignalRService {
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
 
+  // create vehicle requests
+
+  final _vehicleInspectionController = StreamController<VehicleDriverRequestModel>.broadcast();
+
+  Stream<VehicleDriverRequestModel> get onVehicleInspectionCreated => _vehicleInspectionController.stream;
+
+  // vehicle inceptions approved/reject
+  final _vehicleInspectionApprovedController = StreamController<VehicleInceptionState>.broadcast();
+
+  Stream<VehicleInceptionState> get onVehicleInspectionApproved => _vehicleInspectionApprovedController.stream;
+
+  final _vehicleInspectionRejectedController = StreamController<VehicleInceptionState>.broadcast();
+
+  Stream<VehicleInceptionState> get onVehicleInspectionRejected => _vehicleInspectionRejectedController.stream;
+
+  // vehicle document approved / reject
+
+  final _vehicleDocumentRejectedController = StreamController<VehicleDocumentState>.broadcast();
+
+  Stream<VehicleDocumentState> get onVehicleDocumentRejected => _vehicleDocumentRejectedController.stream;
+
+  final _vehicleDocumentsApprovedController = StreamController<VehicleDocumentState>.broadcast();
+
+  Stream<VehicleDocumentState> get onVehicleDocumentsApproved => _vehicleDocumentsApprovedController.stream;
+
 
   final String _hubUrl = ApiUrls.hubUrl;
 
   SignalRService({required this.locationService});
 
   Future<void> initSignalR() async {
+    accessToken =await di<AuthLocalDataSource>().getAccessToken();
+
     if (_hubConnection != null) return;
     print('=============== 1 =====================');
 
     _hubConnection = HubConnectionBuilder()
-        .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => token))
+        .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => accessToken))
         .withAutomaticReconnect()
         .build();
     print('=============== 2 =====================');
@@ -110,7 +145,7 @@ class SignalRService {
       await _hubConnection?.stop();
     }
   }
-  
+
   void startLocationUpdates({String? tripId}) {
     _locationSubscription?.cancel();
     printBlue("SignalR: Starting Location Updates with tripId: $tripId");
@@ -156,6 +191,119 @@ class SignalRService {
   void dispose() {
     _newRequestController.close();
     _requestCancelledController.close();
+    _vehicleInspectionController.close();
     stopLocationUpdates();
   }
+
+  //>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<<<
+
+   void enableCreateVehicleInception(){
+     _hubConnection?.on("CreateVehicleInspection", (arguments) {
+       print("Received CreateVehicleInspection event: $arguments");
+
+       if (arguments != null && arguments.isNotEmpty) {
+         try {
+           final args = arguments.first as Map<String, dynamic>;
+           final data = Map<String, dynamic>.from(args);
+
+           final inspection = VehicleDriverRequestModel.fromJson(data);
+           _vehicleInspectionController.add(inspection);
+
+           print("Vehicle inspection added to stream: $inspection");
+         } catch (e) {
+           print("Error parsing CreateVehicleInspection: $e");
+         }
+       }
+     });
+   }
+
+
+   void enableVehicleApprovedInception(){
+     _hubConnection?.on("VehicleInspectionApproved", (arguments) {
+       print("Received VehicleInspectionApproved event: $arguments");
+
+       if (arguments != null && arguments.isNotEmpty) {
+         try {
+           final args = arguments.first as Map<String, dynamic>;
+           final data = Map<String, dynamic>.from(args);
+
+           final inspectionApproved = VehicleInceptionState.fromJson(data);
+
+           _vehicleInspectionApprovedController.add(inspectionApproved);
+
+           print("Vehicle inspection approved added to stream: $inspectionApproved");
+         } catch (e) {
+           print("Error parsing VehicleInspectionApproved: $e");
+         }
+       }
+     });
+   }
+
+   void enableVehicleRejectedInception(){
+     _hubConnection?.on("VehicleInspectionRejected", (arguments) {
+       print("Received VehicleInspectionRejected event: $arguments");
+
+       if (arguments != null && arguments.isNotEmpty) {
+         try {
+           final args = arguments.first as Map<String, dynamic>;
+
+           final data = Map<String, dynamic>.from(args);
+
+           final rejectedInspection = VehicleInceptionState.fromJson(data);
+
+           _vehicleInspectionRejectedController.add(rejectedInspection);
+
+           print("Vehicle inspection rejected added to stream: $rejectedInspection");
+         } catch (e) {
+           print("Error parsing VehicleInspectionRejected: $e");
+         }
+       }
+     });
+
+   }
+
+   void enableVehicleDocumentRejected(){
+     _hubConnection?.on("VehicleDocumentRejected", (arguments) {
+       print("Received VehicleDocumentRejected: $arguments");
+
+       if (arguments != null && arguments.isNotEmpty) {
+         try {
+           final args = arguments.first as Map<String, dynamic>;
+
+           final data = Map<String, dynamic>.from(args);
+           final rejectedDocument = VehicleDocumentState.fromJson(data);
+
+           _vehicleDocumentRejectedController.add(rejectedDocument);
+
+           print("Vehicle document rejected added to stream: $rejectedDocument");
+         } catch (e) {
+           print("Error parsing VehicleDocumentRejected: $e");
+         }
+       }
+     });
+
+   }
+
+  void enableVehicleDocumentApproved(){
+    _hubConnection?.on("VehicleDocumentsApproved", (arguments) {
+      print("Received VehicleDocumentsApproved: $arguments");
+
+      if (arguments != null && arguments.isNotEmpty) {
+        try {
+          final args = arguments.first as Map<String, dynamic>;
+
+          final data = Map<String, dynamic>.from(args);
+          final approvedDocument = VehicleDocumentState.fromJson(data);
+
+          _vehicleDocumentsApprovedController.add(approvedDocument);
+
+          print("Vehicle document approved added to stream: $approvedDocument");
+        } catch (e) {
+          print("Error parsing VehicleDocumentsApproved: $e");
+        }
+      }
+    });
+
+  }
+
 }

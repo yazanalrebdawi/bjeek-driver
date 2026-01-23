@@ -1,6 +1,7 @@
 import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_basic_info.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_picture.dart';
@@ -16,8 +17,20 @@ import '../widgets/locked_bottom_sheet.dart';
 import '../widgets/step_widgets.dart';
 import 'bank_info_section.dart';
 
-class AddVehicleInfoScreen extends StatelessWidget {
+class AddVehicleInfoScreen extends StatefulWidget {
   const AddVehicleInfoScreen({super.key});
+
+  @override
+  State<AddVehicleInfoScreen> createState() => _AddVehicleInfoScreenState();
+}
+
+class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
+
+  @override
+  void initState() {
+    VehicleBloc.get(context).add(GetCurrentDriverEvent());
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +42,20 @@ class AddVehicleInfoScreen extends StatelessWidget {
         if (state is ErrorCreateVehicle) {
           ToastHelper.notificationToast(msg: state.message);
         }
+        if(state is SuccessGetCurrentDriver && VehicleBloc.get(context).driverStatus==5){
+          ///todo go to map screen
+        }
+        if(state is VehicleInspectionApprovedState){
+          ///todo go to map screen
+        }
+
       },
       builder: (context, state) {
         int activeStep = VehicleBloc.get(context).activeStep;
         int totalStep = VehicleBloc.get(context).totalStep;
         bool isLocked = VehicleBloc.get(context).isStepsLocked;
+        int status = VehicleBloc.get(context).driverStatus;
+
         return Scaffold(
           appBar: AppBar(
             toolbarHeight: 78.h,
@@ -57,7 +79,7 @@ class AddVehicleInfoScreen extends StatelessWidget {
               ),
             ],
           ),
-          bottomSheet: isLocked ? lockedBottomSheet(context) : null,
+          bottomSheet: (isLocked || status!=-1) ? getBottomSheet(context) : null,
           body: SingleChildScrollView(
             child: Padding(
               padding: AppPaddings.defaultScreen,

@@ -17,7 +17,6 @@ class ApiUrls {
   static final String paymentService = "$domain/payment/services/app";
 
 
-
   static final String otpService = "$appUrl/otp";
   static final String driverAvailabilityService = "$domain/trip/services/app/DriverAvailability";
   static final String rideRequestService = "$domain/trip/services/app/RideRequest";
@@ -60,6 +59,10 @@ class ApiUrls {
 
   //>>>>>>>>>>payment account<<<<<
   static final String createPaymentAccount ="$paymentService/DriverPayment/Create";
+
+  //>>>>>>>>>>driver<<<<<
+
+  static final String getCurrentDriver ="$tripService/Driver/GetCurrentDriver";
 
 
 

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
+import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/bank_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/payment_account.dart';
 
@@ -61,6 +61,11 @@ class VehicleRepositoryImpl extends  VehicleRepository{
   @override
   Future<Either<NetworkExceptions, Unit>> createPaymentAccount({required PaymentAccountModel model}) async{
     return await vehicleRemoteDataSource.createPaymentAccount(model: model);
+  }
+
+  @override
+  Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver()async {
+    return await vehicleRemoteDataSource.getCurrentDriver();
   }
 
 }

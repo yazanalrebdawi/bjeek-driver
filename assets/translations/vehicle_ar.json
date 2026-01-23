@@ -53,5 +53,15 @@
   "send": "إرسال",
   "skip": "تخطي",
   "under_review": "طلبك قيد المراجعة",
-  "changes_request": "في حال وجود أي تعديل سوف يتم اشعارك لتعديل الطلب."
+  "changes_request": "في حال وجود أي تعديل سوف يتم اشعارك لتعديل الطلب.",
+  "edit_field": "يرجى تعديل الحقول المطلوبة",
+  "test_appointment": "لديك موعد لاختبار المركبة {date}",
+
+  "Pending_Verification": "قيد التحقق",
+  "Pending_Resubmission": "قيد إعادة التقديم",
+  "Verified": "تم التحقق",
+  "Pending_Activation": "قيد التفعيل",
+  "Active": "نشط",
+  "Suspended": "معلق",
+  "Blocked": "محظور"
 }

@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:equatable/equatable.dart';
 import '../../../../core/helpers/maps_helper.dart';
-import '../../data/models/payment_account.dart';
-import '../../data/models/vehicle.dart';
+import '../../data/models/create_vehicle_inspection.dart';
+import '../../data/models/vehicle_document_state.dart';
+import '../../data/models/vehicle_inception_state.dart';
 
 abstract class VehicleEvents extends Equatable {}
 
@@ -75,6 +76,52 @@ class ResetVehicleEvent extends VehicleEvents {
 
 class LockStepsEvent extends VehicleEvents {
 
+  @override
+  List<Object?> get props => [];
+}
+
+
+class VehicleInspectionCreatedEvent extends VehicleEvents {
+  final VehicleDriverRequestModel inspection;
+  VehicleInspectionCreatedEvent(this.inspection);
+
+  @override
+  List<Object?> get props => [inspection];
+}
+
+class VehicleInspectionApprovedEvent extends VehicleEvents {
+  final VehicleInceptionState inspection;
+  VehicleInspectionApprovedEvent(this.inspection);
+
+  @override
+  List<Object?> get props => [inspection];
+}
+
+class VehicleInspectionRejectedEvent extends VehicleEvents {
+  final VehicleInceptionState inspection;
+  VehicleInspectionRejectedEvent(this.inspection);
+
+  @override
+  List<Object?> get props => [inspection];
+}
+
+class VehicleDocumentRejectedEvent extends VehicleEvents {
+  final VehicleDocumentState document;
+  VehicleDocumentRejectedEvent(this.document);
+
+  @override
+  List<Object?> get props => [document];
+}
+
+class VehicleDocumentApprovedEvent extends VehicleEvents {
+  final VehicleDocumentState document;
+  VehicleDocumentApprovedEvent(this.document);
+
+  @override
+  List<Object?> get props => [document];
+}
+
+class GetCurrentDriverEvent extends VehicleEvents{
   @override
   List<Object?> get props => [];
 }

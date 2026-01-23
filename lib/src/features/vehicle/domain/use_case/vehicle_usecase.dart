@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:driver_app/src/features/vehicle/domain/repository/vehicle_repository.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../../../driver/data/models/driver_model.dart';
 import '../../data/models/bank_model.dart';
 import '../../data/models/media_model.dart';
 import '../../data/models/payment_account.dart';
@@ -36,4 +37,6 @@ class VehicleUseCase {
   Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
     required PaymentAccountModel model
   })=>vehicleRepository.createPaymentAccount(model: model);
+
+  Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver()=>vehicleRepository.getCurrentDriver();
 }

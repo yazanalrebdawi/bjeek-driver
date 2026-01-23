@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:driver_app/src/features/vehicle/data/models/payment_account.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
@@ -8,8 +9,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
 import '../../../../core/helpers/maps_helper.dart';
+import '../../../trip/presentation/service/signalr_service.dart';
 import '../../data/models/bank_model.dart';
+import '../../data/models/create_vehicle_inspection.dart';
 import '../../data/models/vehicle.dart';
+import '../../data/models/vehicle_document_state.dart';
+import '../../data/models/vehicle_inception_state.dart';
 import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
 import '../../data/models/vehicle_type.dart';
@@ -17,8 +22,47 @@ import '../../domain/use_case/vehicle_usecase.dart';
 
 class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   VehicleUseCase vehicleUseCase;
+  final SignalRService signalRService;
 
-  VehicleBloc(this.vehicleUseCase) : super(InitVehicleState()) {
+  StreamSubscription? _inspectionCreatedSub;
+  StreamSubscription? _inspectionApprovedSub;
+  StreamSubscription? _inspectionRejectedSub;
+  StreamSubscription? _documentRejectedSub;
+  StreamSubscription? _documentApprovedSub;
+
+  VehicleBloc({required this.vehicleUseCase, required this.signalRService})
+    : super(InitVehicleState()) {
+    _inspectionCreatedSub = signalRService.onVehicleInspectionCreated.listen((
+      inspection,
+    ) {
+      add(VehicleInspectionCreatedEvent(inspection));
+    });
+
+    _inspectionApprovedSub = signalRService.onVehicleInspectionApproved.listen((
+      inspection,
+    ) {
+      add(VehicleInspectionApprovedEvent(inspection));
+    });
+
+    _inspectionRejectedSub = signalRService.onVehicleInspectionRejected.listen((
+      inspection,
+    ) {
+      add(VehicleInspectionRejectedEvent(inspection));
+    });
+
+    _documentRejectedSub = signalRService.onVehicleDocumentRejected.listen((
+      doc,
+    ) {
+      add(VehicleDocumentRejectedEvent(doc));
+    });
+
+    _documentApprovedSub = signalRService.onVehicleDocumentsApproved.listen((
+      doc,
+    ) {
+      add(VehicleDocumentApprovedEvent(doc));
+    });
+
+    //////////////////////////////////
     on<ChangeStepEvent>(changeStep);
     on<GetAllBrandsEvent>(_getAllBrands);
     on<GetAllModelsEvent>(_getAllModels);
@@ -31,6 +75,13 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     on<ResetVehicleEvent>(_resetVehicleData);
 
     on<LockStepsEvent>(_lockStepEvent);
+    on<GetCurrentDriverEvent>(_getCurrentDriver);
+
+    on<VehicleInspectionCreatedEvent>(_onInspectionCreated);
+    on<VehicleInspectionApprovedEvent>(_onInspectionApproved);
+    on<VehicleInspectionRejectedEvent>(_onInspectionRejected);
+    on<VehicleDocumentRejectedEvent>(_onDocumentRejected);
+    on<VehicleDocumentApprovedEvent>(_onDocumentApproved);
   }
 
   static VehicleBloc get(context) => BlocProvider.of(context);
@@ -40,7 +91,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   int lastCompleteStep = -1;
   int activeStep = 0;
   final totalStep = 4;
-  bool isStepsLocked  = false;
+  bool isStepsLocked = false;
+  int driverStatus = -1;
 
   String? vehicleManufacturer;
   String? vehicleType;
@@ -65,6 +117,11 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   List<BankModel> banksList = [];
 
   Map<VehicleDocumentType, File?> imageFiles = {};
+
+  VehicleDriverRequestModel? vehicleDriverRequest;
+
+  VehicleDocumentState? vehicleDocumentState;
+  VehicleInceptionState? vehicleInceptionState;
 
   final ImagePicker picker = ImagePicker();
 
@@ -255,8 +312,42 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
       (_) {
         emit(SuccessCreatePaymentAccount());
         add(LockStepsEvent());
+        add(GetCurrentDriverEvent());
+      },
+    );
+  }
 
+  Future<void> _getCurrentDriver(
+    GetCurrentDriverEvent event,
+    Emitter<VehicleStates> emit,
+  ) async {
+    await signalRService.initSignalR();
 
+    emit(LoadingGetCurrentDriver());
+
+    final result = await vehicleUseCase.getCurrentDriver();
+    result.fold(
+      (error) {
+        emit(ErrorGetCurrentDriver(NetworkExceptions.getErrorMessage(error)));
+      },
+      (driver) async {
+
+        if (driver.status == 2) {
+          isStepsLocked = false;
+        } else {
+          isStepsLocked = true;
+        }
+
+        driverStatus = driver.status;
+
+        signalRService.enableCreateVehicleInception();
+        signalRService.enableVehicleApprovedInception();
+        signalRService.enableVehicleRejectedInception();
+
+        signalRService.enableVehicleDocumentApproved();
+        signalRService.enableVehicleDocumentRejected();
+
+        emit(SuccessGetCurrentDriver());
       },
     );
   }
@@ -279,10 +370,64 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     imageFiles.clear();
   }
 
-
   void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
-    isStepsLocked=true;
+    isStepsLocked = true;
     emit(StepsLockedState());
   }
 
+  //realTime Handlers
+
+  void _onInspectionCreated(
+    VehicleInspectionCreatedEvent event,
+    Emitter<VehicleStates> emit,
+  ) {
+    vehicleDriverRequest = event.inspection;
+    driverStatus = mapDriverStatusStringToInt(event.inspection.driverStatus);
+    emit(VehicleInspectionCreatedState(event.inspection));
+  }
+
+  void _onInspectionApproved(
+    VehicleInspectionApprovedEvent event,
+    Emitter<VehicleStates> emit,
+  ) {
+    vehicleInceptionState = event.inspection;
+    driverStatus = mapDriverStatusStringToInt(event.inspection.driverStatus);
+    emit(VehicleInspectionApprovedState(event.inspection));
+  }
+
+  void _onInspectionRejected(
+    VehicleInspectionRejectedEvent event,
+    Emitter<VehicleStates> emit,
+  ) {
+    vehicleInceptionState = event.inspection;
+    driverStatus = mapDriverStatusStringToInt(event.inspection.driverStatus);
+    emit(VehicleInspectionRejectedState(event.inspection));
+  }
+
+  void _onDocumentRejected(
+    VehicleDocumentRejectedEvent event,
+    Emitter<VehicleStates> emit,
+  ) {
+    vehicleDocumentState = event.document;
+    isStepsLocked = false;
+    driverStatus = mapDriverStatusStringToInt(event.document.driverStatus);
+    emit(VehicleDocumentRejectedState(event.document));
+  }
+
+  void _onDocumentApproved(
+    VehicleDocumentApprovedEvent event,
+    Emitter<VehicleStates> emit,
+  ) {
+    vehicleDocumentState = event.document;
+    driverStatus = mapDriverStatusStringToInt(event.document.driverStatus);
+    emit(VehicleDocumentApprovedState(event.document));
+  }
+}
+
+int mapDriverStatusStringToInt(String status) {
+  final entry = MapsHelper.driverStatusMap.entries.firstWhere(
+    (element) => element.value.toLowerCase() == status.toLowerCase(),
+    orElse: () => MapEntry(-1, 'Unknown'),
+  );
+  return entry.key;
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:dartz/dartz.dart';
+import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/bank_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/payment_account.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
@@ -37,10 +38,11 @@ abstract class VehicleRemoteDataSource {
     String? keyword,
   });
 
-
   Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
-    required PaymentAccountModel model
+    required PaymentAccountModel model,
   });
+
+  Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver();
 }
 
 class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
@@ -133,11 +135,21 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({required PaymentAccountModel model})async{
+  Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
+    required PaymentAccountModel model,
+  }) async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
         ApiRequest(url: ApiUrls.createPaymentAccount, body: model.toJson()),
       ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver() async {
+    return await callManager.callFor<DriverModel>(
+      apiMethod: () => api.get(ApiRequest(url: ApiUrls.getCurrentDriver)),
+      fromJSon: (json) => DriverModel.fromJson(json),
     );
   }
 }

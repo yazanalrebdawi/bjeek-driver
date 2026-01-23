@@ -12,6 +12,7 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
+import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
 import '../../features/vehicle/presentation/bloc/vehicle_events.dart';
 import '../../features/trip/presentation/pages/map_page.dart';
@@ -21,7 +22,7 @@ class AppRoutes {
   AppRoutes._();
 
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.loginPage,
+    initialLocation: RoutesPath.addVehicleInfoScreen,
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
@@ -81,7 +82,7 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(di<VehicleUseCase>())
+            create: (_) => VehicleBloc(vehicleUseCase: di<VehicleUseCase>(),signalRService: di<SignalRService>())
               ..add(ResetVehicleEvent())
               ..add(GetAllBrandsEvent())
               ..add(GetAllTypesEvent())
