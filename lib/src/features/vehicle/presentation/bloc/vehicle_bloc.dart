@@ -40,7 +40,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   int lastCompleteStep = -1;
   int activeStep = 0;
   final totalStep = 4;
-  bool isStepsLocked  = false;
+  bool isStepsLocked = false;
 
   String? vehicleManufacturer;
   String? vehicleType;
@@ -255,8 +255,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
       (_) {
         emit(SuccessCreatePaymentAccount());
         add(LockStepsEvent());
-
-
       },
     );
   }
@@ -279,10 +277,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     imageFiles.clear();
   }
 
-
   void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
-    isStepsLocked=true;
+    isStepsLocked = true;
     emit(StepsLockedState());
   }
-
 }

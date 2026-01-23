@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/validator_manager.dart';
@@ -20,10 +21,8 @@ class VehicleBasicInfo extends StatelessWidget {
 
   final formKey = GlobalKey<FormState>();
 
-
   @override
   Widget build(BuildContext context) {
-
     VehicleBloc bloc = VehicleBloc.get(context);
 
     return Form(
@@ -55,27 +54,30 @@ class VehicleBasicInfo extends StatelessWidget {
             },
             label: "manufacturer".tr(),
             currentValue: bloc.vehicleManufacturer,
-            validator: (v) => ValidatorManager.requiredField(v, "manufacturer".tr()),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "manufacturer".tr()),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomDropdown(
-            items:  bloc.modelsList,
+            items: bloc.modelsList,
             readOnly: bloc.isStepsLocked,
             onChanged: (v) {
-              bloc.vehicleModel=v;
+              bloc.vehicleModel = v;
             },
             label: "vehicle_model".tr(),
             currentValue: bloc.vehicleModel,
-            validator: (v) => ValidatorManager.requiredField(v, "vehicle_model".tr()),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "vehicle_model".tr()),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomTextFormField(
             readOnly: bloc.isStepsLocked,
             labelText: "vehicle_color".tr(),
             controller: bloc.vehicleColorController,
-            validator: (v) => ValidatorManager.requiredField(v, "vehicle_color".tr()),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "vehicle_color".tr()),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomTextFormField(
             readOnly: bloc.isStepsLocked,
             labelText: "vehicle_number".tr(),
@@ -84,7 +86,7 @@ class VehicleBasicInfo extends StatelessWidget {
             inputFormater: [UpperCaseTextFormatter()],
             validator: (v) => ValidatorManager.validateSaudiPlate(v),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomTextFormField(
             readOnly: bloc.isStepsLocked,
             labelText: "vehicle_structure_num".tr(),
@@ -93,18 +95,19 @@ class VehicleBasicInfo extends StatelessWidget {
             keyboardType: TextInputType.text,
             validator: (v) => ValidatorManager.validateSaudiVIN(v),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomDropdown(
             readOnly: bloc.isStepsLocked,
-            items:  bloc.typesList,
+            items: bloc.typesList,
             onChanged: (v) {
-              bloc.vehicleType=v;
+              bloc.vehicleType = v;
             },
             currentValue: bloc.vehicleType,
-            validator: (v) => ValidatorManager.requiredField(v, "vehicle_type".tr()),
+            validator: (v) =>
+                ValidatorManager.requiredField(v, "vehicle_type".tr()),
             label: "vehicle_type".tr(),
           ),
-          SizedBox(height: 15.h),
+          16.sizedH,
           CustomTextFormField(
             readOnly: bloc.isStepsLocked,
             labelText: "manufacture_year".tr(),
@@ -118,7 +121,7 @@ class VehicleBasicInfo extends StatelessWidget {
             child: GradientElevatedButton(
               label: 'continue'.tr(),
               onPressed: () {
-                if(bloc.isStepsLocked==false) {
+                if (bloc.isStepsLocked == false) {
                   if (formKey.currentState!.validate()) {
                     bloc.lastCompleteStep = max(
                       bloc.lastCompleteStep,
@@ -132,7 +135,6 @@ class VehicleBasicInfo extends StatelessWidget {
             ),
           ),
           SizedBox(height: 30.h),
-
         ],
       ),
     );
