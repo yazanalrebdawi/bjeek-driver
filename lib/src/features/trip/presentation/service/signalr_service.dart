@@ -18,12 +18,11 @@ class SignalRService {
   HubConnection? _hubConnection;
   StreamSubscription? _locationSubscription;
 
-  late final accessToken;
-
-
+  String? _accessToken;
 
   final _newRequestController = StreamController<TripRequestModel>.broadcast();
   Stream<TripRequestModel> get onNewRequest => _newRequestController.stream;
+
 
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
@@ -64,16 +63,19 @@ class SignalRService {
   SignalRService({required this.locationService});
 
   Future<void> initSignalR() async {
-    accessToken =await di<AuthLocalDataSource>().getAccessToken();
-
     if (_hubConnection != null) return;
+    
+    // Get access token only if not already initialized
+    if (_accessToken == null) {
+      _accessToken = await di<AuthLocalDataSource>().getAccessToken();
+    }
+    
     print('=============== 1 =====================');
 
     _hubConnection = HubConnectionBuilder()
-        .withUrl(_hubUrl , options: HttpConnectionOptions(accessTokenFactory: () async => accessToken))
         .withUrl(
           _hubUrl,
-          options: HttpConnectionOptions(accessTokenFactory: () async => accessToken),
+          options: HttpConnectionOptions(accessTokenFactory: () async => _accessToken ?? ''),
         )
         .withAutomaticReconnect()
         .build();
@@ -257,7 +259,9 @@ class SignalRService {
     printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("ReceiveNewRequest");
     _hubConnection?.off("RequestCancelled");
-    // Note: We don't disable TripStatusUpdated here as it's needed during trip progress
+    _hubConnection?.off("TripStatusUpdated");
+    // Note: We keep TripStatusUpdated and TripCompleted listeners active
+    // They are needed during trip progress and don't interfere when offline/on break
   }
 
   Future<void> startConnection() async {

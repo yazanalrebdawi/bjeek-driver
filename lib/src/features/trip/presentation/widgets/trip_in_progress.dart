@@ -57,8 +57,17 @@ class _TripInProgressWidgetState extends State<TripInProgressWidget> {
   }
 
   void getDataFromSignalR() {
+    print('TripInProgressWidget: Setting up TripStatusUpdated listener');
     _tripStatusUpdate = _signalR.onTripStatusUpdated.listen((data) {
-      if (!mounted) return;
+      print('TripInProgressWidget: Received TripStatusData');
+      print('  - status: ${data.status}');
+      print('  - message: ${data.message}');
+      print('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
+      
+      if (!mounted) {
+        print('TripInProgressWidget: Widget not mounted, skipping update');
+        return;
+      }
 
       setState(() {
         statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
@@ -66,6 +75,8 @@ class _TripInProgressWidgetState extends State<TripInProgressWidget> {
             ? data.passengerPhoneNumber
             : null;
       });
+
+      print('TripInProgressWidget: UI updated with new data');
 
       // Also dispatch to bloc for other parts of the app
       context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));

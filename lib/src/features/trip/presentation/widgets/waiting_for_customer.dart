@@ -59,9 +59,19 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
   }
 
   void getDataFromSignalR() {
-
+    print('WaitingForCustomer: Setting up TripStatusUpdated listener');
     _tripStatusUpdate = _signalR.onTripStatusUpdated.listen((data) {
-      if (!mounted) return;
+      print('WaitingForCustomer: Received TripStatusData');
+      print('  - status: ${data.status}');
+      print('  - message: ${data.message}');
+      print('  - pickupLocationName: ${data.pickupLocationName}');
+      print('  - dropoffLocationName: ${data.dropoffLocationName}');
+      print('  - passengerPhoneNumber: ${data.passengerPhoneNumber}');
+      
+      if (!mounted) {
+        print('WaitingForCustomer: Widget not mounted, skipping update');
+        return;
+      }
 
       setState(() {
         statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
@@ -76,9 +86,10 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
             : null;
       });
 
+      print('WaitingForCustomer: UI updated with new data');
+
       // Also dispatch to bloc for other parts of the app
-      // context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
-      print('Received trip status update: $data');
+      context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
     });
   }
 

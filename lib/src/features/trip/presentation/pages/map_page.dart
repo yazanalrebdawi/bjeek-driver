@@ -28,6 +28,9 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
+  
+  // Store current trip ID to persist across state changes
+  String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
     target: LatLng(33.5138, 36.2765),
@@ -158,11 +161,42 @@ class _MapPageState extends State<MapPage> {
 
             BlocBuilder<TripBloc, TripState>(
               builder: (context, state) {
+                // Store tripId when we arrive at pickup
                 if (state is ArrivedAtPickupPoint) {
+                  _currentTripId = state.tripId;
+                }
+                
+                // Clear tripId when trip is started
+                if (state is TripStarted) {
+                  // Keep the tripId for the in-progress phase
+                  _currentTripId = state.tripId;
+                }
+                
+                // Clear tripId when trip is completed or cancelled
+                if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                  _currentTripId = null;
+                }
+                
+                // Show WaitingForCustomer bottom sheet when:
+                // 1. Driver has arrived at pickup (ArrivedAtPickupPoint)
+                // 2. Receiving status updates after arrival (TripStatusUpdated with ArrivedAtPickup status)
+                bool showWaitingSheet = false;
+                
+                if (state is ArrivedAtPickupPoint) {
+                  showWaitingSheet = true;
+                } else if (state is TripStatusUpdated && _currentTripId != null) {
+                  // Check if we're in the "waiting for customer" phase
+                  String status = state.tripStatusData.status.toLowerCase();
+                  if (status.contains('arrived') || status == 'arrivedatpickup') {
+                    showWaitingSheet = true;
+                  }
+                }
+                
+                if (showWaitingSheet && _currentTripId != null) {
                   return WaitingForCustomer(
                     onSwipeCallback: () {
                       context.read<TripBloc>().add(
-                        StartTripEvent(tripId: state.tripId),
+                        StartTripEvent(tripId: _currentTripId!),
                       );
                     },
                   );
@@ -173,7 +207,23 @@ class _MapPageState extends State<MapPage> {
 
             BlocBuilder<TripBloc, TripState>(
               builder: (context, state) {
+                // Show TripInProgressWidget when:
+                // 1. Trip has been started (TripStarted)
+                // 2. Receiving status updates after start (TripStatusUpdated with InProgress status)
+                
+                bool showInProgressSheet = false;
+                
                 if (state is TripStarted) {
+                  showInProgressSheet = true;
+                } else if (state is TripStatusUpdated && _currentTripId != null) {
+                  // Check if we're in the "in progress" phase
+                  String status = state.tripStatusData.status.toLowerCase();
+                  if (status.contains('inprogress') || status.contains('started')) {
+                    showInProgressSheet = true;
+                  }
+                }
+                
+                if (showInProgressSheet && _currentTripId != null) {
                   return TripInProgressWidget(
                     onSwipeCallback: () async {
                       try {
@@ -182,7 +232,7 @@ class _MapPageState extends State<MapPage> {
                             .getCurrentLocation();
                         context.read<TripBloc>().add(
                           CompleteTripEvent(
-                            tripId: state.tripId,
+                            tripId: _currentTripId!,
                             dropOffLatitude: currentLocation.latitude
                                 .toString(),
                             dropOffLongitude: currentLocation.longitude

@@ -185,9 +185,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     ],
                   ),
                   onPressed: () {
-                    // Reset trip state to online (keeps SignalR and location updates running)
-                    // Use di to get the same bloc instance
+                    printBlue('PaymentScreen: Confirming payment and resetting app state');
+                    
+                    // Reset trip state to online
+                    // This will:
+                    // - Clear all trip-specific data
+                    // - Stop trip-specific location updates
+                    // - Re-enable request listening
+                    // - Start general location updates
+                    // - Emit DriverOnline state
                     di<TripBloc>().add(const ResetToOnlineEvent());
+                    
                     // Navigate back to map page
                     context.go(RoutesPath.mapPage);
                   },

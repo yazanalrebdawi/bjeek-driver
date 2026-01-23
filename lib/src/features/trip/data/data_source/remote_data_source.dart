@@ -140,35 +140,35 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     required bool accepted,
     String? rejectionReason,
   }) async {
-    // return await callManager.callFor<AcceptRequestModel>(
-    //   apiMethod: () => api.post(
-    //     ApiRequest(
-    //       url: ApiUrls.respondToRideRequest,
-    //       body: {
-    //         "rideRequestId": rideRequestId,
-    //         "accepted": accepted,
-    //         if (!accepted)
-    //           "rejectionReason": rejectionReason ?? "Driver declined",
-    //       },
-    // ),
-    // ),
-    //   fromJSon: (json) => AcceptRequestModel.fromJson(json),
-    // );
-    final response = await Dio().post(
-      ApiUrls.respondToRideRequest,
-      data: {
-        "rideRequestId": rideRequestId,
-        "accepted": accepted,
-        if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
-      },
+    return await callManager.callFor<AcceptRequestModel>(
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.respondToRideRequest,
+          body: {
+            "rideRequestId": rideRequestId,
+            "accepted": accepted,
+            if (!accepted)
+              "rejectionReason": rejectionReason ?? "Driver declined",
+          },
+    ),
+    ),
+      fromJSon: (json) => AcceptRequestModel.fromJson(json),
     );
-
-    if (response.statusCode == 200) {
-      return Right(AcceptRequestModel.fromJson(response.data['result']));
-    } else {
-      return Left(
-        NetworkExceptions.notFound(response.statusMessage ?? "some errors"),
-      );
-    }
+    // final response = await Dio().post(
+    //   ApiUrls.respondToRideRequest,
+    //   data: {
+    //     "rideRequestId": rideRequestId,
+    //     "accepted": accepted,
+    //     if (!accepted) "rejectionReason": rejectionReason ?? "Driver declined",
+    //   },
+    // );
+    //
+    // if (response.statusCode == 200) {
+    //   return Right(AcceptRequestModel.fromJson(response.data['result']));
+    // } else {
+    //   return Left(
+    //     NetworkExceptions.notFound(response.statusMessage ?? "some errors"),
+    //   );
+    // }
   }
 }
