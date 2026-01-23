@@ -375,7 +375,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
         emit(ErrorGetCurrentDriver(NetworkExceptions.getErrorMessage(error)));
       },
       (driver) async {
-        if (driver.status == 2) {
+        if (driver.status == 2 || driver.status == 8) {
           isStepsLocked = false;
           StepsCache.saveIsStepsLocked(isStepsLocked);
         } else {

@@ -6,7 +6,6 @@ import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_events
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_basic_info.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_picture.dart';
-import 'package:driver_app/src/features/vehicle/presentation/service/cached_steps.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,11 +36,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
 
 
   Future<void> _checkStepsLock() async {
-    final isLocked = await StepsCache.getIsStepsLocked();
-
-    if (isLocked) {
-      VehicleBloc.get(context).add(GetCurrentDriverEvent());
-    }
+    VehicleBloc.get(context).add(GetCurrentDriverEvent());
   }
 
   @override

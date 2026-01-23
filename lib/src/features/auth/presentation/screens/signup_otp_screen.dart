@@ -60,6 +60,27 @@ class SignupOtpScreen extends StatelessWidget {
                   SizedBox(height: 32.h),
                   OtpDigit(
                     onCompleted: (otp) {
+                      /*AuthBloc.get(context).add(
+                        SignUpEvent(
+                            code: AuthBloc.get(context).otpController.text,
+                            phoneNumber: "+966${signupEntity.phoneNumber}",
+                            fullName: signupEntity.fullName,
+                            cityId: signupEntity.city,
+                            documentNumber: signupEntity.documentNumber,
+                            docType: signupEntity.docType
+                        ),
+                      );*/
+                    },
+                    controller: AuthBloc.get(context).otpController,
+                  ),
+                  SizedBox(height: 16.h),
+                  OtpCountdownTimer(onResend: () {
+                    AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966${signupEntity.phoneNumber}"));
+                  }),
+                  SizedBox(height: 16.h),
+                  backOrContinueButtons(
+                    context: context,
+                    press: () {
                       AuthBloc.get(context).add(
                         SignUpEvent(
                             code: AuthBloc.get(context).otpController.text,
@@ -71,19 +92,7 @@ class SignupOtpScreen extends StatelessWidget {
                         ),
                       );
                     },
-                    controller: AuthBloc.get(context).otpController,
                   ),
-                  SizedBox(height: 16.h),
-                  OtpCountdownTimer(onResend: () {
-                    AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966${signupEntity.phoneNumber}"));
-                  }),
-                  SizedBox(height: 16.h),
-                 /* backOrContinueButtons(
-                    context: context,
-                    press: () {
-
-                    },
-                  ),*/
                 ],
               ),
             ),
