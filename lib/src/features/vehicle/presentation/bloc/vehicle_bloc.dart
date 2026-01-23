@@ -95,6 +95,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   final totalStep = 4;
   bool isStepsLocked = false;
   int driverStatus = -1;
+  DateTime ? inceptionDate;
+
 
   String? vehicleManufacturer;
   String? vehicleType;
@@ -384,6 +386,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
         }
 
         driverStatus = driver.status;
+        inceptionDate = driver.inspectorDate;
 
         signalRService.enableCreateVehicleInception();
         signalRService.enableVehicleApprovedInception();
@@ -429,6 +432,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   ) {
     vehicleDriverRequest = event.inspection;
     driverStatus = mapDriverStatusStringToInt(event.inspection.driverStatus);
+    inceptionDate = event.inspection.inspectionDate;
     emit(VehicleInspectionCreatedState(event.inspection));
   }
 

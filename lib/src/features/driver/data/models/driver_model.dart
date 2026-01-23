@@ -26,6 +26,8 @@ class DriverModel extends Model{
   final SafetyTrainingCertificate? safetyTrainingCertificate;
   final String? backgroundCheckCertificateId;
   final BackgroundCheckCertificate? backgroundCheckCertificate;
+  @JsonKey(name:'InspectorDate')
+  final DateTime? inspectorDate;
 
   DriverModel({
      this.id,
@@ -49,6 +51,7 @@ class DriverModel extends Model{
      this.safetyTrainingCertificate,
      this.backgroundCheckCertificateId,
      this.backgroundCheckCertificate,
+     this.inspectorDate
   });
 
   factory DriverModel.fromJson(Map<String, dynamic> json) =>

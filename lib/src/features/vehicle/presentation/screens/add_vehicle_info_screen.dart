@@ -77,7 +77,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
           appBar: AppBar(
             toolbarHeight: 78.h,
             leadingWidth: 68.w,
-            leading: backArrowButton(context: context),
+          //  leading: backArrowButton(context: context),
             actions: [
               Padding(
                 padding: EdgeInsets.only(left: 16.w),
