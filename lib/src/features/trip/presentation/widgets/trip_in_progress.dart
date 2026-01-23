@@ -218,7 +218,7 @@ class TripInProgressWidget extends StatelessWidget {
                 ),
                 16.sizedH,
 
-                const TripInfoCard(),
+                // const TripInfoCard(),
                 16.sizedH,
                 Padding(
                   padding: AppPaddings.defaultScreen,

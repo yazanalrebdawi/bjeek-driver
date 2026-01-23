@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_fonts.dart';
@@ -6,15 +7,59 @@ import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
 import 'package:driver_app/src/core/widgets/elevated_buttons/custom_elevated_button.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/trip_info_card.dart';
+import 'package:driver_app/src/features/trip/data/models/trip_payment_data.dart';
+import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
+import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-class PaymentScreen extends StatelessWidget {
+class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
 
   @override
+  State<PaymentScreen> createState() => _PaymentScreenState();
+}
+
+class _PaymentScreenState extends State<PaymentScreen> {
+  double finalFare = 0.0;
+  double time = 0.0;
+  double distance = 0.0;
+  StreamSubscription? _tripCompletedSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenToTripCompleted();
+  }
+
+  void _listenToTripCompleted() {
+    final signalRService = di<SignalRService>();
+    _tripCompletedSubscription = signalRService.onTripCompleted.listen((data) {
+      try {
+        final paymentData = TripPaymentData.fromJson(data);
+        if (mounted) {
+          setState(() {
+            finalFare = paymentData.finalFare;
+            distance = paymentData.distance;
+            time = paymentData.time;
+          });
+        }
+      } catch (e) {
+        print('Error parsing TripCompleted data in PaymentScreen: $e');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tripCompletedSubscription?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -65,15 +110,14 @@ class PaymentScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '16.50',
-                    style:
-                        AppTextStyles.getBoldStyle(
-                          fontSize: 60.sp,
-                          color: const Color(0xFF0F172A), // #0F172A
-                        ).copyWith(
-                          fontWeight: FontWeight.w800,
-                          height: 1.1160001118977865,
-                        ),
+                    finalFare.toStringAsFixed(2),
+                    style: AppTextStyles.getBoldStyle(
+                      fontSize: 60.sp,
+                      color: const Color(0xFF0F172A), // #0F172A
+                    ).copyWith(
+                      fontWeight: FontWeight.w800,
+                      height: 1.1160001118977865,
+                    ),
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
                   ),
@@ -90,7 +134,10 @@ class PaymentScreen extends StatelessWidget {
                 ],
               ),
               24.sizedH,
-              const TripInfoCard(),
+              TripInfoCard(
+                distance: distance.toStringAsFixed(2),
+                time: time.toStringAsFixed(0),
+              ),
               Spacer(),
               Padding(
                 padding: AppPaddings.defaultScreen,

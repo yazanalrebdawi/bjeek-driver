@@ -80,3 +80,11 @@ class CompleteTripEvent extends TripEvent {
   @override
   List<Object?> get props => [tripId, dropOffLatitude, dropOffLongitude];
 }
+
+class TripCompletedReceivedEvent extends TripEvent {
+  final TripPaymentData paymentData;
+  const TripCompletedReceivedEvent(this.paymentData);
+
+  @override
+  List<Object?> get props => [paymentData];
+}

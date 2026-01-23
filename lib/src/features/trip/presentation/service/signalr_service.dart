@@ -18,6 +18,9 @@ class SignalRService {
   final _requestCancelledController = StreamController<dynamic>.broadcast();
   Stream<dynamic> get onRequestCancelled => _requestCancelledController.stream;
 
+  final _tripCompletedController = StreamController<Map<String, dynamic>>.broadcast();
+  Stream<Map<String, dynamic>> get onTripCompleted => _tripCompletedController.stream;
+
   final String _hubUrl = ApiUrls.hubUrl;
 
   SignalRService({required this.locationService});
@@ -105,6 +108,28 @@ class SignalRService {
       //   );
       //   _tripStatusController.add(data);
       // }
+    });
+  }
+
+  void completeTrip() {
+    _hubConnection?.on("TripCompleted", (arguments) {
+      printBlue('============== here trip completed driver ================ ');
+      if (arguments != null && arguments.isNotEmpty) {
+        printBlue('============== completed $arguments ================ ');
+        try {
+          final data = arguments.first;
+          if (data is List && data.isNotEmpty) {
+            final paymentData = data.first;
+            if (paymentData is Map<String, dynamic>) {
+              _tripCompletedController.add(paymentData);
+            }
+          } else if (data is Map<String, dynamic>) {
+            _tripCompletedController.add(data);
+          }
+        } catch (e) {
+          printRed("Error parsing TripCompleted: $e");
+        }
+      }
     });
   }
 
@@ -202,6 +227,7 @@ class SignalRService {
   void dispose() {
     _newRequestController.close();
     _requestCancelledController.close();
+    _tripCompletedController.close();
     stopLocationUpdates();
   }
 }

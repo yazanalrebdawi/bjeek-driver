@@ -67,4 +67,10 @@ class TripStarted extends TripState {
   List<Object?> get props => [tripId];
 }
 
-class TripCompleted extends TripState {}
+class TripCompleted extends TripState {
+  final TripPaymentData paymentData;
+  const TripCompleted(this.paymentData);
+
+  @override
+  List<Object?> get props => [paymentData];
+}

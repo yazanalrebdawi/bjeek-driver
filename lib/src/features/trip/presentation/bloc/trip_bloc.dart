@@ -5,6 +5,7 @@ import 'package:equatable/equatable.dart';
 import '../../data/models/accept_request_model.dart';
 import '../../data/models/trip_request_model.dart';
 import '../../data/models/trip_model.dart';
+import '../../data/models/trip_payment_data.dart';
 import '../../domain/usecase.dart';
 import '../../../../core/services/location_service/location_service.dart';
 import '../service/signalr_service.dart';
@@ -19,6 +20,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
   StreamSubscription? _newRequestSubscription;
   StreamSubscription? _cancelRequestSubscription;
+  StreamSubscription? _tripCompletedSubscription;
 
   TripBloc({
     required this.tripUseCase,
@@ -35,6 +37,15 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       add(TripRequestCancelledEvent(data));
     });
 
+    _tripCompletedSubscription = signalRService.onTripCompleted.listen((data) {
+      try {
+        final paymentData = TripPaymentData.fromJson(data);
+        add(TripCompletedReceivedEvent(paymentData));
+      } catch (e) {
+        print('Error parsing TripCompleted data: $e');
+      }
+    });
+
     on<GoOnlineEvent>(_onGoOnline);
     on<GoOfflineEvent>(_onGoOffline);
     on<GoOnBreakEvent>(_onGoOnBreak);
@@ -45,6 +56,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<ArriveAtPickupPointEvent>(_onArriveAtPickupPoint);
     on<StartTripEvent>(_onStartTrip);
     on<CompleteTripEvent>(_onCompleteTrip);
+    on<TripCompletedReceivedEvent>(_onTripCompletedReceived);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -176,14 +188,25 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (_) => emit(TripCompleted()),
+      (_) {
+        // Don't emit TripCompleted here, wait for SignalR event
+        // The state will be updated when TripCompletedReceivedEvent is received
+      },
     );
+  }
+
+  void _onTripCompletedReceived(
+    TripCompletedReceivedEvent event,
+    Emitter<TripState> emit,
+  ) {
+    emit(TripCompleted(event.paymentData));
   }
 
   @override
   Future<void> close() {
     _newRequestSubscription?.cancel();
     _cancelRequestSubscription?.cancel();
+    _tripCompletedSubscription?.cancel();
     return super.close();
   }
 }

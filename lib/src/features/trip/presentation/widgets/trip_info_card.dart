@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TripInfoCard extends StatelessWidget {
-  const TripInfoCard({super.key});
+  final String time;
+  final String distance;
+  const TripInfoCard({super.key , required this.distance , required this.time});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class TripInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'المسافة المتبقية',
+                  'المسافة المقطوعة',
                   style: AppTextStyles.getBoldStyle(
                     fontSize: FontSize.s12,
                     color: AppColors.slate400, // #94A3B8
@@ -50,14 +52,14 @@ class TripInfoCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '16.50',
+                        text: distance,
                         style: AppTextStyles.getBoldStyle(
                           fontSize: 24.sp,
                           color: AppColors.primary500, // #259244
                         ).copyWith(height: 1.3333333333333333),
                       ),
                       TextSpan(
-                        text: ' دقيقة',
+                        text: 'km',
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s12,
                           color: AppColors.primary500, // #259244
@@ -84,7 +86,7 @@ class TripInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'الوقت المستغرق للوصول',
+                  'الوقت الكلي للرحلة',
                   style: AppTextStyles.getBoldStyle(
                     fontSize: FontSize.s12,
                     color: AppColors.slate400, // #94A3B8
@@ -97,14 +99,14 @@ class TripInfoCard extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: '16',
+                        text: time,
                         style: AppTextStyles.getBoldStyle(
                           fontSize: 24.sp,
                           color: AppColors.primary500, // #259244
                         ).copyWith(height: 1.3333333333333333),
                       ),
                       TextSpan(
-                        text: ' ك.م',
+                        text: 'دقيقة',
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s12,
                           color: AppColors.primary500, // #259244
