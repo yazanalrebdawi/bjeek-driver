@@ -35,43 +35,87 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   void initState() {
     super.initState();
+    printBlue('PaymentScreen: initState called');
+    _checkExistingBlocState();
     _listenToTripCompleted();
   }
 
+  void _checkExistingBlocState() {
+    // Check if payment data is already available in bloc state
+    final bloc = di<TripBloc>();
+    final currentState = bloc.state;
+    
+    printBlue('PaymentScreen: Current bloc state: ${currentState.runtimeType}');
+    
+    if (currentState is TripCompleted) {
+      printGreen('PaymentScreen: Found existing TripCompleted state in bloc');
+      setState(() {
+        finalFare = currentState.paymentData.finalFare;
+        distance = currentState.paymentData.distance;
+        time = currentState.paymentData.time;
+      });
+      printGreen('PaymentScreen: UI initialized with bloc data - finalFare=$finalFare, distance=$distance, time=$time');
+    } else {
+      printBlue('PaymentScreen: No existing TripCompleted state, waiting for SignalR event');
+    }
+  }
+
   void _listenToTripCompleted() {
+    printBlue('PaymentScreen: Setting up TripCompleted listener');
     final signalRService = di<SignalRService>();
-    _tripCompletedSubscription = signalRService.onTripCompleted.listen((data) {
-      printBlue('PaymentScreen: Received raw TripCompleted data: $data');
-      printBlue('PaymentScreen: Data type: ${data.runtimeType}');
-      
-      try {
-        // Ensure data is a Map<String, dynamic>
-        Map<String, dynamic> dataMap;
-        if (data is Map<String, dynamic>) {
-          dataMap = data;
-        } else if (data is Map) {
-          dataMap = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-        } else {
-          printRed('PaymentScreen: Invalid data type, expected Map');
-          return;
-        }
+    
+    _tripCompletedSubscription = signalRService.onTripCompleted.listen(
+      (data) {
+        printBlue('PaymentScreen: Received raw TripCompleted data: $data');
+        printBlue('PaymentScreen: Data type: ${data.runtimeType}');
         
-        final paymentData = TripPaymentData.fromJson(dataMap);
-        printBlue('PaymentScreen: Parsed payment data - finalFare: ${paymentData.finalFare}, distance: ${paymentData.distance}, time: ${paymentData.time}');
-        
-        if (mounted) {
-          setState(() {
-            finalFare = paymentData.finalFare;
-            distance = paymentData.distance;
-            time = paymentData.time;
-          });
-          printGreen('PaymentScreen: UI updated with finalFare=$finalFare, distance=$distance, time=$time');
+        try {
+          // Ensure data is a Map<String, dynamic>
+          Map<String, dynamic> dataMap;
+          if (data is Map<String, dynamic>) {
+            dataMap = data;
+          } else if (data is Map) {
+            dataMap = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
+          } else {
+            printRed('PaymentScreen: Invalid data type, expected Map but got ${data.runtimeType}');
+            return;
+          }
+          
+          printGreen('PaymentScreen: Raw data map: $dataMap');
+          
+          final paymentData = TripPaymentData.fromJson(dataMap);
+          printBlue('PaymentScreen: Parsed payment data:');
+          printBlue('  - finalFare: ${paymentData.finalFare}');
+          printBlue('  - distance: ${paymentData.distance}');
+          printBlue('  - time: ${paymentData.time}');
+          
+          if (mounted) {
+            setState(() {
+              finalFare = paymentData.finalFare;
+              distance = paymentData.distance;
+              time = paymentData.time;
+            });
+            printGreen('PaymentScreen: ✅ UI updated successfully!');
+            printGreen('  - Displaying finalFare: $finalFare');
+            printGreen('  - Displaying distance: $distance');
+            printGreen('  - Displaying time: $time');
+          } else {
+            printWarning('PaymentScreen: Widget not mounted, skipping UI update');
+          }
+        } catch (e, stackTrace) {
+          printRed('PaymentScreen: ❌ Error parsing TripCompleted data: $e');
+          printRed('PaymentScreen: Stack trace: $stackTrace');
         }
-      } catch (e, stackTrace) {
-        printRed('PaymentScreen: Error parsing TripCompleted data: $e');
-        printRed('PaymentScreen: Stack trace: $stackTrace');
-      }
-    });
+      },
+      onError: (error) {
+        printRed('PaymentScreen: ❌ Error in TripCompleted stream: $error');
+      },
+      onDone: () {
+        printWarning('PaymentScreen: TripCompleted stream closed');
+      },
+    );
+    
+    printBlue('PaymentScreen: Listener setup complete');
   }
 
   @override

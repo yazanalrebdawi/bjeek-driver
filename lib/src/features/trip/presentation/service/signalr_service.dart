@@ -259,7 +259,6 @@ class SignalRService {
     printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("ReceiveNewRequest");
     _hubConnection?.off("RequestCancelled");
-    _hubConnection?.off("TripStatusUpdated");
     // Note: We keep TripStatusUpdated and TripCompleted listeners active
     // They are needed during trip progress and don't interfere when offline/on break
   }
