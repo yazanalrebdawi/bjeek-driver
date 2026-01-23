@@ -24,6 +24,7 @@ class LocationsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('================== $pickupLocation');
     return Container(
       padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 19.w),
       decoration: BoxDecoration(

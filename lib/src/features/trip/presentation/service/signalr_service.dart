@@ -102,53 +102,53 @@ class SignalRService {
       printBlue('Arguments type: ${arguments.runtimeType}');
       printBlue('Arguments: $arguments');
       
-      if (arguments == null) {
-        printRed("Error: TripStatusUpdated arguments are null");
-        return;
-      }
-      
-      if (arguments.isEmpty) {
-        printRed("Error: TripStatusUpdated arguments are empty");
-        return;
-      }
-      
       try {
-        dynamic payload = arguments.first;
-        printGreen('Payload type: ${payload.runtimeType}');
-        printGreen('Payload: $payload');
-        
         Map<String, dynamic>? dataMap;
         
-        // Handle different payload formats
-        if (payload is Map<String, dynamic>) {
-          dataMap = payload;
-        } else if (payload is Map) {
-          // Convert Map<dynamic, dynamic> to Map<String, dynamic>
-          dataMap = Map<String, dynamic>.from(payload);
-        } else if (payload is List && payload.isNotEmpty) {
-          // If payload is a list, take the first element
-          final firstItem = payload.first;
-          if (firstItem is Map<String, dynamic>) {
-            dataMap = firstItem;
-          } else if (firstItem is Map) {
-            dataMap = Map<String, dynamic>.from(firstItem);
-          }
+        if (arguments == null) {
+          printRed("Error: TripStatusUpdated arguments are null");
+          return;
         }
         
-        if (dataMap != null) {
+        // Handle different argument formats
+        if (arguments is List) {
+          if (arguments.isEmpty) {
+            printRed("Error: TripStatusUpdated arguments list is empty");
+            return;
+          }
+          dynamic firstArg = arguments.first;
+          if (firstArg is Map<String, dynamic>) {
+            dataMap = firstArg;
+          } else if (firstArg is Map) {
+            dataMap = Map<String, dynamic>.from(firstArg as Map<dynamic, dynamic>);
+          }
+        } else if (arguments is Map) {
+          // arguments is a Map, convert it
+          dataMap = Map<String, dynamic>.from(arguments as Map<dynamic, dynamic>);
+        }
+        
+        if (dataMap != null && dataMap.isNotEmpty) {
           printGreen('Parsed data map: $dataMap');
           final tripStatusData = TripStatusData.fromJson(dataMap);
           printGreen('TripStatusData created: status=${tripStatusData.status}, message=${tripStatusData.message}');
-          _tripStatusController.add(tripStatusData);
-          printGreen('============== TripStatusData emitted successfully ======================');
+          
+          if (!_tripStatusController.isClosed) {
+            _tripStatusController.add(tripStatusData);
+            printGreen('============== TripStatusData emitted to stream ======================');
+          } else {
+            printRed("Error: _tripStatusController is closed");
+          }
         } else {
-          printRed("Error: Could not convert payload to Map<String, dynamic>. Payload type: ${payload.runtimeType}");
+          printRed("Error: Could not parse arguments to Map<String, dynamic>");
         }
       } catch (e, stackTrace) {
         printRed("Error parsing TripStatusUpdated: $e");
         printRed("Stack trace: $stackTrace");
       }
     });
+
+    // Set up TripCompleted listener
+    completeTrip();
   }
 
   void completeTrip() {
@@ -161,10 +161,14 @@ class SignalRService {
           if (data is List && data.isNotEmpty) {
             final paymentData = data.first;
             if (paymentData is Map<String, dynamic>) {
+              print('================ 3 ========================');
               _tripCompletedController.add(paymentData);
+              print('================ 4 ========================');
             }
           } else if (data is Map<String, dynamic>) {
+              print('================ 5 ========================');
             _tripCompletedController.add(data);
+              print('================ 6 ========================');
           }
         } catch (e) {
           printRed("Error parsing TripCompleted: $e");

@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:equatable/equatable.dart';
 
 import '../../data/models/accept_request_model.dart';
 import '../../data/models/trip_request_model.dart';
-import '../../data/models/trip_model.dart';
 import '../../data/models/trip_payment_data.dart';
+import '../../data/models/trip_status_data.dart';
 import '../../domain/usecase.dart';
 import '../../../../core/services/location_service/location_service.dart';
 import '../service/signalr_service.dart';
@@ -21,6 +22,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   StreamSubscription? _newRequestSubscription;
   StreamSubscription? _cancelRequestSubscription;
   StreamSubscription? _tripCompletedSubscription;
+  StreamSubscription? _tripStatusUpdatedSubscription;
 
   TripBloc({
     required this.tripUseCase,
@@ -46,6 +48,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       }
     });
 
+    _tripStatusUpdatedSubscription = signalRService.onTripStatusUpdated.listen((data) {
+      printGreen('TripBloc: Received TripStatusUpdated data - status: ${data.status}, message: ${data.message}');
+      add(TripStatusUpdatedReceivedEvent(data));
+    });
+
     on<GoOnlineEvent>(_onGoOnline);
     on<GoOfflineEvent>(_onGoOffline);
     on<GoOnBreakEvent>(_onGoOnBreak);
@@ -57,6 +64,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<StartTripEvent>(_onStartTrip);
     on<CompleteTripEvent>(_onCompleteTrip);
     on<TripCompletedReceivedEvent>(_onTripCompletedReceived);
+    on<TripStatusUpdatedReceivedEvent>(_onTripStatusUpdatedReceived);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -160,7 +168,12 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (_) => emit(ArrivedAtPickupPoint(event.tripId)),
+      (_) {
+          printWarning('================== here emitted ==============');
+          emit(ArrivedAtPickupPoint(event.tripId));
+
+
+      },
     );
   }
 
@@ -202,11 +215,19 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripCompleted(event.paymentData));
   }
 
+  void _onTripStatusUpdatedReceived(
+    TripStatusUpdatedReceivedEvent event,
+    Emitter<TripState> emit,
+  ) {
+    emit(TripStatusUpdated(event.tripStatusData));
+  }
+
   @override
   Future<void> close() {
     _newRequestSubscription?.cancel();
     _cancelRequestSubscription?.cancel();
     _tripCompletedSubscription?.cancel();
+    _tripStatusUpdatedSubscription?.cancel();
     return super.close();
   }
 }
