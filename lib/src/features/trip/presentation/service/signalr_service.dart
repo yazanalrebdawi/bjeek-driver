@@ -3,6 +3,7 @@ import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:driver_app/src/core/services/location_service/location_service.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
+import 'package:driver_app/src/features/trip/data/models/trip_status_data.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
 String token = '1BCa3e5116zITHhvFuhrgpE_rtzVMEcU1ReXidEIeJ0';
@@ -20,6 +21,9 @@ class SignalRService {
 
   final _tripCompletedController = StreamController<Map<String, dynamic>>.broadcast();
   Stream<Map<String, dynamic>> get onTripCompleted => _tripCompletedController.stream;
+
+  final _tripStatusController = StreamController<TripStatusData>.broadcast();
+  Stream<TripStatusData> get onTripStatusUpdated => _tripStatusController.stream;
 
   final String _hubUrl = ApiUrls.hubUrl;
 
@@ -94,20 +98,56 @@ class SignalRService {
     });
 
     _hubConnection?.on('TripStatusUpdated', (arguments) {
-      printBlue('============== TripStatusUpdate ======================');
-      if (arguments == null || arguments.isEmpty) return;
-      printGreen(
-        '============== payload : ${arguments.first} ======================',
-      );
-      // final payload = arguments.first;
-      // if (payload is Map) {
-      //   final data = TripStatusData(
-      //     driverName: payload['driverName']?.toString() ?? '',
-      //     carNumber: payload['carNumber']?.toString() ?? '',
-      //     carColor: payload['carColor']?.toString() ?? '',
-      //   );
-      //   _tripStatusController.add(data);
-      // }
+      printBlue('============== TripStatusUpdated Event Received ======================');
+      printBlue('Arguments type: ${arguments.runtimeType}');
+      printBlue('Arguments: $arguments');
+      
+      if (arguments == null) {
+        printRed("Error: TripStatusUpdated arguments are null");
+        return;
+      }
+      
+      if (arguments.isEmpty) {
+        printRed("Error: TripStatusUpdated arguments are empty");
+        return;
+      }
+      
+      try {
+        dynamic payload = arguments.first;
+        printGreen('Payload type: ${payload.runtimeType}');
+        printGreen('Payload: $payload');
+        
+        Map<String, dynamic>? dataMap;
+        
+        // Handle different payload formats
+        if (payload is Map<String, dynamic>) {
+          dataMap = payload;
+        } else if (payload is Map) {
+          // Convert Map<dynamic, dynamic> to Map<String, dynamic>
+          dataMap = Map<String, dynamic>.from(payload);
+        } else if (payload is List && payload.isNotEmpty) {
+          // If payload is a list, take the first element
+          final firstItem = payload.first;
+          if (firstItem is Map<String, dynamic>) {
+            dataMap = firstItem;
+          } else if (firstItem is Map) {
+            dataMap = Map<String, dynamic>.from(firstItem);
+          }
+        }
+        
+        if (dataMap != null) {
+          printGreen('Parsed data map: $dataMap');
+          final tripStatusData = TripStatusData.fromJson(dataMap);
+          printGreen('TripStatusData created: status=${tripStatusData.status}, message=${tripStatusData.message}');
+          _tripStatusController.add(tripStatusData);
+          printGreen('============== TripStatusData emitted successfully ======================');
+        } else {
+          printRed("Error: Could not convert payload to Map<String, dynamic>. Payload type: ${payload.runtimeType}");
+        }
+      } catch (e, stackTrace) {
+        printRed("Error parsing TripStatusUpdated: $e");
+        printRed("Stack trace: $stackTrace");
+      }
     });
   }
 
@@ -145,6 +185,7 @@ class SignalRService {
     printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("ReceiveNewRequest");
     _hubConnection?.off("RequestCancelled");
+    // Note: We don't disable TripStatusUpdated here as it's needed during trip progress
   }
 
   Future<void> startConnection() async {
@@ -228,6 +269,7 @@ class SignalRService {
     _newRequestController.close();
     _requestCancelledController.close();
     _tripCompletedController.close();
+    _tripStatusController.close();
     stopLocationUpdates();
   }
 }

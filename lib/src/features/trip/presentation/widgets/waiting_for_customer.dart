@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
@@ -6,6 +7,9 @@ import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
+import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/driver_info_card.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/location_card.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/trip_info_card.dart';
@@ -13,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:swipe_to_complete/view/swiper_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class TripRequestData {
   final String driverName;
@@ -26,7 +31,7 @@ class TripRequestData {
   });
 }
 
-class WaitingForCustomer extends StatelessWidget {
+class WaitingForCustomer extends StatefulWidget {
   final TripRequestData? requestData;
   final VoidCallback? onSwipeCallback;
 
@@ -35,6 +40,80 @@ class WaitingForCustomer extends StatelessWidget {
     this.requestData,
     this.onSwipeCallback,
   });
+
+  @override
+  State<WaitingForCustomer> createState() => _WaitingForCustomerState();
+}
+
+class _WaitingForCustomerState extends State<WaitingForCustomer> {
+  StreamSubscription? _tripStatusSubscription;
+  String statusMessage = 'الرحلة قيد التنفيذ';
+  String? pickupLocationName;
+  String? dropoffLocationName;
+  String? passengerPhoneNumber;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenToTripStatus();
+  }
+
+  void _listenToTripStatus() {
+    final signalRService = di<SignalRService>();
+    printBlue('WaitingForCustomer: Setting up TripStatusUpdated listener');
+    _tripStatusSubscription = signalRService.onTripStatusUpdated.listen((data) {
+      printGreen('WaitingForCustomer: Received TripStatusData - status: ${data.status}, message: ${data.message}');
+      printGreen('WaitingForCustomer: pickupLocation: ${data.pickupLocationName}, dropoffLocation: ${data.dropoffLocationName}');
+      printGreen('WaitingForCustomer: passengerPhone: ${data.passengerPhoneNumber}');
+      if (mounted) {
+        setState(() {
+          statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
+          pickupLocationName = data.pickupLocationName.isNotEmpty
+              ? data.pickupLocationName
+              : null;
+          dropoffLocationName = data.dropoffLocationName.isNotEmpty
+              ? data.dropoffLocationName
+              : null;
+          passengerPhoneNumber = data.passengerPhoneNumber.isNotEmpty
+              ? data.passengerPhoneNumber
+              : null;
+        });
+        printGreen('WaitingForCustomer: UI updated with new data');
+      } else {
+        printWarning('WaitingForCustomer: Widget not mounted, skipping update');
+      }
+    }, onError: (error) {
+      printRed('WaitingForCustomer: Error in TripStatusUpdated stream: $error');
+    });
+    printBlue('WaitingForCustomer: Listener setup complete');
+  }
+
+  Future<void> _makePhoneCall(String phoneNumber) async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: phoneNumber);
+    try {
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(phoneUri);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Cannot make phone call to $phoneNumber')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error making phone call: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tripStatusSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -107,14 +186,18 @@ class WaitingForCustomer extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 8.w),
-                      Text(
-                        'الرحلة قيد التنفيذ',
-                        style: AppTextStyles.getBoldStyle(
-                          fontSize: FontSize.s14,
-                          color: AppColors.red,
-                        ).copyWith(height: 1.4285714285714286),
-                        textAlign: TextAlign.right,
-                        textDirection: TextDirection.rtl,
+                      Expanded(
+                        child: Text(
+                          statusMessage,
+                          style: AppTextStyles.getBoldStyle(
+                            fontSize: FontSize.s14,
+                            color: AppColors.red,
+                          ).copyWith(height: 1.4285714285714286),
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -145,30 +228,35 @@ class WaitingForCustomer extends StatelessWidget {
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
                       ),
-                      Container(
-                        width: 48.w,
-                        height: 48.h,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: const Color(0xFFF1F5F9),
-                            width: 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
+                      GestureDetector(
+                        onTap: passengerPhoneNumber != null &&
+                                passengerPhoneNumber!.isNotEmpty
+                            ? () => _makePhoneCall(passengerPhoneNumber!)
+                            : null,
+                        child: Container(
+                          width: 48.w,
+                          height: 48.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(
+                              color: const Color(0xFFF1F5F9),
+                              width: 1,
                             ),
-                          ],
-                        ),
-                        child: SvgPicture.asset(
-                          width: 22.sp,
-                          height: 22.h,
-                          fit: BoxFit.scaleDown,
-
-                          AppAssets.phoneIcon,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: SvgPicture.asset(
+                            width: 22.sp,
+                            height: 22.h,
+                            fit: BoxFit.scaleDown,
+                            AppAssets.phoneIcon,
+                          ),
                         ),
                       ),
                     ],
@@ -178,12 +266,15 @@ class WaitingForCustomer extends StatelessWidget {
                 const DriverInfoCard(),
 
                 16.sizedH,
-                LocationsCard(),
+                LocationsCard(
+                  pickupLocation: pickupLocationName,
+                  dropoffLocation: dropoffLocationName,
+                ),
                 16.sizedH,
                 Padding(
                   padding: AppPaddings.defaultScreen,
                   child: NewSwiper(
-                    callback: onSwipeCallback ?? () {},
+                    callback: widget.onSwipeCallback ?? () {},
                   ),
                 ),
                 16.sizedH,
