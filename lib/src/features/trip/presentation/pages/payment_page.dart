@@ -5,6 +5,7 @@ import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/core/widgets/elevated_buttons/custom_elevated_button.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/trip_info_card.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_payment_data.dart';
@@ -38,6 +39,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     _tripCompletedSubscription = signalRService.onTripCompleted.listen((data) {
       try {
         final paymentData = TripPaymentData.fromJson(data);
+        printBlue('PaymentScreen: Received TripCompleted data - finalFare: ${paymentData.finalFare}, distance: ${paymentData.distance}, time: ${paymentData.time}');
         if (mounted) {
           setState(() {
             finalFare = paymentData.finalFare;

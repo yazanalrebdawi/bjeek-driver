@@ -131,6 +131,7 @@ class SignalRService {
           printGreen('Parsed data map: $dataMap');
           final tripStatusData = TripStatusData.fromJson(dataMap);
           printGreen('TripStatusData created: status=${tripStatusData.status}, message=${tripStatusData.message}');
+
           
           if (!_tripStatusController.isClosed) {
             _tripStatusController.add(tripStatusData);
