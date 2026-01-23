@@ -45,7 +45,7 @@ void showStatusSelectionDialog(BuildContext context) {
     },
   );
 }
-void showTripRequestDialog(BuildContext context, TripRequestModel request) {
+void showTripRequestDialog(BuildContext context, TripRequestModel request, {VoidCallback? onCancel}) {
   showModalBottomSheet(
     context: context,
     isDismissible: false,
@@ -111,6 +111,10 @@ void showTripRequestDialog(BuildContext context, TripRequestModel request) {
                     GestureDetector(
                       onTap: () {
                         Navigator.pop(dialogContext);
+                        // Clear map routes when cancel icon is clicked
+                        if (onCancel != null) {
+                          onCancel();
+                        }
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),

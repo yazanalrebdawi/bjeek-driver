@@ -65,6 +65,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<CompleteTripEvent>(_onCompleteTrip);
     on<TripCompletedReceivedEvent>(_onTripCompletedReceived);
     on<TripStatusUpdatedReceivedEvent>(_onTripStatusUpdatedReceived);
+    on<ResetToOnlineEvent>(_onResetToOnline);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -220,6 +221,18 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) {
     emit(TripStatusUpdated(event.tripStatusData));
+  }
+
+  void _onResetToOnline(
+    ResetToOnlineEvent event,
+    Emitter<TripState> emit,
+  ) {
+    // Reset to online state without calling API
+    // SignalR and location updates are already running
+    // Just ensure request listening is enabled
+    signalRService.enableRequestListening();
+    signalRService.startLocationUpdates(tripId: null);
+    emit(DriverOnline());
   }
 
   @override

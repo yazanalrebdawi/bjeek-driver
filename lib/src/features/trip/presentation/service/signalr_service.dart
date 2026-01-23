@@ -154,26 +154,56 @@ class SignalRService {
 
   void completeTrip() {
     _hubConnection?.on("TripCompleted", (arguments) {
-      printBlue('============== here trip completed driver ================ ');
-      if (arguments != null && arguments.isNotEmpty) {
-        printBlue('============== completed $arguments ================ ');
-        try {
-          final data = arguments.first;
-          if (data is List && data.isNotEmpty) {
-            final paymentData = data.first;
-            if (paymentData is Map<String, dynamic>) {
-              print('================ 3 ========================');
-              _tripCompletedController.add(paymentData);
-              print('================ 4 ========================');
-            }
-          } else if (data is Map<String, dynamic>) {
-              print('================ 5 ========================');
-            _tripCompletedController.add(data);
-              print('================ 6 ========================');
-          }
-        } catch (e) {
-          printRed("Error parsing TripCompleted: $e");
+      printBlue('============== TripCompleted Event Received ======================');
+      printBlue('Arguments type: ${arguments.runtimeType}');
+      printBlue('Arguments: $arguments');
+      
+      try {
+        Map<String, dynamic>? dataMap;
+        
+        if (arguments == null) {
+          printRed("Error: TripCompleted arguments are null");
+          return;
         }
+        
+        // Handle different argument formats
+        if (arguments is List) {
+          if (arguments.isEmpty) {
+            printRed("Error: TripCompleted arguments list is empty");
+            return;
+          }
+          dynamic firstArg = arguments.first;
+          
+          // If first element is a list, get the first item from that list
+          if (firstArg is List && firstArg.isNotEmpty) {
+            firstArg = firstArg.first;
+          }
+          
+          if (firstArg is Map<String, dynamic>) {
+            dataMap = firstArg;
+          } else if (firstArg is Map) {
+            dataMap = Map<String, dynamic>.from(firstArg as Map<dynamic, dynamic>);
+          }
+        } else if (arguments is Map) {
+          // arguments is a Map, convert it
+          dataMap = Map<String, dynamic>.from(arguments as Map<dynamic, dynamic>);
+        }
+        
+        if (dataMap != null && dataMap.isNotEmpty) {
+          printGreen('Parsed payment data map: $dataMap');
+          
+          if (!_tripCompletedController.isClosed) {
+            _tripCompletedController.add(dataMap);
+            printGreen('============== TripCompleted data emitted to stream ======================');
+          } else {
+            printRed("Error: _tripCompletedController is closed");
+          }
+        } else {
+          printRed("Error: Could not parse arguments to Map<String, dynamic>");
+        }
+      } catch (e, stackTrace) {
+        printRed("Error parsing TripCompleted: $e");
+        printRed("Stack trace: $stackTrace");
       }
     });
   }

@@ -36,8 +36,8 @@ class _MapPageState extends State<MapPage> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => di<TripBloc>(),
+    return BlocProvider.value(
+      value: di<TripBloc>(),
       child: Scaffold(
         body: Stack(
           children: [
@@ -66,7 +66,14 @@ class _MapPageState extends State<MapPage> {
                     ).showSnackBar(SnackBar(content: Text(state.message)));
                   } else if (state is TripRequestReceived) {
                     _renderRequestOnMap(state.requestData);
-                    showTripRequestDialog(context, state.requestData);
+                    showTripRequestDialog(
+                      context,
+                      state.requestData,
+                      onCancel: () {
+                        // Clear all routes on map when cancel icon is clicked
+                        _clearMap();
+                      },
+                    );
                   } else if (state is TripCancelled) {
                     _clearMap();
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -91,6 +98,9 @@ class _MapPageState extends State<MapPage> {
                           state.acceptRequestModel.encodedDriverPolyline!,
                         );
                       }
+                    } else {
+                      // If request was declined, clear the map
+                      _clearMap();
                     }
                   }
                   // else if (state is ArrivedAtPickupPoint) {
@@ -105,6 +115,13 @@ class _MapPageState extends State<MapPage> {
                   // }
                   else if (state is TripCompleted) {
                     context.push(RoutesPath.paymentPage);
+                  }                   else if (state is DriverOnline) {
+                    // When returning to online state (e.g., after payment), clear trip-related UI
+                    _clearMap();
+                    _driverLocationSub?.cancel();
+                    _driverLocationSub = null;
+                    // Zoom camera to driver's location
+                    _zoomToDriverLocation();
                   }
                 },
                 builder: (context, state) {
@@ -390,6 +407,45 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
+  Future<void> _zoomToDriverLocation() async {
+    if (_mapController == null) {
+      printWarning('Warning: Cannot zoom to driver location - controller is null');
+      return;
+    }
+
+    try {
+      // If we have the driver's last known location, use it
+      if (_driverLatLng != null) {
+        _mapController!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(
+              target: _driverLatLng!,
+              zoom: 16.0, // Good zoom level for driver location
+            ),
+          ),
+        );
+        return;
+      }
+
+      // Otherwise, get current location
+      final locationService = di<LocationService>();
+      final currentLocation = await locationService.getCurrentLocation();
+      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+      
+      _driverLatLng = latLng;
+      _mapController!.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(
+            target: latLng,
+            zoom: 16.0, // Good zoom level for driver location
+          ),
+        ),
+      );
+    } catch (e) {
+      printWarning('Error zooming to driver location: $e');
+    }
+  }
+
   @override
   void dispose() {
     _driverLocationSub?.cancel();
@@ -398,8 +454,26 @@ class _MapPageState extends State<MapPage> {
   }
 
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
-    bool isOnline = state is DriverOnline;
+    // Priority: Offline/OnBreak states take precedence
+    // Then check if driver is online (explicitly or during trip states)
     bool isOnBreak = state is DriverOnBreak;
+    bool isOffline = state is DriverOffline;
+    
+    // Consider driver online if:
+    // 1. Explicitly DriverOnline state
+    // 2. Any trip-related state (new request, accepted, arrived, started, completed)
+    // This ensures the switcher shows "online" during active trip states
+    // But only if not explicitly offline or on break
+    bool isOnline = !isOffline && !isOnBreak && (
+        state is DriverOnline ||
+        state is TripRequestReceived ||
+        (state is TripRequestResponded && state.accepted) ||
+        state is ArrivedAtPickupPoint ||
+        state is TripStarted ||
+        state is TripCompleted ||
+        state is TripStatusUpdated
+    );
+    
     String statusText = isOnline
         ? "Connected Now"
         : isOnBreak

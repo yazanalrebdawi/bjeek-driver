@@ -96,3 +96,7 @@ class TripStatusUpdatedReceivedEvent extends TripEvent {
   @override
   List<Object?> get props => [tripStatusData];
 }
+
+class ResetToOnlineEvent extends TripEvent {
+  const ResetToOnlineEvent();
+}

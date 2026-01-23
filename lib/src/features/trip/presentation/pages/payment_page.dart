@@ -11,7 +11,11 @@ import 'package:driver_app/src/features/trip/presentation/widgets/trip_info_card
 import 'package:driver_app/src/features/trip/data/models/trip_payment_data.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
+import 'package:driver_app/src/features/trip/presentation/bloc/trip_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -37,18 +41,35 @@ class _PaymentScreenState extends State<PaymentScreen> {
   void _listenToTripCompleted() {
     final signalRService = di<SignalRService>();
     _tripCompletedSubscription = signalRService.onTripCompleted.listen((data) {
+      printBlue('PaymentScreen: Received raw TripCompleted data: $data');
+      printBlue('PaymentScreen: Data type: ${data.runtimeType}');
+      
       try {
-        final paymentData = TripPaymentData.fromJson(data);
-        printBlue('PaymentScreen: Received TripCompleted data - finalFare: ${paymentData.finalFare}, distance: ${paymentData.distance}, time: ${paymentData.time}');
+        // Ensure data is a Map<String, dynamic>
+        Map<String, dynamic> dataMap;
+        if (data is Map<String, dynamic>) {
+          dataMap = data;
+        } else if (data is Map) {
+          dataMap = Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
+        } else {
+          printRed('PaymentScreen: Invalid data type, expected Map');
+          return;
+        }
+        
+        final paymentData = TripPaymentData.fromJson(dataMap);
+        printBlue('PaymentScreen: Parsed payment data - finalFare: ${paymentData.finalFare}, distance: ${paymentData.distance}, time: ${paymentData.time}');
+        
         if (mounted) {
           setState(() {
             finalFare = paymentData.finalFare;
             distance = paymentData.distance;
             time = paymentData.time;
           });
+          printGreen('PaymentScreen: UI updated with finalFare=$finalFare, distance=$distance, time=$time');
         }
-      } catch (e) {
-        print('Error parsing TripCompleted data in PaymentScreen: $e');
+      } catch (e, stackTrace) {
+        printRed('PaymentScreen: Error parsing TripCompleted data: $e');
+        printRed('PaymentScreen: Stack trace: $stackTrace');
       }
     });
   }
@@ -163,7 +184,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       ),
                     ],
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    // Reset trip state to online (keeps SignalR and location updates running)
+                    // Use di to get the same bloc instance
+                    di<TripBloc>().add(const ResetToOnlineEvent());
+                    // Navigate back to map page
+                    context.go(RoutesPath.mapPage);
+                  },
                 ),
               ),
               16.sizedH,

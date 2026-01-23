@@ -73,7 +73,7 @@ Future<void> initDependencies() async {
   di.registerLazySingleton<TripUseCase>(
       () => TripUseCase(tripRepository: di()));
 
-  di.registerFactory(() => TripBloc(
+  di.registerLazySingleton(() => TripBloc(
       tripUseCase: di(),
       signalRService: di(),
       locationService: di(),

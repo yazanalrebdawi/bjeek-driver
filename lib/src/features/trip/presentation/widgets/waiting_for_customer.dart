@@ -59,6 +59,7 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
   }
 
   void getDataFromSignalR() {
+
     _tripStatusUpdate = _signalR.onTripStatusUpdated.listen((data) {
       if (!mounted) return;
 
@@ -76,7 +77,7 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
       });
 
       // Also dispatch to bloc for other parts of the app
-      context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
+      // context.read<TripBloc>().add(TripStatusUpdatedReceivedEvent(data));
       print('Received trip status update: $data');
     });
   }
