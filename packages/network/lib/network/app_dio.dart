@@ -10,7 +10,7 @@ import 'package:driver_app/src/features/auth/data/data_source/local_data_source.
 
 class AppDio {
   late final Dio _dio;
-  late final accessToken;
+  String? accessToken;
   get isLoggedIn => accessToken != null ? true : false;
 
   AppDio() {
@@ -21,20 +21,30 @@ class AppDio {
 
   Dio get instance => _dio;
 
-  void initDio() async{
-    accessToken = await di<AuthLocalDataSource>().getAccessToken();
+  void initDio() {
+    _dio.options
+      ..baseUrl = ApiUrls.domain
+      ..connectTimeout = DurationManager.apiTimeout
+      ..receiveTimeout = DurationManager.apiReceiveTimeout
+      ..headers = {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "Accept-Language": "ar",
+      };
 
-    _dio.options.headers = {
-      "Accept": "application/json",
-      "Content-Type":"application/json",
-      "Accept-Language":"ar",
-      "Authorization" : "Bearer $accessToken"
-    };
-    _dio.options.baseUrl = ApiUrls.domain;
-    _dio.options.connectTimeout = DurationManager.apiTimeout;
-    _dio.options.receiveTimeout = DurationManager.apiReceiveTimeout;
-
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await di<AuthLocalDataSource>().getAccessToken();
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          return handler.next(options);
+        },
+      ),
+    );
   }
+
 
   void addFieldToHeader(Map<String, dynamic> data) {
     _dio.options.headers.addAll(data);
@@ -66,4 +76,5 @@ class AppDio {
           return !args.isResponse || !args.hasUint8ListData;
         }));
   }
+
 }

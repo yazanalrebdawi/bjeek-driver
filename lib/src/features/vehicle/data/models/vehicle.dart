@@ -13,8 +13,6 @@ class Vehicle {
   final String vinNumber;
   @JsonKey(name: 'istimaraNumber')
   final String isTimaraNumber;
-  final String ?driverId;
-  final String ? userId;
   final List<VehicleDocument> documents;
 
   Vehicle({
@@ -25,8 +23,6 @@ class Vehicle {
     required this.vehicleNumber,
     required this.vinNumber,
     required this.isTimaraNumber,
-    this.driverId,
-    this.userId,
     required this.documents,
   });
 
@@ -56,15 +52,13 @@ class Vehicle {
       vehicleNumber: vehicleNumber ?? this.vehicleNumber,
       vinNumber: vinNumber ?? this.vinNumber,
       isTimaraNumber: isTimaraNumber ?? this.isTimaraNumber,
-      driverId: driverId ?? this.driverId,
-      userId: userId ?? this.userId,
       documents: documents ?? this.documents,
     );
   }
 
   @override
   String toString() {
-    return 'Vehicle{vehicleModelId: $vehicleModelId, vehicleTypeId: $vehicleTypeId, year: $year, color: $color, vehicleNumber: $vehicleNumber, vinNumber: $vinNumber, isTimaraNumber: $isTimaraNumber, driverId: $driverId, userId: $userId, documents: $documents}';
+    return 'Vehicle{vehicleModelId: $vehicleModelId, vehicleTypeId: $vehicleTypeId, year: $year, color: $color, vehicleNumber: $vehicleNumber, vinNumber: $vinNumber, isTimaraNumber: $isTimaraNumber, documents: $documents}';
   }
 }
 

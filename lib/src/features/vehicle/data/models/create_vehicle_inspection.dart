@@ -5,10 +5,10 @@ part 'create_vehicle_inspection.g.dart';
 @JsonSerializable()
 class VehicleDriverRequestModel {
   @JsonKey(name: 'vehicleId')
-  final int vehicleId;
+  final String vehicleId;
 
   @JsonKey(name: 'driverId')
-  final int driverId;
+  final String driverId;
 
   @JsonKey(name: 'driverStatus')
   final String driverStatus;

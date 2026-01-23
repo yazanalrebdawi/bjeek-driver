@@ -19,6 +19,7 @@ import '../../data/models/vehicle_manufacturer.dart';
 import '../../data/models/vehicle_model.dart';
 import '../../data/models/vehicle_type.dart';
 import '../../domain/use_case/vehicle_usecase.dart';
+import '../service/cached_steps.dart';
 
 class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   VehicleUseCase vehicleUseCase;
@@ -334,8 +335,11 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
 
         if (driver.status == 2) {
           isStepsLocked = false;
+          StepsCache.saveIsStepsLocked(isStepsLocked);
         } else {
           isStepsLocked = true;
+          StepsCache.saveIsStepsLocked(isStepsLocked);
+
         }
 
         driverStatus = driver.status;
@@ -372,6 +376,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
 
   void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
     isStepsLocked = true;
+    StepsCache.saveIsStepsLocked(isStepsLocked);
     emit(StepsLockedState());
   }
 
@@ -410,6 +415,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   ) {
     vehicleDocumentState = event.document;
     isStepsLocked = false;
+    StepsCache.saveIsStepsLocked(isStepsLocked);
     driverStatus = mapDriverStatusStringToInt(event.document.driverStatus);
     emit(VehicleDocumentRejectedState(event.document));
   }

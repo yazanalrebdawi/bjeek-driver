@@ -13,6 +13,6 @@ class RoutesPath {
 
 
   //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<
-  static String addVehicleInfoScreen = '/add-vehicle-info-page';
+  static String addVehicleInfoScreen = '/';//add-vehicle-info-page
 
 }

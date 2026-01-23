@@ -1,29 +1,34 @@
 import 'package:json_annotation/json_annotation.dart';
 
 part 'vehicle_document_state.g.dart';
+
 @JsonSerializable()
 class VehicleDocumentState {
   @JsonKey(name: 'vehicleId')
-  final int vehicleId;
+  final String vehicleId;
 
   @JsonKey(name: 'driverId')
-  final int driverId;
+  final String driverId;
 
   @JsonKey(name: 'driverStatus')
   final String driverStatus;
 
   @JsonKey(name: 'documentId')
-  final int documentId;
+  final String? documentId;
 
   @JsonKey(name: 'documentUrl')
-  final String documentUrl;
+  final String? documentUrl;
+
+  @JsonKey(name: 'vehicleStatus')
+  final String? vehicleStatus;
 
   VehicleDocumentState({
     required this.vehicleId,
     required this.driverId,
     required this.driverStatus,
-    required this.documentId,
-    required this.documentUrl,
+    this.vehicleStatus,
+    this.documentId,
+    this.documentUrl,
   });
 
   factory VehicleDocumentState.fromJson(Map<String, dynamic> json) =>

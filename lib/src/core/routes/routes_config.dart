@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/routes/routes_path.dart';
+import '../../features/auth/data/data_source/local_data_source.dart';
 import '../../features/auth/domain/usecase/auth_usecase.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/screens/login_otp_screen.dart';
@@ -22,7 +23,27 @@ class AppRoutes {
   AppRoutes._();
 
   static GoRouter configs = GoRouter(
-    initialLocation: RoutesPath.addVehicleInfoScreen,
+
+    redirect: (BuildContext context, GoRouterState state) async {
+      final authLocalDataSource = di<AuthLocalDataSource>();
+      final accessToken = await authLocalDataSource.getAccessToken();
+      final isLoggedIn = accessToken != null && accessToken.isNotEmpty;
+
+      final isOnLoginPage =
+          state.matchedLocation == RoutesPath.loginPage ||
+              state.matchedLocation == RoutesPath.signUpPage ||
+              state.matchedLocation == RoutesPath.loginOtpPage ||
+              state.matchedLocation == RoutesPath.signupOtpPage;
+
+      if (isLoggedIn && isOnLoginPage) {
+        return RoutesPath.addVehicleInfoScreen;
+      }
+
+      if (!isLoggedIn && !isOnLoginPage) {
+        return RoutesPath.loginPage;
+      }
+      return null;
+    },
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,

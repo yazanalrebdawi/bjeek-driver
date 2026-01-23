@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/auth/data/models/city_model.dart';
 import 'package:driver_app/src/features/auth/domain/repoaitory/auth_repository.dart';
+import 'package:netwoek/network/app_dio.dart';
 import 'package:netwoek/network_exception/network_exceptions.dart';
+import '../../../../core/dependency_injection/service_locator.dart';
 import '../data_source/local_data_source.dart';
 import '../data_source/remote_data_source.dart';
 
@@ -52,8 +54,7 @@ class AuthRepositoryImpl extends AuthRepository {
     String? iqamaNumber,
     String? passport,
   }) async {
-    print('////////////////////////////////////');
-    print(nationalId);
+
     final response = await authRemoteDataSource.connectToken(
       fullName: fullName,
       phoneNumber: phoneNumber,

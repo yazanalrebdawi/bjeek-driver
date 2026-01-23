@@ -9,11 +9,12 @@ part of 'vehicle_document_state.dart';
 VehicleDocumentState _$VehicleDocumentStateFromJson(
         Map<String, dynamic> json) =>
     VehicleDocumentState(
-      vehicleId: (json['vehicleId'] as num).toInt(),
-      driverId: (json['driverId'] as num).toInt(),
+      vehicleId: json['vehicleId'] as String,
+      driverId: json['driverId'] as String,
       driverStatus: json['driverStatus'] as String,
-      documentId: (json['documentId'] as num).toInt(),
-      documentUrl: json['documentUrl'] as String,
+      vehicleStatus: json['vehicleStatus'] as String?,
+      documentId: json['documentId'] as String?,
+      documentUrl: json['documentUrl'] as String?,
     );
 
 Map<String, dynamic> _$VehicleDocumentStateToJson(
@@ -24,4 +25,5 @@ Map<String, dynamic> _$VehicleDocumentStateToJson(
       'driverStatus': instance.driverStatus,
       'documentId': instance.documentId,
       'documentUrl': instance.documentUrl,
+      'vehicleStatus': instance.vehicleStatus,
     };

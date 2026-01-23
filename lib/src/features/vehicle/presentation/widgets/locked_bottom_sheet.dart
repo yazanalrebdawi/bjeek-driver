@@ -62,9 +62,15 @@ Widget inceptionBottomSheet(BuildContext context) {
     width: 390.w,
     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
     decoration: AppDecorations.topBorderDecoration(),
-    child: bottomSheetContainer(
-      text: 'test_appointment'.tr(namedArgs: {"date": date}),
-    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        bottomSheetContainer(
+          text: 'test_appointment'.tr(namedArgs: {"date": date}),
+        ),
+      ],
+    )
   );
 }
 

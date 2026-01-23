@@ -5,16 +5,16 @@ part 'vehicle_inception_state.g.dart';
 @JsonSerializable()
 class VehicleInceptionState {
   @JsonKey(name: 'vehicleId')
-  final int vehicleId;
+  final String vehicleId;
 
   @JsonKey(name: 'driverId')
-  final int driverId;
+  final String driverId;
 
   @JsonKey(name: 'driverStatus')
   final String driverStatus;
 
   @JsonKey(name: 'vehicleStatus')
-  final String vehicleStatus;
+  final int vehicleStatus;
 
   @JsonKey(name: 'notes')
   final String? notes;

@@ -5,50 +5,50 @@ part 'driver_model.g.dart';
 
 @JsonSerializable(explicitToJson: true)
 class DriverModel extends Model{
-  final String id;
-  final String fullName;
-  final String userId;
-  final String mobileNumber;
-  final String countryCode;
-  final int nationalId;
-  final int iqamaNumber;
-  final String passport;
+  final String? id;
+  final String? fullName;
+  final String? userId;
+  final String? mobileNumber;
+  final String? countryCode;
+  final int? nationalId;
+  final int? iqamaNumber;
+  final String? passport;
   final int status;
-  final String vehicleId;
-  final int vehicleStatus;
-  final String defaultLanguageId;
-  final String picturePath;
-  final String cityId;
-  final City city;
-  final String licenseId;
-  final DriverLicense driverLicense;
-  final String safetyTrainingCertificateId;
-  final SafetyTrainingCertificate safetyTrainingCertificate;
-  final String backgroundCheckCertificateId;
-  final BackgroundCheckCertificate backgroundCheckCertificate;
+  final String? vehicleId;
+  final int? vehicleStatus;
+  final String? defaultLanguageId;
+  final String? picturePath;
+  final String? cityId;
+  final City? city;
+  final String? licenseId;
+  final DriverLicense? driverLicense;
+  final String? safetyTrainingCertificateId;
+  final SafetyTrainingCertificate? safetyTrainingCertificate;
+  final String? backgroundCheckCertificateId;
+  final BackgroundCheckCertificate? backgroundCheckCertificate;
 
   DriverModel({
-    required this.id,
-    required this.fullName,
-    required this.userId,
-    required this.mobileNumber,
-    required this.countryCode,
-    required this.nationalId,
-    required this.iqamaNumber,
-    required this.passport,
-    required this.status,
-    required this.vehicleId,
-    required this.vehicleStatus,
-    required this.defaultLanguageId,
-    required this.picturePath,
-    required this.cityId,
-    required this.city,
-    required this.licenseId,
-    required this.driverLicense,
-    required this.safetyTrainingCertificateId,
-    required this.safetyTrainingCertificate,
-    required this.backgroundCheckCertificateId,
-    required this.backgroundCheckCertificate,
+     this.id,
+     this.fullName,
+     this.userId,
+     this.mobileNumber,
+     this.countryCode,
+     this.nationalId,
+     this.iqamaNumber,
+     this.passport,
+     required this.status,
+     this.vehicleId,
+     this.vehicleStatus,
+     this.defaultLanguageId,
+     this.picturePath,
+     this.cityId,
+     this.city,
+     this.licenseId,
+     this.driverLicense,
+     this.safetyTrainingCertificateId,
+     this.safetyTrainingCertificate,
+     this.backgroundCheckCertificateId,
+     this.backgroundCheckCertificate,
   });
 
   factory DriverModel.fromJson(Map<String, dynamic> json) =>

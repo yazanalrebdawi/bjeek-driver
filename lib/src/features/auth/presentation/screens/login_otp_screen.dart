@@ -1,3 +1,5 @@
+import 'package:driver_app/src/core/routes/routes_config.dart';
+import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:driver_app/src/core/widgets/back_arrow_button.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
@@ -6,10 +8,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:netwoek/extensions/string_extension.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/theme/typography.dart';
-import '../widgets/back_or_continue_buttons.dart';
 import '../widgets/otp_count_down_widget.dart';
 import '../widgets/otp_digit_widget.dart';
 
@@ -31,7 +33,7 @@ class LoginOtpScreen extends StatelessWidget {
           ToastHelper.notificationToast(msg: state.message);
         }
         if(state is SuccessLoginState){
-          ///todo GO to home
+          context.go(RoutesPath.mapPage);
         }
       },
       builder: (context, state) {

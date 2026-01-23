@@ -9,8 +9,8 @@ part of 'create_vehicle_inspection.dart';
 VehicleDriverRequestModel _$VehicleDriverRequestModelFromJson(
         Map<String, dynamic> json) =>
     VehicleDriverRequestModel(
-      vehicleId: (json['vehicleId'] as num).toInt(),
-      driverId: (json['driverId'] as num).toInt(),
+      vehicleId: json['vehicleId'] as String,
+      driverId: json['driverId'] as String,
       driverStatus: json['driverStatus'] as String,
       inspectionDate: DateTime.parse(json['inspectionDate'] as String),
       notes: json['notes'] as String?,

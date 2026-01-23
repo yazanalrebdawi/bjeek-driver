@@ -7,32 +7,40 @@ part of 'driver_model.dart';
 // **************************************************************************
 
 DriverModel _$DriverModelFromJson(Map<String, dynamic> json) => DriverModel(
-      id: json['id'] as String,
-      fullName: json['fullName'] as String,
-      userId: json['userId'] as String,
-      mobileNumber: json['mobileNumber'] as String,
-      countryCode: json['countryCode'] as String,
-      nationalId: (json['nationalId'] as num).toInt(),
-      iqamaNumber: (json['iqamaNumber'] as num).toInt(),
-      passport: json['passport'] as String,
+      id: json['id'] as String?,
+      fullName: json['fullName'] as String?,
+      userId: json['userId'] as String?,
+      mobileNumber: json['mobileNumber'] as String?,
+      countryCode: json['countryCode'] as String?,
+      nationalId: (json['nationalId'] as num?)?.toInt(),
+      iqamaNumber: (json['iqamaNumber'] as num?)?.toInt(),
+      passport: json['passport'] as String?,
       status: (json['status'] as num).toInt(),
-      vehicleId: json['vehicleId'] as String,
-      vehicleStatus: (json['vehicleStatus'] as num).toInt(),
-      defaultLanguageId: json['defaultLanguageId'] as String,
-      picturePath: json['picturePath'] as String,
-      cityId: json['cityId'] as String,
-      city: City.fromJson(json['city'] as Map<String, dynamic>),
-      licenseId: json['licenseId'] as String,
-      driverLicense:
-          DriverLicense.fromJson(json['driverLicense'] as Map<String, dynamic>),
+      vehicleId: json['vehicleId'] as String?,
+      vehicleStatus: (json['vehicleStatus'] as num?)?.toInt(),
+      defaultLanguageId: json['defaultLanguageId'] as String?,
+      picturePath: json['picturePath'] as String?,
+      cityId: json['cityId'] as String?,
+      city: json['city'] == null
+          ? null
+          : City.fromJson(json['city'] as Map<String, dynamic>),
+      licenseId: json['licenseId'] as String?,
+      driverLicense: json['driverLicense'] == null
+          ? null
+          : DriverLicense.fromJson(
+              json['driverLicense'] as Map<String, dynamic>),
       safetyTrainingCertificateId:
-          json['safetyTrainingCertificateId'] as String,
-      safetyTrainingCertificate: SafetyTrainingCertificate.fromJson(
-          json['safetyTrainingCertificate'] as Map<String, dynamic>),
+          json['safetyTrainingCertificateId'] as String?,
+      safetyTrainingCertificate: json['safetyTrainingCertificate'] == null
+          ? null
+          : SafetyTrainingCertificate.fromJson(
+              json['safetyTrainingCertificate'] as Map<String, dynamic>),
       backgroundCheckCertificateId:
-          json['backgroundCheckCertificateId'] as String,
-      backgroundCheckCertificate: BackgroundCheckCertificate.fromJson(
-          json['backgroundCheckCertificate'] as Map<String, dynamic>),
+          json['backgroundCheckCertificateId'] as String?,
+      backgroundCheckCertificate: json['backgroundCheckCertificate'] == null
+          ? null
+          : BackgroundCheckCertificate.fromJson(
+              json['backgroundCheckCertificate'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
@@ -51,14 +59,14 @@ Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
       'defaultLanguageId': instance.defaultLanguageId,
       'picturePath': instance.picturePath,
       'cityId': instance.cityId,
-      'city': instance.city.toJson(),
+      'city': instance.city?.toJson(),
       'licenseId': instance.licenseId,
-      'driverLicense': instance.driverLicense.toJson(),
+      'driverLicense': instance.driverLicense?.toJson(),
       'safetyTrainingCertificateId': instance.safetyTrainingCertificateId,
-      'safetyTrainingCertificate': instance.safetyTrainingCertificate.toJson(),
+      'safetyTrainingCertificate': instance.safetyTrainingCertificate?.toJson(),
       'backgroundCheckCertificateId': instance.backgroundCheckCertificateId,
       'backgroundCheckCertificate':
-          instance.backgroundCheckCertificate.toJson(),
+          instance.backgroundCheckCertificate?.toJson(),
     };
 
 City _$CityFromJson(Map<String, dynamic> json) => City(
