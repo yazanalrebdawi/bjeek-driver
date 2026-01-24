@@ -84,6 +84,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     on<VehicleInspectionRejectedEvent>(_onInspectionRejected);
     on<VehicleDocumentRejectedEvent>(_onDocumentRejected);
     on<VehicleDocumentApprovedEvent>(_onDocumentApproved);
+
+    _setActiveStep();
   }
 
   static VehicleBloc get(context) => BlocProvider.of(context);
@@ -106,7 +108,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   final TextEditingController vehicleColorController = TextEditingController();
   final TextEditingController vehicleNumberController = TextEditingController();
   final TextEditingController vehicleStructureNumController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController manufactureYearController =
       TextEditingController();
   final TextEditingController vehicleFormNumber = TextEditingController();
@@ -128,6 +130,10 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   VehicleInceptionState? vehicleInceptionState;
 
   final ImagePicker picker = ImagePicker();
+
+  void _setActiveStep() async {
+    activeStep = await StepsCache.getLastStep();
+  }
 
   // ------------------- Fetch Brands -------------------
   Future<void> _getAllBrands(
@@ -211,8 +217,10 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     );
   }
 
-  changeStep(ChangeStepEvent event, Emitter<VehicleStates> emit) {
+  changeStep(ChangeStepEvent event, Emitter<VehicleStates> emit)async {
     activeStep = event.index;
+    await StepsCache.saveLastStep(activeStep);
+
     emit(ChangeStepState());
   }
 
@@ -400,7 +408,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     );
   }
 
-  void _resetVehicleData(ResetVehicleEvent event, Emitter<VehicleStates> emit) {
+  void _resetVehicleData(ResetVehicleEvent event, Emitter<VehicleStates> emit) async{
     vehicleManufacturer = null;
     vehicleType = null;
     vehicleModel = null;
