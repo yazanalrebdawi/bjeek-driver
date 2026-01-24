@@ -1,3 +1,4 @@
+import 'package:driver_app/src/core/widgets/app_loading.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,67 +34,85 @@ class SignupOtpScreen extends StatelessWidget {
         if (state is ErrorSignUpState) {
           ToastHelper.notificationToast(msg: state.message);
         }
-        if(state is SuccessSignUpState){
+        if (state is SuccessSignUpState) {
           context.push(RoutesPath.addVehicleInfoScreen);
         }
       },
       builder: (context, state) {
-        return Scaffold(
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsetsGeometry.symmetric(vertical: 50.h,horizontal: 12.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  backArrowButton(context: context),
-                  SizedBox(height: 30.h,),
-                  Text(
-                    "confirm_otp".tr(),
-                    style: AppTextStyles.getBoldStyle(),
-                  ),
-                  SizedBox(height: 10.h,),
-                  Text(
-                    "add_otp".tr(namedArgs: {"number": "*****966${signupEntity.phoneNumber.getFirst4Chars}+"}),
-                    maxLines: 2,
-                    style: AppTextStyles.getRegularStyle(),
-                  ),
-                  SizedBox(height: 32.h),
-                  OtpDigit(
-                    onCompleted: (otp) {
-                      /*AuthBloc.get(context).add(
-                        SignUpEvent(
+        return AppLoading(
+          isLoading: state is LoadingSignUpState,
+
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsetsGeometry.symmetric(
+                  vertical: 50.h,
+                  horizontal: 12.w,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    backArrowButton(context: context),
+                    SizedBox(height: 30.h),
+                    Text(
+                      "confirm_otp".tr(),
+                      style: AppTextStyles.getBoldStyle(),
+                    ),
+                    SizedBox(height: 10.h),
+                    Text(
+                      "add_otp".tr(
+                        namedArgs: {
+                          "number":
+                              "*****966${signupEntity.phoneNumber.getFirst4Chars}+",
+                        },
+                      ),
+                      maxLines: 2,
+                      style: AppTextStyles.getRegularStyle(),
+                    ),
+                    SizedBox(height: 32.h),
+                    OtpDigit(
+                      onCompleted: (otp) {
+                        /*AuthBloc.get(context).add(
+                          SignUpEvent(
+                              code: AuthBloc.get(context).otpController.text,
+                              phoneNumber: "+966${signupEntity.phoneNumber}",
+                              fullName: signupEntity.fullName,
+                              cityId: signupEntity.city,
+                              documentNumber: signupEntity.documentNumber,
+                              docType: signupEntity.docType
+                          ),
+                        );*/
+                      },
+                      controller: AuthBloc.get(context).otpController,
+                    ),
+                    SizedBox(height: 16.h),
+                    OtpCountdownTimer(
+                      onResend: () {
+                        AuthBloc.get(context).add(
+                          GetOtpEvent(
+                            phoneNumber: "+966${signupEntity.phoneNumber}",
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(height: 16.h),
+                    backOrContinueButtons(
+                      context: context,
+                      press: () {
+                        AuthBloc.get(context).add(
+                          SignUpEvent(
                             code: AuthBloc.get(context).otpController.text,
                             phoneNumber: "+966${signupEntity.phoneNumber}",
                             fullName: signupEntity.fullName,
                             cityId: signupEntity.city,
                             documentNumber: signupEntity.documentNumber,
-                            docType: signupEntity.docType
-                        ),
-                      );*/
-                    },
-                    controller: AuthBloc.get(context).otpController,
-                  ),
-                  SizedBox(height: 16.h),
-                  OtpCountdownTimer(onResend: () {
-                    AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966${signupEntity.phoneNumber}"));
-                  }),
-                  SizedBox(height: 16.h),
-                  backOrContinueButtons(
-                    context: context,
-                    press: () {
-                      AuthBloc.get(context).add(
-                        SignUpEvent(
-                            code: AuthBloc.get(context).otpController.text,
-                            phoneNumber: "+966${signupEntity.phoneNumber}",
-                            fullName: signupEntity.fullName,
-                            cityId: signupEntity.city,
-                            documentNumber: signupEntity.documentNumber,
-                            docType: signupEntity.docType
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                            docType: signupEntity.docType,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
