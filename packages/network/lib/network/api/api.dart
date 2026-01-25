@@ -55,7 +55,7 @@ class ApiImpl extends API {
         queryParameters: request.params,
         options: Options(
           sendTimeout: DurationManager.apiTimeout,
-          headers: request.headers,
+          headers: _buildHeaders(request),
         ),
         cancelToken: cancelToken // Attach the CancelToken
         );
@@ -81,7 +81,7 @@ class ApiImpl extends API {
         },
         sendTimeout: DurationManager.apiTimeout,
         receiveTimeout: DurationManager.apiReceiveTimeout,
-        headers: request.headers,
+        headers: _buildHeaders(request),
       ),
     );
     final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
@@ -99,7 +99,7 @@ class ApiImpl extends API {
         data: request.body,
         options: Options(
           sendTimeout: DurationManager.apiTimeout,
-          headers: request.headers,
+          headers: _buildHeaders(request),
         ));
     final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
     //Logger.logApiResponse(apiResponse);
@@ -113,7 +113,7 @@ class ApiImpl extends API {
     FormData formData = FormData.fromMap(formDataMap);
     //Logger.logApiRequest(request, request.media!.requestType.type);
 
-    final Options options = Options(headers: request.headers);
+    final Options options = Options(headers: _buildHeaders(request));
     final Map<String, dynamic>? queryParameters = request.params;
 
     final Response response = await _sendRequest(
@@ -166,12 +166,20 @@ class ApiImpl extends API {
         queryParameters: request.params,
         options: Options(
           sendTimeout: DurationManager.apiTimeout,
-          headers: request.headers,
+          headers: _buildHeaders(request),
         ));
     print(response);
     final ApiResponse apiResponse = ApiResponseMapper.fromResponse(response);
     //Logger.logApiResponse(apiResponse);
 
     return apiResponse;
+  }
+
+  Map<String, dynamic>? _buildHeaders(ApiRequest request) {
+    final headers = <String, dynamic>{...?request.headers};
+    if (request.withoutAcceptLanguage) {
+      headers['_removeAcceptLanguage'] = true;
+    }
+    return headers.isEmpty ? null : headers;
   }
 }
