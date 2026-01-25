@@ -153,7 +153,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   borderRadius: BorderRadius.circular(12.r),
                   child: Image.asset(
                     AppAssets
-                        .greenLogo, // Placeholder - replace with rider image
+                        .greenLogo,
                     width: 96.w,
                     height: 96.h,
                     fit: BoxFit.cover,
@@ -230,17 +230,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   ),
                   onPressed: () {
                     printBlue('PaymentScreen: Confirming payment and resetting app state');
-                    
-                    // Reset trip state to online
-                    // This will:
-                    // - Clear all trip-specific data
-                    // - Stop trip-specific location updates
-                    // - Re-enable request listening
-                    // - Start general location updates
-                    // - Emit DriverOnline state
+
                     di<TripBloc>().add(const ResetToOnlineEvent());
                     
-                    // Navigate back to map page
                     context.go(RoutesPath.mapPage);
                   },
                 ),

@@ -229,18 +229,18 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   ) {
     printBlue('TripBloc: Resetting to online state - clearing all trip data');
     
-    // Stop current location updates (with trip-specific tracking)
     signalRService.stopLocationUpdates();
-    
-    // Re-enable request listening (in case it was disabled)
+
+    signalRService.disableRequestListening();
+
     signalRService.enableRequestListening();
     
-    // Start location updates without trip ID (general tracking)
+
     signalRService.startLocationUpdates(tripId: null);
     
     printGreen('TripBloc: Reset complete - ready for new requests');
     
-    // Emit DriverOnline state
+
     emit(DriverOnline());
   }
 

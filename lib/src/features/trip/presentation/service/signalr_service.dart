@@ -79,7 +79,6 @@ class SignalRService {
   Future<void> initSignalR() async {
     if (_hubConnection != null) return;
 
-    // Get access token only if not already initialized
     if (_accessToken == null) {
       _accessToken = await di<AuthLocalDataSource>().getAccessToken();
     }
@@ -227,7 +226,6 @@ class SignalRService {
       }
     });
 
-    // Set up TripCompleted listener
     completeTrip();
   }
 
@@ -307,8 +305,7 @@ class SignalRService {
     printBlue("SignalR: Disabling Request Listening");
     _hubConnection?.off("ReceiveNewRequest");
     _hubConnection?.off("RequestCancelled");
-    // Note: We keep TripStatusUpdated and TripCompleted listeners active
-    // They are needed during trip progress and don't interfere when offline/on break
+
   }
 
   Future<void> startConnection() async {
