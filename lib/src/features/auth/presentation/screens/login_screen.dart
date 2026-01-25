@@ -1,5 +1,6 @@
 import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
+import 'package:driver_app/src/core/widgets/app_loading.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_states.dart';
 import 'package:driver_app/src/features/auth/presentation/widgets/login_widgets/login_button.dart';
@@ -38,39 +39,43 @@ class LoginScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 80.h,
-            title: Text("login".tr(), style: AppTextStyles.getSemiBoldStyle()),
-          ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: AppPaddings.defaultScreen,
-              child: Column(
-                children: [
-                  SizedBox(height: 10.h),
-                  Form(
-                    key: formKey,
-                    child: PhoneNumberField(
-                      phoneController: phoneController,
-                      numCodeController: numCodeController,
+        return AppLoading(
+                    isLoading: state is LoadingSendOtpState,
+
+          child: Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 80.h,
+              title: Text("login".tr(), style: AppTextStyles.getSemiBoldStyle()),
+            ),
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: AppPaddings.defaultScreen,
+                child: Column(
+                  children: [
+                    SizedBox(height: 10.h),
+                    Form(
+                      key: formKey,
+                      child: PhoneNumberField(
+                        phoneController: phoneController,
+                        numCodeController: numCodeController,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 16.h),
-                  loginButton(
-                    context: context,
-                    phoneController: phoneController,
-                    formKey: formKey,
-                  ),
-                  orContinueWithRow(),
-                  continueWithGoogle(),
-                  continueWithFacebook(),
-                  continueWithApple(),
-                  SizedBox(height: 20.h),
-
-
-                  createAccountPhrase(context: context),
-                ],
+                    SizedBox(height: 16.h),
+                    loginButton(
+                      context: context,
+                      phoneController: phoneController,
+                      formKey: formKey,
+                    ),
+                    orContinueWithRow(),
+                    continueWithGoogle(),
+                    continueWithFacebook(),
+                    continueWithApple(),
+                    SizedBox(height: 20.h),
+          
+          
+                    createAccountPhrase(context: context),
+                  ],
+                ),
               ),
             ),
           ),

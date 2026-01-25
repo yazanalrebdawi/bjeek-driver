@@ -1,6 +1,7 @@
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:driver_app/src/core/widgets/app_loading.dart';
 import 'package:driver_app/src/core/widgets/custom_drop_down.dart';
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_bloc.dart';
@@ -53,73 +54,77 @@ class SignUpScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Scaffold(
-          appBar: AppBar(
-            toolbarHeight: 100.h,
-            title: Text(
-              "create_account".tr(),
-              style: AppTextStyles.getSemiBoldStyle(),
+        return AppLoading(
+                    isLoading: state is LoadingSendOtpState,
+
+          child: Scaffold(
+            appBar: AppBar(
+              toolbarHeight: 100.h,
+              title: Text(
+                "create_account".tr(),
+                style: AppTextStyles.getSemiBoldStyle(),
+              ),
             ),
-          ),
-          body: Padding(
-            padding: AppPaddings.defaultScreen,
-            child: SingleChildScrollView(
-              child: Form(
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                key: formKey,
-                child: Column(
-                  children: [
-                    SizedBox(height: 10.h),
-                    CustomTextFormField(
-                      controller: fullNameController,
-                      labelText: "full_name".tr(),
-                      validator: (value) => ValidatorManager.requiredField(
-                        value,
-                        "full_name".tr(),
+            body: Padding(
+              padding: AppPaddings.defaultScreen,
+              child: SingleChildScrollView(
+                child: Form(
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  key: formKey,
+                  child: Column(
+                    children: [
+                      SizedBox(height: 10.h),
+                      CustomTextFormField(
+                        controller: fullNameController,
+                        labelText: "full_name".tr(),
+                        validator: (value) => ValidatorManager.requiredField(
+                          value,
+                          "full_name".tr(),
+                        ),
                       ),
-                    ),
-                    16.sizedH,
-                    PhoneNumberField(
-                      phoneController: phoneNumberController,
-                      numCodeController: numCodeController,
-                    ),
-                    16.sizedH,
-                    CustomDropdown(
-                      currentValue: cityController,
-                      label: "city".tr(),
-                      validator: (value) =>
-                          ValidatorManager.requiredField(value, 'city'.tr()),
-                      items: AuthBloc.get(context).citiesList,
-                      onChanged: (String value) {
-                        cityController = value;
-                      },
-                    ),
-                    16.sizedH,
-                    identityTypeRow(
-                      context: context,
-                      documentNumController: documentNumController,
-                      type: docType,
-                      onTypeChanged: (v) => docType = v,
-                    ),
-                    SizedBox(height: 30.h),
-                    GradientElevatedButton(
-                      label: "continue".tr(),
-                      fullWidth: true,
-                      onPressed: () {
-                        if (formKey.currentState!.validate()) {
-                          AuthBloc.get(context).add(
-                            SendOtpEvent(
-                              phoneNumber: "+966${phoneNumberController.text}",
-                              processType: 2,
-                            ),
-                          );
-                        }
-                      },
-                      suffix: arrowContainer(),
-                    ),
-                    SizedBox(height: 30.h),
-                    acceptTermsCheckBox(termsAccept: termsAccept),
-                  ],
+                      16.sizedH,
+                      PhoneNumberField(
+                        phoneController: phoneNumberController,
+                        numCodeController: numCodeController,
+                      ),
+                      16.sizedH,
+                      CustomDropdown(
+                        currentValue: cityController,
+                        label: "city".tr(),
+                        validator: (value) =>
+                            ValidatorManager.requiredField(value, 'city'.tr()),
+                        items: AuthBloc.get(context).citiesList,
+                        onChanged: (String value) {
+                          cityController = value;
+                        },
+                      ),
+                      16.sizedH,
+                      identityTypeRow(
+                        context: context,
+                        documentNumController: documentNumController,
+                        type: docType,
+                        onTypeChanged: (v) => docType = v,
+                      ),
+                      SizedBox(height: 30.h),
+                      GradientElevatedButton(
+                        label: "continue".tr(),
+                        fullWidth: true,
+                        onPressed: () {
+                          if (formKey.currentState!.validate()) {
+                            AuthBloc.get(context).add(
+                              SendOtpEvent(
+                                phoneNumber: "+966${phoneNumberController.text}",
+                                processType: 2,
+                              ),
+                            );
+                          }
+                        },
+                        suffix: arrowContainer(),
+                      ),
+                      SizedBox(height: 30.h),
+                      acceptTermsCheckBox(termsAccept: termsAccept),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -1,3 +1,5 @@
+import 'package:driver_app/src/core/routes/route_cash.dart';
+import 'package:driver_app/src/core/routes/router_observer.dart';
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
@@ -30,21 +32,28 @@ class AppRoutes {
       final accessToken = await authLocalDataSource.getAccessToken();
       final isLoggedIn = accessToken != null && accessToken.isNotEmpty;
 
-      final isOnLoginPage =
+      final isOnAuthPage =
           state.matchedLocation == RoutesPath.loginPage ||
               state.matchedLocation == RoutesPath.signUpPage ||
               state.matchedLocation == RoutesPath.loginOtpPage ||
               state.matchedLocation == RoutesPath.signupOtpPage;
 
-      if (isLoggedIn && isOnLoginPage) {
-        return RoutesPath.mapPage;
-      }
-
-      if (!isLoggedIn && !isOnLoginPage) {
+      if (!isLoggedIn && !isOnAuthPage) {
+        await RouteCache.saveLastRoute(state.matchedLocation);
         return RoutesPath.loginPage;
       }
+
+      if (isLoggedIn && isOnAuthPage) {
+        final lastRoute = await RouteCache.getLastRoute();
+        return lastRoute ?? RoutesPath.mapPage;
+      }
+
       return null;
     },
+    observers: [
+      RouteObserverCache(),
+    ],
+
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,

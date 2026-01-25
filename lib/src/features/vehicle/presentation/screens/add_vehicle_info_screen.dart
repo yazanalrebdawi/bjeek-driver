@@ -15,6 +15,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/back_arrow_button.dart';
 import '../bloc/vehicle_bloc.dart';
 import '../bloc/vehicle_states.dart';
+import '../service/cached_steps.dart';
 import '../widgets/locked_bottom_sheet.dart';
 import '../widgets/step_widgets.dart';
 import 'bank_info_section.dart';
@@ -35,8 +36,19 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
   }
 
 
+  @override
+  void dispose() {
+    _onInspectionApproved();
+    super.dispose();
+  }
+
   Future<void> _checkStepsLock() async {
     VehicleBloc.get(context).add(GetCurrentDriverEvent());
+  }
+
+
+  void _onInspectionApproved() async {
+  await StepsCache.clearAll();
   }
 
   @override

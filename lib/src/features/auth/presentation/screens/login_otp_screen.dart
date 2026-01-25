@@ -1,5 +1,6 @@
 import 'package:driver_app/src/core/routes/routes_config.dart';
 import 'package:driver_app/src/core/routes/routes_path.dart';
+import 'package:driver_app/src/core/widgets/app_loading.dart';
 import 'package:driver_app/src/core/widgets/back_arrow_button.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
@@ -38,55 +39,59 @@ class LoginOtpScreen extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        return Scaffold(
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsetsGeometry.symmetric(vertical: 50.h,horizontal: 12.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  backArrowButton(context: context),
-                  SizedBox(height: 30.h,),
-                  Text(
-                    "confirm_otp".tr(),
-                    style: AppTextStyles.getBoldStyle(),
-                  ),
-                  SizedBox(height: 10.h,),
-                  Text(
-                    "add_otp".tr(namedArgs: {"number": "*****966${phoneNumber.getFirst4Chars}+"}),
-                    maxLines: 2,
-                    style: AppTextStyles.getRegularStyle(),
-                  ),
-                  SizedBox(height: 32.h),
-                  OtpDigit(
-                    onCompleted: (otp) {
-                   /*   AuthBloc.get(context).add(
-                        LoginEvent(
-                          phoneNumber: "+966$phoneNumber",
-                          code: AuthBloc.get(context).otpController.text,
-                        ),
-                      );*/
-                    },
-                    controller: AuthBloc.get(context).otpController,
-                  ),
-                  SizedBox(height: 16.h),
-                  OtpCountdownTimer(
-                      onResend: () {
-                    AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966$phoneNumber"));
-                  }),
-                  SizedBox(height: 16.h),
-                  backOrContinueButtons(
-                    context: context,
-                    press: () {
-                      AuthBloc.get(context).add(
-                        LoginEvent(
-                          phoneNumber: "+966$phoneNumber",
-                          code: AuthBloc.get(context).otpController.text,
-                        ),
-                      );
-                    },
-                  ),
-                ],
+        return AppLoading(
+                      isLoading: state is LoadingLoginState,
+
+          child: Scaffold(
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsetsGeometry.symmetric(vertical: 50.h,horizontal: 12.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    backArrowButton(context: context),
+                    SizedBox(height: 30.h,),
+                    Text(
+                      "confirm_otp".tr(),
+                      style: AppTextStyles.getBoldStyle(),
+                    ),
+                    SizedBox(height: 10.h,),
+                    Text(
+                      "add_otp".tr(namedArgs: {"number": "*****966${phoneNumber.getFirst4Chars}+"}),
+                      maxLines: 2,
+                      style: AppTextStyles.getRegularStyle(),
+                    ),
+                    SizedBox(height: 32.h),
+                    OtpDigit(
+                      onCompleted: (otp) {
+                     /*   AuthBloc.get(context).add(
+                          LoginEvent(
+                            phoneNumber: "+966$phoneNumber",
+                            code: AuthBloc.get(context).otpController.text,
+                          ),
+                        );*/
+                      },
+                      controller: AuthBloc.get(context).otpController,
+                    ),
+                    SizedBox(height: 16.h),
+                    OtpCountdownTimer(
+                        onResend: () {
+                      AuthBloc.get(context).add(GetOtpEvent(phoneNumber: "+966$phoneNumber"));
+                    }),
+                    SizedBox(height: 16.h),
+                    backOrContinueButtons(
+                      context: context,
+                      press: () {
+                        AuthBloc.get(context).add(
+                          LoginEvent(
+                            phoneNumber: "+966$phoneNumber",
+                            code: AuthBloc.get(context).otpController.text,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
