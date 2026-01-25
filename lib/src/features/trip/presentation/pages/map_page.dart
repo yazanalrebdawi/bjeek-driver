@@ -29,7 +29,6 @@ class _MapPageState extends State<MapPage> {
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
   
-  // Store current trip ID to persist across state changes
   String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
@@ -41,218 +40,206 @@ class _MapPageState extends State<MapPage> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: di<TripBloc>(),
-      child: Scaffold(
-        body: Stack(
-          children: [
-            GoogleMap(
-              mapType: MapType.normal,
-              initialCameraPosition: _kDefaultPosition,
-              onMapCreated: (GoogleMapController controller) {
-                _mapController = controller;
-              },
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              polylines: _polylines,
-              markers: _markers,
-            ),
-
-            Positioned(
-              top: 50,
-              left: 20,
-              right: 20,
-              child: BlocConsumer<TripBloc, TripState>(
-                listener: (context, state) {
-                  if (state is TripError) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(state.message)));
-                  } else if (state is TripRequestReceived) {
-                    _renderRequestOnMap(state.requestData);
-                    showTripRequestDialog(
-                      context,
-                      state.requestData,
-                      onCancel: () {
-                        _clearMap();
-                      },
-                    );
-                  } else if (state is TripCancelled) {
-                    if (Navigator.of(context).canPop()) {
-                      Navigator.of(context).pop();
-                    }
-                    _clearMap();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Trip Cancelled')),
-                    );
-                  } else if (state is TripRequestResponded) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          state.accepted
-                              ? "Request Accepted!"
-                              : "Request Declined",
-                        ),
-                      ),
-                    );
-                    if (state.accepted) {
-                      _startDriverTracking();
-                      // Render driver polyline if available
-                      if (state.acceptRequestModel.encodedDriverPolyline != null &&
-                          state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
-                        _renderDriverPolyline(
-                          state.acceptRequestModel.encodedDriverPolyline!,
-                        );
-                      }
-                    } else {
-                      // If request was declined, clear the map
-                      _clearMap();
-                    }
-                  }
-                  // else if (state is ArrivedAtPickupPoint) {
-                  //   ScaffoldMessenger.of(context).showSnackBar(
-                  //     const SnackBar(content: Text('Arrived at pickup point!')),
-                  //   );
-                  // }
-                  // else if (state is TripStarted) {
-                  //   ScaffoldMessenger.of(context).showSnackBar(
-                  //     const SnackBar(content: Text('Trip started!')),
-                  //   );
-                  // }
-                  else if (state is TripCompleted) {
-                    context.push(RoutesPath.paymentPage);
-                  }                   else if (state is DriverOnline) {
-                    // When returning to online state (e.g., after payment), clear trip-related UI
-                    _clearMap();
-                    _driverLocationSub?.cancel();
-                    _driverLocationSub = null;
-                    // Zoom camera to driver's location
-                    _zoomToDriverLocation();
-                  }
+      child: WillPopScope(
+        onWillPop: () async => false,
+        child: Scaffold(
+          body: Stack(
+            children: [
+              GoogleMap(
+                mapType: MapType.normal,
+                initialCameraPosition: _kDefaultPosition,
+                onMapCreated: (GoogleMapController controller) {
+                  _mapController = controller;
                 },
+                myLocationEnabled: true,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                polylines: _polylines,
+                markers: _markers,
+              ),
+
+              Positioned(
+                top: 50,
+                left: 20,
+                right: 20,
+                child: BlocConsumer<TripBloc, TripState>(
+                  listener: (context, state) {
+                    if (state is TripError) {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(state.message)));
+                    } else if (state is TripRequestReceived) {
+                      _renderRequestOnMap(state.requestData);
+                      showTripRequestDialog(
+                        context,
+                        state.requestData,
+                        onCancel: () {
+                          _clearMap();
+                        },
+                      );
+                    } else if (state is TripCancelled) {
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      }
+                      _clearMap();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Trip Cancelled')),
+                      );
+                    } else if (state is TripRequestResponded) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            state.accepted
+                                ? "Request Accepted!"
+                                : "Request Declined",
+                          ),
+                        ),
+                      );
+                      if (state.accepted) {
+                        _startDriverTracking();
+                        // Render driver polyline if available
+                        if (state.acceptRequestModel.encodedDriverPolyline != null &&
+                            state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
+                          _renderDriverPolyline(
+                            state.acceptRequestModel.encodedDriverPolyline!,
+                          );
+                        }
+                      } else {
+                        // If request was declined, clear the map
+                        _clearMap();
+                      }
+                    }
+                    // else if (state is ArrivedAtPickupPoint) {
+                    //   ScaffoldMessenger.of(context).showSnackBar(
+                    //     const SnackBar(content: Text('Arrived at pickup point!')),
+                    //   );
+                    // }
+                    // else if (state is TripStarted) {
+                    //   ScaffoldMessenger.of(context).showSnackBar(
+                    //     const SnackBar(content: Text('Trip started!')),
+                    //   );
+                    // }
+                    else if (state is TripCompleted) {
+                      context.push(RoutesPath.paymentPage);
+                    }                   else if (state is DriverOnline) {
+                      _clearMap();
+                      _driverLocationSub?.cancel();
+                      _driverLocationSub = null;
+                      _zoomToDriverLocation();
+                    }
+                  },
+                  builder: (context, state) {
+                    return _buildTopStatusBar(context, state);
+                  },
+                ),
+              ),
+
+              BlocBuilder<TripBloc, TripState>(
                 builder: (context, state) {
-                  return _buildTopStatusBar(context, state);
+                  if (state is TripLoading) {
+                    return Container(
+                      color: Colors.black45,
+                      child: const Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  return const SizedBox.shrink();
                 },
               ),
-            ),
 
-            BlocBuilder<TripBloc, TripState>(
-              builder: (context, state) {
-                if (state is TripLoading) {
-                  return Container(
-                    color: Colors.black45,
-                    child: const Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+              BlocBuilder<TripBloc, TripState>(
+                builder: (context, state) {
+                  if (state is TripRequestResponded && state.accepted) {
+                    return Positioned(
+                      bottom: 30,
+                      left: 20,
+                      right: 20,
+                      child: _buildArriveToUserButton(context, state),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
 
-            BlocBuilder<TripBloc, TripState>(
-              builder: (context, state) {
-                if (state is TripRequestResponded && state.accepted) {
-                  return Positioned(
-                    bottom: 30,
-                    left: 20,
-                    right: 20,
-                    child: _buildArriveToUserButton(context, state),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+              BlocBuilder<TripBloc, TripState>(
+                builder: (context, state) {
+                  if (state is ArrivedAtPickupPoint) {
+                    _currentTripId = state.tripId;
+                  }
 
-            BlocBuilder<TripBloc, TripState>(
-              builder: (context, state) {
-                // Store tripId when we arrive at pickup
-                if (state is ArrivedAtPickupPoint) {
-                  _currentTripId = state.tripId;
-                }
-                
-                // Clear tripId when trip is started
-                if (state is TripStarted) {
-                  // Keep the tripId for the in-progress phase
-                  _currentTripId = state.tripId;
-                }
-                
-                // Clear tripId when trip is completed or cancelled
-                if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
-                  _currentTripId = null;
-                }
-                
-                // Show WaitingForCustomer bottom sheet when:
-                // 1. Driver has arrived at pickup (ArrivedAtPickupPoint)
-                // 2. Receiving status updates after arrival (TripStatusUpdated with ArrivedAtPickup status)
-                bool showWaitingSheet = false;
-                
-                if (state is ArrivedAtPickupPoint) {
-                  showWaitingSheet = true;
-                } else if (state is TripStatusUpdated && _currentTripId != null) {
-                  // Check if we're in the "waiting for customer" phase
-                  String status = state.tripStatusData.status.toLowerCase();
-                  if (status.contains('arrived') || status == 'arrivedatpickup') {
+                  if (state is TripStarted) {
+                    _currentTripId = state.tripId;
+                  }
+
+                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                    _currentTripId = null;
+                  }
+                  bool showWaitingSheet = false;
+
+                  if (state is ArrivedAtPickupPoint) {
                     showWaitingSheet = true;
+                  } else if (state is TripStatusUpdated && _currentTripId != null) {
+                    String status = state.tripStatusData.status.toLowerCase();
+                    if (status.contains('arrived') || status == 'arrivedatpickup') {
+                      showWaitingSheet = true;
+                    }
                   }
-                }
-                
-                if (showWaitingSheet && _currentTripId != null) {
-                  return WaitingForCustomer(
-                    onSwipeCallback: () {
-                      context.read<TripBloc>().add(
-                        StartTripEvent(tripId: _currentTripId!),
-                      );
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
 
-            BlocBuilder<TripBloc, TripState>(
-              builder: (context, state) {
-                // Show TripInProgressWidget when:
-                // 1. Trip has been started (TripStarted)
-                // 2. Receiving status updates after start (TripStatusUpdated with InProgress status)
-                
-                bool showInProgressSheet = false;
-                
-                if (state is TripStarted) {
-                  showInProgressSheet = true;
-                } else if (state is TripStatusUpdated && _currentTripId != null) {
-                  // Check if we're in the "in progress" phase
-                  String status = state.tripStatusData.status.toLowerCase();
-                  if (status.contains('inprogress') || status.contains('started')) {
-                    showInProgressSheet = true;
-                  }
-                }
-                
-                if (showInProgressSheet && _currentTripId != null) {
-                  return TripInProgressWidget(
-                    onSwipeCallback: () async {
-                      try {
-                        final locationService = di<LocationService>();
-                        final currentLocation = await locationService
-                            .getCurrentLocation();
+                  if (showWaitingSheet && _currentTripId != null) {
+                    return WaitingForCustomer(
+                      onSwipeCallback: () {
                         context.read<TripBloc>().add(
-                          CompleteTripEvent(
-                            tripId: _currentTripId!,
-                            dropOffLatitude: currentLocation.latitude
-                                .toString(),
-                            dropOffLongitude: currentLocation.longitude
-                                .toString(),
-                          ),
+                          StartTripEvent(tripId: _currentTripId!),
                         );
-                      } catch (e) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to get location: $e')),
-                        );
-                      }
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ],
+                      },
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+
+              BlocBuilder<TripBloc, TripState>(
+                builder: (context, state) {
+
+                  bool showInProgressSheet = false;
+
+                  if (state is TripStarted) {
+                    showInProgressSheet = true;
+                  } else if (state is TripStatusUpdated && _currentTripId != null) {
+                    String status = state.tripStatusData.status.toLowerCase();
+                    if (status.contains('inprogress') || status.contains('started')) {
+                      showInProgressSheet = true;
+                    }
+                  }
+
+                  if (showInProgressSheet && _currentTripId != null) {
+                    return TripInProgressWidget(
+                      onSwipeCallback: () async {
+                        try {
+                          final locationService = di<LocationService>();
+                          final currentLocation = await locationService
+                              .getCurrentLocation();
+                          context.read<TripBloc>().add(
+                            CompleteTripEvent(
+                              tripId: _currentTripId!,
+                              dropOffLatitude: currentLocation.latitude
+                                  .toString(),
+                              dropOffLongitude: currentLocation.longitude
+                                  .toString(),
+                            ),
+                          );
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failed to get location: $e')),
+                          );
+                        }
+                      },
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -303,7 +290,6 @@ class _MapPageState extends State<MapPage> {
 
   void _renderRequestOnMap(TripRequestModel request) {
     try {
-      // Validate request data
       if (request.encodedPolyline.isEmpty) {
         printWarning(
           'Warning: encodedPolyline is empty for request ${request.rideRequestId}',
@@ -466,7 +452,6 @@ class _MapPageState extends State<MapPage> {
     }
 
     try {
-      // If we have the driver's last known location, use it
       if (_driverLatLng != null) {
         _mapController!.animateCamera(
           CameraUpdate.newCameraPosition(
@@ -506,16 +491,9 @@ class _MapPageState extends State<MapPage> {
   }
 
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
-    // Priority: Offline/OnBreak states take precedence
-    // Then check if driver is online (explicitly or during trip states)
+
     bool isOnBreak = state is DriverOnBreak;
     bool isOffline = state is DriverOffline;
-    
-    // Consider driver online if:
-    // 1. Explicitly DriverOnline state
-    // 2. Any trip-related state (new request, accepted, arrived, started, completed)
-    // This ensures the switcher shows "online" during active trip states
-    // But only if not explicitly offline or on break
     bool isOnline = !isOffline && !isOnBreak && (
         state is DriverOnline ||
         state is TripRequestReceived ||
