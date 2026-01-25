@@ -35,7 +35,7 @@ class SignupOtpScreen extends StatelessWidget {
           ToastHelper.notificationToast(msg: state.message);
         }
         if (state is SuccessSignUpState) {
-          context.push(RoutesPath.addVehicleInfoScreen);
+          context.push(RoutesPath.addVehicleInfoScreen,extra: 'signup');
         }
       },
       builder: (context, state) {

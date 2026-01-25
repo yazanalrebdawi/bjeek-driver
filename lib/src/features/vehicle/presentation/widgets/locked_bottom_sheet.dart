@@ -1,6 +1,6 @@
 import 'package:driver_app/src/core/helpers/date_helper.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
-import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

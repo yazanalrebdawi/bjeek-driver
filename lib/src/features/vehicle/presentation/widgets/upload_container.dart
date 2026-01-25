@@ -3,23 +3,23 @@ import 'dart:io';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
-import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/helpers/maps_helper.dart';
-import '../bloc/vehicle_states.dart' show RefreshImagesState;
+import '../bloc/media_bloc/media_states.dart';
 
 class UploadRow extends StatelessWidget {
   final String title;
   final bool isRequired;
- // final Future<void> Function() onUpload;
+
+  // final Future<void> Function() onUpload;
   final File? previewImage;
   final String? uploadText;
   final bool readOnly;
   final VehicleDocumentType type;
-
 
   const UploadRow({
     super.key,
@@ -34,13 +34,11 @@ class UploadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    VehicleBloc bloc = VehicleBloc.get(context);
+    MediaBloc bloc = MediaBloc.get(context);
     return FormField<File>(
       validator: (value) {
         if (isRequired && previewImage == null) {
-          return 'validate_null'.tr(namedArgs: {
-            "field": title
-          });
+          return 'validate_null'.tr(namedArgs: {"field": title});
         }
         return null;
       },
@@ -81,12 +79,7 @@ class UploadRow extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () async {
                         if (readOnly) return;
-
-                        final file = await bloc.pickImage();
-                        if (file != null) {
-                          bloc.imageFiles[type] = file;
-                          bloc.emit(RefreshImagesState());
-                        }
+                        bloc.onUploadImage(type: type);
                         //await onUpload();
                         fieldState.didChange(previewImage); // notify FormField
                       },
@@ -98,39 +91,41 @@ class UploadRow extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16.r),
                           child: previewImage != null
                               ? Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 10.h,
-                              vertical: 20.w,
-                            ),
-                            decoration: AppDecorations.defContainerBorder(
-                              borderThick: 0,
-                              radius: 4.r,
-                            ),
-                            child: Image.file(
-                              previewImage!,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                              const Icon(Icons.broken_image, size: 40),
-                            ),
-                          )
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 10.h,
+                                    vertical: 20.w,
+                                  ),
+                                  decoration: AppDecorations.defContainerBorder(
+                                    borderThick: 0,
+                                    radius: 4.r,
+                                  ),
+                                  child: Image.file(
+                                    previewImage!,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.broken_image,
+                                      size: 40,
+                                    ),
+                                  ),
+                                )
                               : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.add,
-                                size: 24.sp,
-                                color: AppColors.slate400,
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                uploadText ?? 'upload_image'.tr(),
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: AppColors.slate400,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add,
+                                      size: 24.sp,
+                                      color: AppColors.slate400,
+                                    ),
+                                    SizedBox(height: 4.h),
+                                    Text(
+                                      uploadText ?? 'upload_image'.tr(),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: AppColors.slate400,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
                     ),
