@@ -73,11 +73,13 @@ class _MapPageState extends State<MapPage> {
                       context,
                       state.requestData,
                       onCancel: () {
-                        // Clear all routes on map when cancel icon is clicked
                         _clearMap();
                       },
                     );
                   } else if (state is TripCancelled) {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    }
                     _clearMap();
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Trip Cancelled')),
