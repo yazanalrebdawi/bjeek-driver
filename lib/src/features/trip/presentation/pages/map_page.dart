@@ -160,35 +160,31 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
+              // Waiting for Customer bottom sheet
               BlocBuilder<TripBloc, TripState>(
+                buildWhen: (previous, current) {
+                  return current is ArrivedAtPickupPoint ||
+                      current is TripStarted ||
+                      current is TripCompleted ||
+                      current is TripCancelled ||
+                      current is DriverOnline ||
+                      current is TripLoading;
+                },
                 builder: (context, state) {
+                  // Update trip ID tracking
                   if (state is ArrivedAtPickupPoint) {
                     _currentTripId = state.tripId;
                   }
-
-                  if (state is TripStarted) {
-                    _currentTripId = state.tripId;
-                  }
-
                   if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
                     _currentTripId = null;
                   }
-                  bool showWaitingSheet = false;
 
+                  // Show waiting sheet only when ArrivedAtPickupPoint
                   if (state is ArrivedAtPickupPoint) {
-                    showWaitingSheet = true;
-                  } else if (state is TripStatusUpdated && _currentTripId != null) {
-                    String status = state.tripStatusData.status.toLowerCase();
-                    if (status.contains('arrived') || status == 'arrivedatpickup') {
-                      showWaitingSheet = true;
-                    }
-                  }
-
-                  if (showWaitingSheet && _currentTripId != null) {
                     return WaitingForCustomer(
                       onSwipeCallback: () {
                         context.read<TripBloc>().add(
-                          StartTripEvent(tripId: _currentTripId!),
+                          StartTripEvent(tripId: state.tripId),
                         );
                       },
                     );
@@ -197,34 +193,36 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
+              // Trip In Progress bottom sheet
               BlocBuilder<TripBloc, TripState>(
+                buildWhen: (previous, current) {
+                  return current is TripStarted ||
+                      current is TripCompleted ||
+                      current is TripCancelled ||
+                      current is DriverOnline ||
+                      current is TripLoading;
+                },
                 builder: (context, state) {
-
-                  bool showInProgressSheet = false;
-
+                  // Update trip ID tracking
                   if (state is TripStarted) {
-                    showInProgressSheet = true;
-                  } else if (state is TripStatusUpdated && _currentTripId != null) {
-                    String status = state.tripStatusData.status.toLowerCase();
-                    if (status.contains('inprogress') || status.contains('started')) {
-                      showInProgressSheet = true;
-                    }
+                    _currentTripId = state.tripId;
+                  }
+                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                    _currentTripId = null;
                   }
 
-                  if (showInProgressSheet && _currentTripId != null) {
+                  // Show in progress sheet only when TripStarted
+                  if (state is TripStarted) {
                     return TripInProgressWidget(
                       onSwipeCallback: () async {
                         try {
                           final locationService = di<LocationService>();
-                          final currentLocation = await locationService
-                              .getCurrentLocation();
+                          final currentLocation = await locationService.getCurrentLocation();
                           context.read<TripBloc>().add(
                             CompleteTripEvent(
-                              tripId: _currentTripId!,
-                              dropOffLatitude: currentLocation.latitude
-                                  .toString(),
-                              dropOffLongitude: currentLocation.longitude
-                                  .toString(),
+                              tripId: state.tripId,
+                              dropOffLatitude: currentLocation.latitude.toString(),
+                              dropOffLongitude: currentLocation.longitude.toString(),
                             ),
                           );
                         } catch (e) {

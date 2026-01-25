@@ -23,6 +23,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   StreamSubscription? _cancelRequestSubscription;
   StreamSubscription? _tripCompletedSubscription;
   StreamSubscription? _tripStatusUpdatedSubscription;
+  
+  // Track the current trip ID for status updates
+  String? _lastTripId;
 
   TripBloc({
     required this.tripUseCase,
@@ -154,6 +157,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold((error) => emit(TripError(message: error.toString())), (
       response,
     ) {
+      if (event.accepted) {
+        _lastTripId = response.id;
+      }
       signalRService.startLocationUpdates(tripId: response.id);
       emit(TripRequestResponded(event.accepted, response));
     });
@@ -170,10 +176,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
-          printWarning('================== here emitted ==============');
-          emit(ArrivedAtPickupPoint(event.tripId));
-
-
+        _lastTripId = event.tripId;
+        printWarning('================== ArrivedAtPickupPoint emitted, tripId: ${event.tripId} ==============');
+        emit(ArrivedAtPickupPoint(event.tripId));
       },
     );
   }
@@ -186,7 +191,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     final result = await tripUseCase.startTrip(tripId: event.tripId);
     result.fold(
       (error) => emit(TripError(message: error.toString())),
-      (_) => emit(TripStarted(event.tripId)),
+      (_) {
+        _lastTripId = event.tripId;
+        printWarning('================== TripStarted emitted, tripId: ${event.tripId} ==============');
+        emit(TripStarted(event.tripId));
+      },
     );
   }
 
@@ -216,11 +225,40 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripCompleted(event.paymentData));
   }
 
+  TripStatusData? tripStatusData;
   void _onTripStatusUpdatedReceived(
     TripStatusUpdatedReceivedEvent event,
     Emitter<TripState> emit,
   ) {
-    emit(TripStatusUpdated(event.tripStatusData));
+    final currentState = state;
+    tripStatusData = event.tripStatusData;
+
+    printGreen('TripBloc: Processing TripStatusUpdated - current state: ${currentState.runtimeType}');
+    printGreen('TripBloc: Status data - status: ${tripStatusData!.status}, message: ${tripStatusData!.message}');
+    emit(TripStatusUpdated(tripStatusData!));
+
+    // Merge the status data into the current trip stage state
+    if (currentState is ArrivedAtPickupPoint) {
+      printGreen('TripBloc: Updating ArrivedAtPickupPoint with new status data');
+      emit(currentState.copyWith(statusData: tripStatusData));
+    } else if (currentState is TripStarted) {
+      printGreen('TripBloc: Updating TripStarted with new status data');
+      emit(currentState.copyWith(statusData: tripStatusData));
+    } else {
+      // For other states, check the status to determine which state to emit
+      final status = tripStatusData!.status.toLowerCase();
+      if (status.contains('arrived') || status == 'arrivedatpickup') {
+        printGreen('TripBloc: Status indicates arrived, emitting ArrivedAtPickupPoint');
+        emit(ArrivedAtPickupPoint(_lastTripId ?? '', statusData: tripStatusData));
+      } else if (status.contains('inprogress') || status.contains('started')) {
+        printGreen('TripBloc: Status indicates in progress, emitting TripStarted');
+        emit(TripStarted(_lastTripId ?? '', statusData: tripStatusData));
+      } else {
+        // Fallback: emit as standalone TripStatusUpdated
+        printGreen('TripBloc: Emitting standalone TripStatusUpdated');
+        emit(TripStatusUpdated(tripStatusData!));
+      }
+    }
   }
 
   void _onResetToOnline(
@@ -229,17 +267,18 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   ) {
     printBlue('TripBloc: Resetting to online state - clearing all trip data');
     
+    // Clear the trip ID
+    _lastTripId = null;
+    
     signalRService.stopLocationUpdates();
 
     signalRService.disableRequestListening();
 
     signalRService.enableRequestListening();
-    
 
     signalRService.startLocationUpdates(tripId: null);
     
     printGreen('TripBloc: Reset complete - ready for new requests');
-    
 
     emit(DriverOnline());
   }

@@ -53,18 +53,30 @@ class TripRequestResponded extends TripState {
 
 class ArrivedAtPickupPoint extends TripState {
   final String tripId;
-  const ArrivedAtPickupPoint(this.tripId);
+  final TripStatusData? statusData;
+  
+  const ArrivedAtPickupPoint(this.tripId, {this.statusData});
+
+  ArrivedAtPickupPoint copyWith({TripStatusData? statusData}) {
+    return ArrivedAtPickupPoint(tripId, statusData: statusData ?? this.statusData);
+  }
 
   @override
-  List<Object?> get props => [tripId];
+  List<Object?> get props => [tripId, statusData];
 }
 
 class TripStarted extends TripState {
   final String tripId;
-  const TripStarted(this.tripId);
+  final TripStatusData? statusData;
+  
+  const TripStarted(this.tripId, {this.statusData});
+
+  TripStarted copyWith({TripStatusData? statusData}) {
+    return TripStarted(tripId, statusData: statusData ?? this.statusData);
+  }
 
   @override
-  List<Object?> get props => [tripId];
+  List<Object?> get props => [tripId, statusData];
 }
 
 class TripCompleted extends TripState {
