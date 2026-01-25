@@ -1,15 +1,11 @@
 import 'dart:async';
-import 'dart:io';
-import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/domain/entity/vehicle_entity.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_states.dart';
 import 'package:driver_app/src/features/vehicle/presentation/service/cashed_status.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:network/network_exception/network_exceptions.dart';
-import '../../../../../core/helpers/maps_helper.dart';
 import '../../../../trip/presentation/service/signalr_service.dart';
 import '../../../data/models/create_vehicle_inspection.dart';
 import '../../../data/models/vehicle.dart';
@@ -213,16 +209,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     );
   }
 
-  changeStep(ChangeStepEvent event, Emitter<VehicleStates> emit) async {
-    activeStep = event.index;
-    StepsCache.saveLastStep(activeStep);
-
-    emit(ChangeStepState());
-  }
-
-
-
-
 
   Future<void> _getCurrentDriver(
     GetCurrentDriverEvent event,
@@ -267,6 +253,19 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     );
   }
 
+  changeStep(ChangeStepEvent event, Emitter<VehicleStates> emit) async {
+    activeStep = event.index;
+    StepsCache.saveLastStep(activeStep);
+
+    emit(ChangeStepState());
+  }
+
+  void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
+    isStepsLocked = true;
+    StepsCache.saveIsStepsLocked(isStepsLocked);
+    emit(StepsLockedState());
+  }
+
   Future<void> resetVehicleData() async {
     // Clear caches
     await VehicleDraftService.clear();
@@ -290,12 +289,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     manufactureYearController.clear();
     vehicleFormNumber.clear();
 
-  }
-
-  void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
-    isStepsLocked = true;
-    StepsCache.saveIsStepsLocked(isStepsLocked);
-    emit(StepsLockedState());
   }
 
   void _updateVehicleInfo(
@@ -386,7 +379,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     DriverCache.saveStatus(driverStatus);
     emit(VehicleDocumentApprovedState(event.document));
   }
-
 
   @override
   Future<void> close() async {

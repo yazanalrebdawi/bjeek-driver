@@ -98,7 +98,7 @@ class VehicleLegalDocument extends StatelessWidget {
                         if (formKey.currentState!.validate()) {
                           vehicleBloc.lastCompleteStep = max(vehicleBloc.lastCompleteStep, vehicleBloc.activeStep,);
                           vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1,),);
-                          vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(isTimaraNumber: vehicleBloc.vehicleFormNumber.text)));
+                          vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(isTimaraNumber: vehicleBloc.vehicleFormNumber.text,documents: mediaBloc.documentsList)));
                         }
                       }
                     },
