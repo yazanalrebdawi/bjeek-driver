@@ -130,6 +130,7 @@ class SignalRService {
     });
 
     _hubConnection?.on("RequestCancelled", (arguments) {
+      printBlue('================ request cancelled =============');
       if (arguments != null && arguments.isNotEmpty) {
         _requestCancelledController.add(arguments.first);
       }
