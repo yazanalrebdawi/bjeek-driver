@@ -30,7 +30,7 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
       perMinuteRate: (json['perMinuteRate'] as num).toDouble(),
       perKilometerRate: (json['perKilometerRate'] as num).toDouble(),
       totalDistance: (json['totalDistance'] as num?)?.toDouble(),
-      totalDurationMinutes: (json['totalDurationMinutes'] as num).toInt(),
+      totalDurationMinutes: (json['totalDurationMinutes'] as num?)?.toInt(),
       surgeMultiplier: (json['surgeMultiplier'] as num).toDouble(),
       waitingCharges: (json['waitingCharges'] as num?)?.toDouble(),
       bonusAmount: (json['bonusAmount'] as num?)?.toDouble(),
@@ -46,7 +46,7 @@ TripModel _$TripModelFromJson(Map<String, dynamic> json) => TripModel(
           ? null
           : DateTime.parse(json['cancelledAt'] as String),
       driverFeedback: json['driverFeedback'] as String?,
-      driverRating: (json['driverRating'] as num).toDouble(),
+      driverRating: (json['driverRating'] as num?)?.toDouble(),
       incidentReport: json['incidentReport'] as String?,
       currentPassengerSequence:
           (json['currentPassengerSequence'] as num?)?.toInt(),
