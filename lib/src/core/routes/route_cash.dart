@@ -13,6 +13,10 @@ class RouteCache {
     return prefs.getString(_lastRouteKey);
   }
 
+
+
+
+
   static Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_lastRouteKey);

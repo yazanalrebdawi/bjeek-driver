@@ -8,7 +8,6 @@ import 'package:driver_app/src/features/auth/data/data_source/local_data_source.
 
 import '../durations/duration_manager.dart';
 
-
 class AppDio {
   late final Dio _dio;
   String? accessToken;
@@ -40,6 +39,13 @@ class AppDio {
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
+
+          // Remove Accept-Language header if requested
+          if (options.headers['_removeAcceptLanguage'] == true) {
+            options.headers.remove('Accept-Language');
+            options.headers.remove('_removeAcceptLanguage');
+          }
+
           return handler.next(options);
         },
       ),
@@ -53,13 +59,12 @@ class AppDio {
   void addTokenToHeader(String userToken) {
     log('save to token');
 
-    _dio.options.headers.addAll({
-      'Authorization': 'Bearer $userToken',
-    });
+    _dio.options.headers.addAll({'Authorization': 'Bearer $userToken'});
   }
 
   void addLogger() {
-    _dio.interceptors.add(PrettyDioLogger(
+    _dio.interceptors.add(
+      PrettyDioLogger(
         requestHeader: true,
         requestBody: true,
         responseBody: true,
@@ -74,7 +79,8 @@ class AppDio {
           }
 
           return !args.isResponse || !args.hasUint8ListData;
-        }));
+        },
+      ),
+    );
   }
-
 }

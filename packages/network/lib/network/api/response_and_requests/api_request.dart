@@ -10,6 +10,7 @@ class ApiRequest {
   final MediaOption? media;
 
   final bool allowCancellation;
+  final bool withoutAcceptLanguage;
 
   ApiRequest({
     required this.url,
@@ -18,6 +19,7 @@ class ApiRequest {
     this.params,
     this.headers,
     this.allowCancellation = true,
+    this.withoutAcceptLanguage = false,
   });
 
   Future<Map<String, dynamic>> toMultiPart() async {
