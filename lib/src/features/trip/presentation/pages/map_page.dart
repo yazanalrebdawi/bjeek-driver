@@ -37,6 +37,29 @@ class _MapPageState extends State<MapPage> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _initializeDriverLocation();
+  }
+
+  Future<void> _initializeDriverLocation() async {
+    try {
+      final locationService = di<LocationService>();
+      final currentLocation = await locationService.getCurrentLocation();
+      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+      _driverLatLng = latLng;
+      
+      _updateDriverMarker(latLng);
+      
+      if (_mapController != null) {
+        _zoomToDriverLocation();
+      }
+    } catch (e) {
+      printWarning('Error getting initial driver location: $e');
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: di<TripBloc>(),
@@ -50,6 +73,13 @@ class _MapPageState extends State<MapPage> {
                 initialCameraPosition: _kDefaultPosition,
                 onMapCreated: (GoogleMapController controller) {
                   _mapController = controller;
+                  if (_driverLatLng != null) {
+                    Future.delayed(const Duration(milliseconds: 300), () {
+                      _zoomToDriverLocation();
+                    });
+                  } else {
+                    _initializeDriverLocation();
+                  }
                 },
                 myLocationEnabled: true,
                 myLocationButtonEnabled: false,
@@ -97,7 +127,6 @@ class _MapPageState extends State<MapPage> {
                       );
                       if (state.accepted) {
                         _startDriverTracking();
-                        // Render driver polyline if available
                         if (state.acceptRequestModel.encodedDriverPolyline != null &&
                             state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
                           _renderDriverPolyline(
@@ -105,7 +134,6 @@ class _MapPageState extends State<MapPage> {
                           );
                         }
                       } else {
-                        // If request was declined, clear the map
                         _clearMap();
                       }
                     }
@@ -160,7 +188,6 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
-              // Waiting for Customer bottom sheet
               BlocBuilder<TripBloc, TripState>(
                 buildWhen: (previous, current) {
                   return current is ArrivedAtPickupPoint ||
@@ -171,7 +198,6 @@ class _MapPageState extends State<MapPage> {
                       current is TripLoading;
                 },
                 builder: (context, state) {
-                  // Update trip ID tracking
                   if (state is ArrivedAtPickupPoint) {
                     _currentTripId = state.tripId;
                   }
@@ -179,7 +205,6 @@ class _MapPageState extends State<MapPage> {
                     _currentTripId = null;
                   }
 
-                  // Show waiting sheet only when ArrivedAtPickupPoint
                   if (state is ArrivedAtPickupPoint) {
                     return WaitingForCustomer(
                       onSwipeCallback: () {
@@ -193,7 +218,6 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
-              // Trip In Progress bottom sheet
               BlocBuilder<TripBloc, TripState>(
                 buildWhen: (previous, current) {
                   return current is TripStarted ||
@@ -203,7 +227,6 @@ class _MapPageState extends State<MapPage> {
                       current is TripLoading;
                 },
                 builder: (context, state) {
-                  // Update trip ID tracking
                   if (state is TripStarted) {
                     _currentTripId = state.tripId;
                   }
@@ -211,7 +234,6 @@ class _MapPageState extends State<MapPage> {
                     _currentTripId = null;
                   }
 
-                  // Show in progress sheet only when TripStarted
                   if (state is TripStarted) {
                     return TripInProgressWidget(
                       onSwipeCallback: () async {
@@ -235,6 +257,12 @@ class _MapPageState extends State<MapPage> {
                   }
                   return const SizedBox.shrink();
                 },
+              ),
+
+              Positioned(
+                bottom: MediaQuery.of(context).size.height * 0.8,
+                right: 20,
+                child: _buildLocationButton(),
               ),
             ],
           ),
@@ -455,14 +483,13 @@ class _MapPageState extends State<MapPage> {
           CameraUpdate.newCameraPosition(
             CameraPosition(
               target: _driverLatLng!,
-              zoom: 16.0, // Good zoom level for driver location
+              zoom: 16.0,
             ),
           ),
         );
         return;
       }
 
-      // Otherwise, get current location
       final locationService = di<LocationService>();
       final currentLocation = await locationService.getCurrentLocation();
       final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
@@ -472,7 +499,7 @@ class _MapPageState extends State<MapPage> {
         CameraUpdate.newCameraPosition(
           CameraPosition(
             target: latLng,
-            zoom: 16.0, // Good zoom level for driver location
+            zoom: 16.0,
           ),
         ),
       );
@@ -610,6 +637,48 @@ class _MapPageState extends State<MapPage> {
           ],
         ),
         child: Icon(icon, color: Colors.black87),
+      ),
+    );
+  }
+
+  Widget _buildLocationButton() {
+    return GestureDetector(
+      onTap: () async {
+        try {
+          final locationService = di<LocationService>();
+          final currentLocation = await locationService.getCurrentLocation();
+          final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+          _driverLatLng = latLng;
+          
+          _updateDriverMarker(latLng);
+          
+          _zoomToDriverLocation();
+        } catch (e) {
+          printWarning('Error getting location for button: $e');
+          if (_driverLatLng != null) {
+            _zoomToDriverLocation();
+          }
+        }
+      },
+      child: Container(
+        width: 50,
+        height: 50,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: const Icon(
+          Icons.my_location,
+          color: Color(0xFF259244),
+          size: 24,
+        ),
       ),
     );
   }

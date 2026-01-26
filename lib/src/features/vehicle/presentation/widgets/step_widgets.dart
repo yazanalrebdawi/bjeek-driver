@@ -7,29 +7,25 @@ import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:step_progress_indicator/step_progress_indicator.dart';
 import '../../../../core/theme/app_decorations.dart';
-import '../bloc/vehicle_bloc/vehicle_bloc.dart';
-import '../bloc/vehicle_bloc/vehicle_events.dart';
+import '../bloc/vehicle_bloc.dart';
+import '../bloc/vehicle_events.dart';
 
-EasyStepper stepper({required BuildContext context}) {
-  return EasyStepper(
+EasyStepper stepper({required BuildContext context}){
+  return   EasyStepper(
     enableStepTapping: true,
     showTitle: false,
     showStepBorder: false,
     padding: EdgeInsetsGeometry.zero,
     stepRadius: 28.r,
     activeStep: VehicleBloc.get(context).activeStep,
-    onStepReached: (index) {
-      if (VehicleBloc.get(context).isStepsLocked) {
+    onStepReached: (index){
+      if (index <=  VehicleBloc.get(context).lastCompleteStep + 1) {
         VehicleBloc.get(context).add(ChangeStepEvent(index: index));
-      }
-      else {
-        if (index <= VehicleBloc.get(context).lastCompleteStep + 1) {
-          VehicleBloc.get(context).add(ChangeStepEvent(index: index));
-        } else {
-          ToastHelper.notificationToast(
-            msg: "complete_that_step_first".tr(namedArgs: {"step": "$index"}),
-          );
-        }
+      } else {
+        ToastHelper.notificationToast(
+            msg: "complete_that_step_first".tr(namedArgs: {
+          "step":"$index"
+        }));
       }
     },
     lineStyle: const LineStyle(
@@ -63,21 +59,15 @@ EasyStep stepContainer({required String stepNumber}) {
       child: Center(
         child: Text(
           stepNumber,
-          style: AppTextStyles.getBoldStyle(
-            color: AppColors.black500,
-            fontSize: 20.sp,
-          ),
+          style: AppTextStyles.getBoldStyle(color: AppColors.black500,fontSize: 20.sp),
         ),
       ),
     ),
-    finishIcon: Icon(Icons.check),
+    finishIcon: Icon(Icons.check)
   );
 }
 
-StepProgressIndicator stepsIndicator({
-  required int totalStep,
-  required int activeStep,
-}) {
+StepProgressIndicator stepsIndicator({required int totalStep,required int activeStep}){
   return StepProgressIndicator(
     padding: 0,
     totalSteps: totalStep,

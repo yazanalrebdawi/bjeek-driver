@@ -1,46 +1,53 @@
-import '../../../../core/domain/local_data_source/hive_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class StepsCache {
-
   static const String _isStepsLockedKey = 'isStepsLocked';
   static const String _lastStepKey = 'lastStep';
 
 
-  // ============== isStepsLocked ==============
-
-  static void saveIsStepsLocked (bool value) async{
-    await HiveService.stepsBox.put(_isStepsLockedKey, value);
+  /// حفظ قيمة isStepsLocked
+  static Future<void> saveIsStepsLocked(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isStepsLockedKey, value);
   }
 
-  static bool getIsStepsLocked() {
-    return HiveService.stepsBox.get(_isStepsLockedKey, defaultValue: false);
+  /// جلب قيمة isStepsLocked
+  static Future<bool> getIsStepsLocked() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_isStepsLockedKey) ?? false;
   }
 
-  static void clearIsStepsLocked() {
-    HiveService.stepsBox.delete(_isStepsLockedKey);
+  /// حذف القيمة (اختياري)
+  static Future<void> clearIsStepsLocked() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_isStepsLockedKey);
   }
 
-  // ================= lastStep =================
 
-  static void saveLastStep(int step) async {
-    await HiveService.stepsBox.put(_lastStepKey, step);
+  // ================== lastStep ==================
+
+  /// حفظ آخر خطوة
+  static Future<void> saveLastStep(int step) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_lastStepKey, step);
   }
 
-  static int getLastStep() {
-    return HiveService.stepsBox.get(_lastStepKey, defaultValue: 0);
+  /// جلب آخر خطوة
+  static Future<int> getLastStep() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_lastStepKey) ?? 0;
   }
 
-  static void clearLastStep() {
-    HiveService.stepsBox.delete(_lastStepKey);
+  /// حذف آخر خطوة
+  static Future<void> clearLastStep() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_lastStepKey);
   }
 
-  // ================= clear all =================
-
-  static void clearAll() async{
-    await HiveService.stepsBox.deleteAll([
-      _isStepsLockedKey,
-      _lastStepKey,
-    ]);
+  /// تنظيف الكل (اختياري)
+  static Future<void> clearAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_isStepsLockedKey);
+    await prefs.remove(_lastStepKey);
   }
 }
-

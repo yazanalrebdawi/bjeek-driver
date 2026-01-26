@@ -2,7 +2,7 @@ import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
-import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_events.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_basic_info.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/vehicle_picture.dart';
@@ -12,48 +12,72 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../bloc/vehicle_bloc/vehicle_bloc.dart';
-import '../bloc/vehicle_bloc/vehicle_states.dart';
+import '../../../../core/widgets/back_arrow_button.dart';
+import '../bloc/vehicle_bloc.dart';
+import '../bloc/vehicle_states.dart';
+import '../service/cached_steps.dart';
 import '../widgets/locked_bottom_sheet.dart';
 import '../widgets/step_widgets.dart';
 import 'bank_info_section.dart';
 
 class AddVehicleInfoScreen extends StatefulWidget {
-  String from;
-
-  AddVehicleInfoScreen({super.key, required this.from});
+  const AddVehicleInfoScreen({super.key});
 
   @override
   State<AddVehicleInfoScreen> createState() => _AddVehicleInfoScreenState();
 }
 
 class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
+
   @override
-  void initState() {
+  void initState(){
     super.initState();
-    if (widget.from == 'signup') {
-      VehicleBloc.get(context).resetVehicleData();
-    }
+    _checkStepsLock();
+  }
+
+
+  @override
+  void dispose() {
+    _onInspectionApproved();
+    super.dispose();
+  }
+
+  Future<void> _checkStepsLock() async {
     VehicleBloc.get(context).add(GetCurrentDriverEvent());
+  }
+
+
+  void _onInspectionApproved() async {
+  await StepsCache.clearAll();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<VehicleBloc, VehicleStates>(
       listener: (context, state) {
-        if (state is SuccessCreateVehicle) {}
+        if (state is ErrorCreatePaymentAccount) {
+          ToastHelper.notificationToast(msg: state.message);
+        }
         if (state is ErrorCreateVehicle) {
           ToastHelper.notificationToast(msg: state.message);
         }
-        if (state is SuccessGetCurrentDriver && VehicleBloc.get(context).driverStatus == 5) {
+        if(state is SuccessGetCurrentDriver && VehicleBloc.get(context).driverStatus==5){
           context.go(RoutesPath.mapPage);
         }
-        if (state is VehicleInspectionApprovedState) {
+        if(state is VehicleInspectionApprovedState){
           context.go(RoutesPath.mapPage);
         }
-        if (state is VehicleDocumentApprovedState) {
+        if(state is VehicleDocumentApprovedState){
           ToastHelper.notificationToast(msg: 'تمت الموافقة على جميع الوثائق');
         }
+
+        if(state is SuccessUploadImagesState){
+          VehicleBloc.get(context).add(CreateVehicleEvent());
+        }
+        if(state is ErrorUploadImagesState){
+          ToastHelper.notificationToast(msg: state.message);
+        }
+
       },
       builder: (context, state) {
         int activeStep = VehicleBloc.get(context).activeStep;
@@ -65,7 +89,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
           appBar: AppBar(
             toolbarHeight: 78.h,
             leadingWidth: 68.w,
-            //  leading: backArrowButton(context: context),
+          //  leading: backArrowButton(context: context),
             actions: [
               Padding(
                 padding: EdgeInsets.only(left: 16.w),
@@ -84,9 +108,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
               ),
             ],
           ),
-          bottomSheet: (isLocked || status != -1)
-              ? getBottomSheet(context)
-              : null,
+          bottomSheet: (isLocked || status!=-1) ? getBottomSheet(context) : null,
           body: SingleChildScrollView(
             child: Padding(
               padding: AppPaddings.defaultScreen,
@@ -96,17 +118,11 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
                 children: [
                   stepper(context: context),
                   SizedBox(height: 20.h),
-                  stepsIndicator(
-                    totalStep: totalStep,
-                    activeStep: activeStep,
-                  ),
+                  stepsIndicator(totalStep: totalStep, activeStep: activeStep),
                   SizedBox(height: 30.h),
                   _buildStepBody(activeStep),
                   if (isLocked) SizedBox(height: 150.h),
-                ],
-              ),
-            ),
-          ),
+                ],)))
         );
       },
     );

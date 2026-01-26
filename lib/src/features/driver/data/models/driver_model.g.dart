@@ -41,9 +41,6 @@ DriverModel _$DriverModelFromJson(Map<String, dynamic> json) => DriverModel(
           ? null
           : BackgroundCheckCertificate.fromJson(
               json['backgroundCheckCertificate'] as Map<String, dynamic>),
-      inspectorDate: json['InspectorDate'] == null
-          ? null
-          : DateTime.parse(json['InspectorDate'] as String),
     );
 
 Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
@@ -70,7 +67,6 @@ Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
       'backgroundCheckCertificateId': instance.backgroundCheckCertificateId,
       'backgroundCheckCertificate':
           instance.backgroundCheckCertificate?.toJson(),
-      'InspectorDate': instance.inspectorDate?.toIso8601String(),
     };
 
 City _$CityFromJson(Map<String, dynamic> json) => City(

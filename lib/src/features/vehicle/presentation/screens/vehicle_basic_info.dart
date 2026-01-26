@@ -6,8 +6,6 @@ import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/validator_manager.dart';
 import 'package:driver_app/src/core/widgets/custom_drop_down.dart';
 import 'package:driver_app/src/core/widgets/custom_text_form_field.dart';
-import 'package:driver_app/src/features/vehicle/domain/entity/vehicle_entity.dart';
-import 'package:driver_app/src/features/vehicle/presentation/service/cashed_status.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -15,8 +13,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/helpers/input_formater_helper.dart';
 import '../../../../core/widgets/elevated_buttons/gardinate_elevated_button.dart';
 import '../../../auth/presentation/widgets/login_widgets/login_button.dart';
-import '../bloc/vehicle_bloc/vehicle_bloc.dart';
-import '../bloc/vehicle_bloc/vehicle_events.dart';
+import '../bloc/vehicle_bloc.dart';
+import '../bloc/vehicle_events.dart';
 
 class VehicleBasicInfo extends StatelessWidget {
   VehicleBasicInfo({super.key});
@@ -125,19 +123,11 @@ class VehicleBasicInfo extends StatelessWidget {
               onPressed: () {
                 if (bloc.isStepsLocked == false) {
                   if (formKey.currentState!.validate()) {
-                    bloc.lastCompleteStep = max(bloc.lastCompleteStep, bloc.activeStep,);
+                    bloc.lastCompleteStep = max(
+                      bloc.lastCompleteStep,
+                      bloc.activeStep,
+                    );
                     bloc.add(ChangeStepEvent(index: bloc.activeStep + 1));
-                    bloc.add(UpdateVehicleEvent(
-                        bloc.vehicle.copyWith(
-                            vehicleManufacturerId: bloc.vehicleManufacturer,
-                            vehicleModelId: bloc.vehicleModel,
-                            vehicleTypeId:  bloc.vehicleType,
-                            vehicleNumber: bloc.vehicleNumberController.text,
-                            vinNumber: bloc.vehicleStructureNumController.text,
-                            color:  bloc.vehicleColorController.text,
-                            year: bloc.manufactureYearController.text
-                        )
-                    ));
                   }
                 }
               },
