@@ -35,13 +35,12 @@ class SignupOtpScreen extends StatelessWidget {
           ToastHelper.notificationToast(msg: state.message);
         }
         if (state is SuccessSignUpState) {
-          context.push(RoutesPath.addVehicleInfoScreen,extra: 'signup');
+          context.go(RoutesPath.addVehicleInfoScreen,extra: 'signup');
         }
       },
       builder: (context, state) {
         return AppLoading(
           isLoading: state is LoadingSignUpState,
-
           child: Scaffold(
             body: SingleChildScrollView(
               child: Padding(

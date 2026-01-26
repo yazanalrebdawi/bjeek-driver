@@ -5,6 +5,7 @@ import 'package:driver_app/src/core/observers/bloc_observer.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -17,7 +18,7 @@ import 'firebase_options.dart';
 
 void main() async {
   await initApp();
-   runApp(BjeekApp.instance);
+  runApp(BjeekApp.instance);
 }
 
 Future<void> initApp() async {
@@ -28,7 +29,7 @@ Future<void> initApp() async {
 
   await dotenv.load(fileName: '.env');
   await initDependencies();
-  try{
+  try {
     if (!await Geolocator.isLocationServiceEnabled()) {
       await Geolocator.openLocationSettings();
     }
@@ -42,14 +43,12 @@ Future<void> initApp() async {
         permission == LocationPermission.deniedForever) {
       throw Exception('Location permission denied');
     }
-  }catch(e) {
+  } catch (e) {
     printRed('========== error $e');
   }
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await NotificationService.instance.initialize();
+  print(await NotificationService.instance.getFcmToken());
   Bloc.observer = MyBlocObserver();
-
 }
