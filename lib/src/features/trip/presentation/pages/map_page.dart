@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'package:driver_app/src/core/theme/app_colors.dart';
+import 'package:driver_app/src/core/theme/app_fonts.dart';
+import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
+import 'package:driver_app/src/features/trip/presentation/widgets/count_down_timer_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
@@ -28,7 +33,7 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
-  
+
   String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
@@ -46,11 +51,14 @@ class _MapPageState extends State<MapPage> {
     try {
       final locationService = di<LocationService>();
       final currentLocation = await locationService.getCurrentLocation();
-      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+      final latLng = LatLng(
+        currentLocation.latitude,
+        currentLocation.longitude,
+      );
       _driverLatLng = latLng;
-      
+
       _updateDriverMarker(latLng);
-      
+
       if (_mapController != null) {
         _zoomToDriverLocation();
       }
@@ -127,8 +135,12 @@ class _MapPageState extends State<MapPage> {
                       );
                       if (state.accepted) {
                         _startDriverTracking();
-                        if (state.acceptRequestModel.encodedDriverPolyline != null &&
-                            state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
+                        if (state.acceptRequestModel.encodedDriverPolyline !=
+                                null &&
+                            state
+                                .acceptRequestModel
+                                .encodedDriverPolyline!
+                                .isNotEmpty) {
                           _renderDriverPolyline(
                             state.acceptRequestModel.encodedDriverPolyline!,
                           );
@@ -149,7 +161,7 @@ class _MapPageState extends State<MapPage> {
                     // }
                     else if (state is TripCompleted) {
                       context.push(RoutesPath.paymentPage);
-                    }                   else if (state is DriverOnline) {
+                    } else if (state is DriverOnline) {
                       _clearMap();
                       _driverLocationSub?.cancel();
                       _driverLocationSub = null;
@@ -201,7 +213,9 @@ class _MapPageState extends State<MapPage> {
                   if (state is ArrivedAtPickupPoint) {
                     _currentTripId = state.tripId;
                   }
-                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                  if (state is TripCompleted ||
+                      state is TripCancelled ||
+                      state is DriverOnline) {
                     _currentTripId = null;
                   }
 
@@ -230,7 +244,9 @@ class _MapPageState extends State<MapPage> {
                   if (state is TripStarted) {
                     _currentTripId = state.tripId;
                   }
-                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                  if (state is TripCompleted ||
+                      state is TripCancelled ||
+                      state is DriverOnline) {
                     _currentTripId = null;
                   }
 
@@ -239,17 +255,22 @@ class _MapPageState extends State<MapPage> {
                       onSwipeCallback: () async {
                         try {
                           final locationService = di<LocationService>();
-                          final currentLocation = await locationService.getCurrentLocation();
+                          final currentLocation = await locationService
+                              .getCurrentLocation();
                           context.read<TripBloc>().add(
                             CompleteTripEvent(
                               tripId: state.tripId,
-                              dropOffLatitude: currentLocation.latitude.toString(),
-                              dropOffLongitude: currentLocation.longitude.toString(),
+                              dropOffLatitude: currentLocation.latitude
+                                  .toString(),
+                              dropOffLongitude: currentLocation.longitude
+                                  .toString(),
                             ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to get location: $e')),
+                            SnackBar(
+                              content: Text('Failed to get location: $e'),
+                            ),
                           );
                         }
                       },
@@ -259,11 +280,7 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
-              Positioned(
-                bottom: 30,
-                right: 20,
-                child: _buildLocationButton(),
-              ),
+              Positioned(bottom: 30, right: 20, child: _buildLocationButton()),
             ],
           ),
         ),
@@ -274,17 +291,13 @@ class _MapPageState extends State<MapPage> {
   void _renderDriverPolyline(String encodedPolyline) {
     try {
       if (encodedPolyline.isEmpty) {
-        printWarning(
-          'Warning: encodedDriverPolyline is empty',
-        );
+        printWarning('Warning: encodedDriverPolyline is empty');
         return;
       }
 
       final points = PolylineDecoder.decodePolyline(encodedPolyline);
       if (points.isEmpty) {
-        printWarning(
-          'Warning: Failed to decode driver polyline',
-        );
+        printWarning('Warning: Failed to decode driver polyline');
         return;
       }
 
@@ -473,7 +486,9 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _zoomToDriverLocation() async {
     if (_mapController == null) {
-      printWarning('Warning: Cannot zoom to driver location - controller is null');
+      printWarning(
+        'Warning: Cannot zoom to driver location - controller is null',
+      );
       return;
     }
 
@@ -481,10 +496,7 @@ class _MapPageState extends State<MapPage> {
       if (_driverLatLng != null) {
         _mapController!.animateCamera(
           CameraUpdate.newCameraPosition(
-            CameraPosition(
-              target: _driverLatLng!,
-              zoom: 16.0,
-            ),
+            CameraPosition(target: _driverLatLng!, zoom: 16.0),
           ),
         );
         return;
@@ -492,15 +504,15 @@ class _MapPageState extends State<MapPage> {
 
       final locationService = di<LocationService>();
       final currentLocation = await locationService.getCurrentLocation();
-      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
-      
+      final latLng = LatLng(
+        currentLocation.latitude,
+        currentLocation.longitude,
+      );
+
       _driverLatLng = latLng;
       _mapController!.animateCamera(
         CameraUpdate.newCameraPosition(
-          CameraPosition(
-            target: latLng,
-            zoom: 16.0,
-          ),
+          CameraPosition(target: latLng, zoom: 16.0),
         ),
       );
     } catch (e) {
@@ -516,19 +528,19 @@ class _MapPageState extends State<MapPage> {
   }
 
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
-
     bool isOnBreak = state is DriverOnBreak;
     bool isOffline = state is DriverOffline;
-    bool isOnline = !isOffline && !isOnBreak && (
-        state is DriverOnline ||
-        state is TripRequestReceived ||
-        (state is TripRequestResponded && state.accepted) ||
-        state is ArrivedAtPickupPoint ||
-        state is TripStarted ||
-        state is TripCompleted ||
-        state is TripStatusUpdated
-    );
-    
+    bool isOnline =
+        !isOffline &&
+        !isOnBreak &&
+        (state is DriverOnline ||
+            state is TripRequestReceived ||
+            (state is TripRequestResponded && state.accepted) ||
+            state is ArrivedAtPickupPoint ||
+            state is TripStarted ||
+            state is TripCompleted ||
+            state is TripStatusUpdated);
+
     String statusText = isOnline
         ? "Connected Now"
         : isOnBreak
@@ -647,11 +659,14 @@ class _MapPageState extends State<MapPage> {
         try {
           final locationService = di<LocationService>();
           final currentLocation = await locationService.getCurrentLocation();
-          final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+          final latLng = LatLng(
+            currentLocation.latitude,
+            currentLocation.longitude,
+          );
           _driverLatLng = latLng;
-          
+
           _updateDriverMarker(latLng);
-          
+
           _zoomToDriverLocation();
         } catch (e) {
           printWarning('Error getting location for button: $e');

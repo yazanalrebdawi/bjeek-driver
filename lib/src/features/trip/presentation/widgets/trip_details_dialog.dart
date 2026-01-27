@@ -12,10 +12,15 @@ import 'package:flutter_svg/svg.dart';
 import '../bloc/trip_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class TripDetailsDialog extends StatelessWidget {
+class TripDetailsBottomSheet extends StatelessWidget {
   final TripRequestModel request;
+  final VoidCallback? onAccept;
 
-  const TripDetailsDialog({super.key, required this.request});
+  const TripDetailsBottomSheet({
+    super.key,
+    required this.request,
+    this.onAccept,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +29,7 @@ class TripDetailsDialog extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExpectedBenefits(),
+          ExpectedBenefits(expectedProfit: request.estimatedFare),
           16.sizedH,
           LocationsCard(
             pickupLocation: request.pickupLocation.address,
@@ -53,6 +58,11 @@ class TripDetailsDialog extends StatelessWidget {
               ],
             ),
             onPressed: () {
+              if (onAccept != null) {
+                onAccept!();
+                return;
+              }
+
               context.read<TripBloc>().add(
                 RespondToRideRequestEvent(
                   rideRequestId: request.rideRequestId,
@@ -67,12 +77,20 @@ class TripDetailsDialog extends StatelessWidget {
   }
 }
 
-void showTripDetailsDialog(BuildContext context, TripRequestModel request) {
+//123456
+/// Shows the trip details UI as a BottomSheet (not a dialog).
+///
+/// Note: the widget is kept separate so it can be reused inside other sheets.
+void showTripDetailsBottomSheet(
+  BuildContext context,
+  TripRequestModel request, {
+  VoidCallback? onAccept,
+}) {
   showModalBottomSheet(
     context: context,
     backgroundColor: AppColors.sugarWhite,
     builder: (dialogContext) {
-      return TripDetailsDialog(request: request);
+      return TripDetailsBottomSheet(request: request, onAccept: onAccept);
     },
   );
 }

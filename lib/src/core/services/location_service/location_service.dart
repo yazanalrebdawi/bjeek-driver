@@ -14,6 +14,7 @@ class GeolocatorLocationService implements LocationService {
   @override
   Stream<AppLocation> trackEverySixMinutes() async* {
     await _ensurePermission();
+    
 
     while (true) {
       final position = await Geolocator.getCurrentPosition(
