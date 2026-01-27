@@ -28,6 +28,38 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   // Track the current trip ID for status updates
   String? _lastTripId;
 
+  /// Helper method to create TripStatusData from TripModel
+  TripStatusData _createTripStatusDataFromModel(TripModel tripModel) {
+    // Create a status message based on trip status
+    String message = '';
+    final status = tripModel.status?.toLowerCase() ?? '';
+    if (status.contains('arrived') || status == 'arrivedatpickup') {
+      message = 'وصل السائق إلى نقطة الاستلام';
+    } else if (status.contains('inprogress') || status.contains('started') || status == 'active') {
+      message = 'الرحلة قيد التنفيذ';
+    } else if (status == 'requestaccepted') {
+      message = 'تم قبول الطلب';
+    } else {
+      message = 'الرحلة قيد التنفيذ';
+    }
+
+    // Get phone number from first passenger if available
+    String phoneNumber = '';
+    if (tripModel.passengers.isNotEmpty) {
+      // Note: TripPassengerModel doesn't have phone, but we'll leave it empty
+      // It will be populated when TripStatusUpdated event arrives
+      phoneNumber = '';
+    }
+
+    return TripStatusData(
+      status: tripModel.status ?? '',
+      message: message,
+      pickupLocationName: tripModel.pickupLocationName ?? '',
+      dropoffLocationName: tripModel.dropOffLocationName ?? '',
+      passengerPhoneNumber: phoneNumber,
+    );
+  }
+
   TripBloc({
     required this.tripUseCase,
     required this.signalRService,
@@ -322,6 +354,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           
           emit(CurrentTripLoaded(tripModel));
           
+          final statusData = _createTripStatusDataFromModel(tripModel);
+          tripStatusData = statusData;
           final status = tripModel.status?.toLowerCase();
           
           if (status == 'requestaccepted') {
@@ -334,9 +368,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
             );
             emit(TripRequestResponded(true, acceptRequestModel));
           } else if (status!.contains('arrived') || status == 'arrivedatpickup') {
-            emit(ArrivedAtPickupPoint(tripModel.id));
-          } else if (status.contains('inprogress') || status.contains('started')) {
-            emit(TripStarted(tripModel.id));
+            emit(ArrivedAtPickupPoint(tripModel.id, statusData: statusData));
+            printGreen('TripBloc: Emitted ArrivedAtPickupPoint with statusData from TripModel');
+          } else if (status.contains('inprogress') || status.contains('started') || status == 'active') {
+            emit(TripStarted(tripModel.id, statusData: statusData));
+            printGreen('TripBloc: Emitted TripStarted with statusData from TripModel (status: $status)');
           } else if (status == 'completed') {
             emit(DriverOnline());
           } else {

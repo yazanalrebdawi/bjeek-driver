@@ -45,9 +45,6 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
         String phoneNumber = '';
 
         if (state is ArrivedAtPickupPoint && state.statusData != null) {
-          context.read<TripBloc>().add(
-            TripStatusUpdatedReceivedEvent(state.statusData!),
-          );
           final data = state.statusData!;
           statusMessage = data.message.isNotEmpty
               ? data.message
