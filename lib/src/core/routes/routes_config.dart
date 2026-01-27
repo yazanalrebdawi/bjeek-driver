@@ -30,7 +30,6 @@ class AppRoutes {
 
   static GoRouter configs = GoRouter(
     redirect: (BuildContext context, GoRouterState state) async {
-      // Allow splash page to be accessed without authentication
       if (state.matchedLocation == RoutesPath.splashPage) {
         return null;
       }
