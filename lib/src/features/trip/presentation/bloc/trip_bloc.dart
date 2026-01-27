@@ -263,7 +263,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   ) {
     printBlue('TripBloc: Resetting to online state - clearing all trip data');
     
-    // Clear the trip ID
     _lastTripId = null;
     
     signalRService.stopLocationUpdates();
