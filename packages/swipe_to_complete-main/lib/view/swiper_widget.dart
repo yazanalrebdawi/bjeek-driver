@@ -1,153 +1,236 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:swipe_to_complete/bloc/swiper_bloc.dart';
+import 'package:driver_app/src/core/theme/app_colors.dart';
+import 'package:driver_app/src/core/theme/typography.dart';
 
 class NewSwiper extends StatefulWidget {
-  final VoidCallback callback;
-  final bool isStart;
-
   const NewSwiper({
     super.key,
     required this.callback,
     this.isStart = true,
   });
 
+  final FutureOr<void> Function() callback;
+  final bool isStart;
   @override
   State<NewSwiper> createState() => _NewSwiperState();
 }
 
-class _NewSwiperState extends State<NewSwiper>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-  double _dragPosition = 0.0;
-  bool _isCompleted = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onPanUpdate(DragUpdateDetails details) {
-    if (_isCompleted) return;
-
-    setState(() {
-      _dragPosition += details.delta.dx;
-      if (widget.isStart) {
-        _dragPosition = _dragPosition.clamp(0.0, double.infinity);
-      } else {
-        _dragPosition = _dragPosition.clamp(double.negativeInfinity, 0.0);
-      }
-    });
-
-    // Check if swiped enough to complete
-    final threshold = 200.0;
-    if (widget.isStart && _dragPosition >= threshold) {
-      _completeSwipe();
-    } else if (!widget.isStart && _dragPosition <= -threshold) {
-      _completeSwipe();
-    }
-  }
-
-  void _onPanEnd(DragEndDetails details) {
-    if (_isCompleted) return;
-
-    // Reset if not completed
-    setState(() {
-      _dragPosition = 0.0;
-    });
-  }
-
-  void _completeSwipe() {
-    if (_isCompleted) return;
-
-    setState(() {
-      _isCompleted = true;
-    });
-
-    _controller.forward().then((_) {
-      widget.callback();
-    });
-  }
-
+class _NewSwiperState extends State<NewSwiper> {
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(28),
-        ),
-        child: Stack(
+    return BlocProvider(
+      create: (context) => SwiperBloc(),
+      child: Builder(builder: (context) {
+        return Stack(
           children: [
-            // Background track
             Container(
+              height: 64,
+              width: double.infinity,
               decoration: BoxDecoration(
-                color: _isCompleted ? Colors.green : Colors.grey[300],
-                borderRadius: BorderRadius.circular(28),
+                gradient: LinearGradient(
+                    colors: widget.isStart
+                        ? [
+                            AppColors.primary500,
+                            const Color(0xff45D36D),
+                          ]
+                        : [
+                            const Color(0xffF64542),
+                            const Color(0xffE42E67),
+                          ]),
+                borderRadius: const BorderRadius.all(Radius.circular(100)),
               ),
             ),
-            // Draggable thumb
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 100),
-              left: widget.isStart
-                  ? _dragPosition.clamp(0.0, double.infinity)
-                  : null,
-              right: widget.isStart
-                  ? null
-                  : (-_dragPosition).clamp(0.0, double.infinity),
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: _isCompleted ? Colors.green[700] : Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+            Positioned.fill(
+              child: Center(
+                child: Text(
+                  widget.isStart ? 'start_trip'.tr() : 'end_trip'.tr(),
+                  style: AppTextStyles.getBoldStyle(
+                    fontSize: 18,
+                    color: AppColors.white,
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(
+              top: -4,
+              right: 265,
+              child: SizedBox(
+                height: 75,
+                width: 300,
+                child: _AnimatingArrows(type: SwiperType.horizontal),
+              ),
+            ),
+            BlocBuilder<SwiperBloc, SwiperState>(
+              builder: (context, state) {
+                return GestureDetector(
+                  onPanStart: (details) {
+                    context.read<SwiperBloc>().add(
+                          RecordStartPosition(val: details.globalPosition.dx),
+                        );
+                  },
+                  onPanUpdate: (details) {
+                    context.read<SwiperBloc>().add(
+                          RecordUpdate(val: details.delta.dx),
+                        );
+                  },
+                  onPanEnd: (details) {
+                    context.read<SwiperBloc>().add(
+                          SwipeEnd(
+                            callback: widget.callback,
+                          ),
+                        );
+                  },
+                  child: Transform.translate(
+                    offset: Offset(
+                      state.current - 6,
+                      5,
                     ),
-                  ],
-                ),
-                child: Icon(
-                  widget.isStart ? Icons.arrow_forward : Icons.arrow_back,
-                  color: _isCompleted ? Colors.white : Colors.grey[700],
-                ),
-              ),
-            ),
-            // Text overlay
-            Center(
-              child: Text(
-                _isCompleted
-                    ? 'Completed!'
-                    : widget.isStart
-                        ? 'Swipe to complete →'
-                        : '← Swipe to complete',
-                style: TextStyle(
-                  color: _isCompleted ? Colors.white : Colors.grey[700],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+                    child: Container(
+                      height: 52,
+                      width: 52,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.arrow_forward,
+                          color: widget.isStart
+                              ? AppColors.primary500
+                              : const Color(0xffE42E67),
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 }
 
+///This enum is used to define which type of swiper widget
+///you want the package to return.
+///
+///The [horizontal] and [vertical] here correspond to the direction of swiping axis
+enum SwiperType {
+  horizontal,
+  vertical;
+}
+
+class _AnimatingArrows extends StatefulWidget {
+  const _AnimatingArrows({required this.type});
+  final SwiperType type;
+  @override
+  State<_AnimatingArrows> createState() => __AnimatingArrowsState();
+}
+
+class __AnimatingArrowsState extends State<_AnimatingArrows>
+    with TickerProviderStateMixin {
+  late AnimationController _controllerOne;
+  late AnimationController _controllerTwo;
+
+  late Animation<double> _xOne;
+  late CurvedAnimation _xOneCurved;
+  late Animation<double> _opacityOne;
+
+  late Animation<double> _xTwo;
+  late CurvedAnimation _xTwoCurved;
+  late Animation<double> _opacityTwo;
+
+  @override
+  void initState() {
+    super.initState();
+    _controllerOne = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 2000));
+    _controllerTwo = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 2000));
+
+    _xOneCurved =
+        CurvedAnimation(parent: _controllerOne, curve: Curves.easeInOutQuart);
+    _xOne = Tween<double>(begin: 0, end: 30).animate(_xOneCurved);
+    _opacityOne = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween<double>(begin: 0, end: 1), weight: 3),
+      TweenSequenceItem(tween: Tween<double>(begin: 1, end: 0), weight: 1),
+    ]).animate(_controllerOne);
+
+    _xTwoCurved =
+        CurvedAnimation(parent: _controllerTwo, curve: Curves.easeInOutQuart);
+    _xTwo = Tween<double>(begin: 0, end: 30).animate(_xTwoCurved);
+    _opacityTwo = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween<double>(begin: 0, end: 1), weight: 3),
+      TweenSequenceItem(tween: Tween<double>(begin: 1, end: 0), weight: 1),
+    ]).animate(_controllerTwo);
+
+    initiateAnimation();
+  }
+
+  @override
+  void dispose() {
+    _controllerOne.dispose();
+    _controllerTwo.dispose();
+    super.dispose();
+  }
+
+  Future<void> initiateAnimation() async {
+    _controllerOne.repeat();
+    await Future.delayed(const Duration(milliseconds: 800));
+    _controllerTwo.repeat();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned(
+          top: 26,
+          child: AnimatedBuilder(
+            animation: _controllerOne,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(
+                  widget.type == SwiperType.horizontal ? _xOne.value : 0,
+                  widget.type == SwiperType.vertical ? _xOne.value : 0),
+              child: Transform.rotate(
+                angle: widget.type == SwiperType.horizontal ? 0 : math.pi / 2,
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: Colors.white.withOpacity(_opacityOne.value),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 26,
+          child: AnimatedBuilder(
+            animation: _controllerTwo,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(
+                  widget.type == SwiperType.horizontal ? _xTwo.value : 0,
+                  widget.type == SwiperType.vertical ? _xTwo.value : 0),
+              child: Transform.rotate(
+                angle: widget.type == SwiperType.horizontal ? 0 : math.pi / 2,
+                child: Icon(
+                  Icons.arrow_forward_ios,
+                  size: 18,
+                  color: Colors.white.withOpacity(_opacityTwo.value),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
