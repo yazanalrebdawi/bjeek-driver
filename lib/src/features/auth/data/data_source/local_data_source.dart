@@ -1,12 +1,11 @@
 import '../../../../core/domain/local_data_source/secure_storage_service.dart';
 import '../models/auth_model.dart';
 
-abstract class AuthLocalDataSource{
+abstract class AuthLocalDataSource {
   Future<void> saveToken(AuthModel token);
   Future<String?> getAccessToken();
   Future<void> clearToken();
 }
-
 
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
   final SecureStorageService storage;
@@ -21,6 +20,7 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
 
     await Future.wait([
       storage.write(SecureKeys.accessToken, token.accessToken),
+      storage.write(SecureKeys.refreshToken, token.refreshToken),
       storage.write(SecureKeys.tokenType, token.tokenType),
       storage.write(SecureKeys.expiresAt, expiresAt.toString()),
     ]);

@@ -39,9 +39,11 @@ class TripInProgressWidget extends StatelessWidget {
 
         if (state is TripStarted && state.statusData != null) {
           final data = state.statusData!;
-          statusMessage = data.message.isNotEmpty ? data.message : statusMessage;
+          statusMessage = data.message.isNotEmpty
+              ? data.message
+              : statusMessage;
           phoneNumber = data.passengerPhoneNumber;
-          
+
           print('🟢 TripInProgressWidget: Building with BLoC data');
           print('  status: ${data.status}');
           print('  message: ${data.message}');
@@ -80,10 +82,15 @@ class TripInProgressWidget extends StatelessWidget {
                   children: [
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 24.w,
+                        vertical: 10.h,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFECFDF5),
-                        border: Border(bottom: BorderSide(color: const Color(0xFFD1FAE5))),
+                        border: Border(
+                          bottom: BorderSide(color: const Color(0xFFD1FAE5)),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -143,14 +150,24 @@ class TripInProgressWidget extends StatelessWidget {
                             ),
                           ),
                           GestureDetector(
-                            onTap: context.read<TripBloc>().tripStatusData != null ?() => _callPhone(context.read<TripBloc>().tripStatusData!.passengerPhoneNumber) : null,
+                            onTap:
+                                context.read<TripBloc>().tripStatusData != null
+                                ? () => _callPhone(
+                                    context
+                                        .read<TripBloc>()
+                                        .tripStatusData!
+                                        .passengerPhoneNumber,
+                                  )
+                                : null,
                             child: Container(
                               width: 48.w,
                               height: 48.h,
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(12.r),
-                                border: Border.all(color: const Color(0xFFF1F5F9)),
+                                border: Border.all(
+                                  color: const Color(0xFFF1F5F9),
+                                ),
                               ),
                               child: SvgPicture.asset(
                                 AppAssets.phoneIcon,
@@ -166,9 +183,12 @@ class TripInProgressWidget extends StatelessWidget {
                     16.sizedH,
                     Padding(
                       padding: AppPaddings.defaultScreen,
-                      child: NewSwiper(callback: onSwipeCallback ?? () {}, isStart: false),
+                      child: NewSwiper(
+                        callback: onSwipeCallback ?? () {},
+                        isStart: false,
+                      ),
                     ),
-                    
+
                     16.sizedH,
                   ],
                 ),
