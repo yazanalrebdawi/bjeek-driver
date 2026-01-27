@@ -1,5 +1,4 @@
 import 'package:driver_app/src/core/routes/route_cash.dart';
-import 'package:driver_app/src/core/routes/router_observer.dart';
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:driver_app/src/features/splash/presentation/pages/splash_screen.dart';
@@ -56,7 +55,6 @@ class AppRoutes {
 
       return null;
     },
-    observers: [RouteObserverCache()],
 
     routes: <RouteBase>[
       GoRoute(
