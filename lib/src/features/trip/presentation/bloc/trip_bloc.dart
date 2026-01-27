@@ -286,49 +286,69 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     printBlue('TripBloc: Getting current trip...');
     emit(TripLoading());
     
-    final result = await tripUseCase.getCurrentTrip();
-    
-    result.fold(
-      (error) {
-        printRed('TripBloc: Error getting current trip: $error');
-        emit(DriverOnline());
-      },
-      (tripModel) {
-        if (tripModel == null) {
-          printGreen('TripBloc: No current trip found');
+    try {
+      printBlue('TripBloc: Initializing SignalR connection...');
+      await signalRService.initSignalR();
+      printGreen('TripBloc: SignalR connection initialized');
+      
+      printBlue('TripBloc: Enabling SignalR request listening...');
+      signalRService.enableRequestListening();
+      printGreen('TripBloc: SignalR request listening enabled');
+      
+      final result = await tripUseCase.getCurrentTrip();
+      
+      result.fold(
+        (error) {
+          printRed('TripBloc: Error getting current trip: $error');
           emit(DriverOnline());
-          return;
-        }
-        
-        printGreen('TripBloc: Current trip found - status: ${tripModel.status}, id: ${tripModel.id}');
-        _lastTripId = tripModel.id;
-        
-        signalRService.startLocationUpdates(tripId: tripModel.id);
-        
-        emit(CurrentTripLoaded(tripModel));
-        
-        final status = tripModel.status?.toLowerCase();
-        
-        if (status == 'requestaccepted') {
-          final acceptRequestModel = AcceptRequestModel(
-            driverId: tripModel.driverId,
-            rideRequestId: tripModel.rideRequestId.toString(),
-            id: tripModel.id,
-            encodedPolyline: tripModel.encodedPolyline ?? '',
-            encodedDriverPolyline: tripModel.encodedDriverPolyline,
-          );
-          emit(TripRequestResponded(true, acceptRequestModel));
-        } else if (status!.contains('arrived') || status == 'arrivedatpickup') {
-          emit(ArrivedAtPickupPoint(tripModel.id));
-        } else if (status.contains('inprogress') || status.contains('started')) {
-          emit(TripStarted(tripModel.id));
-        } else if (status == 'completed') {
-          emit(DriverOnline());
-        } else {
-          emit(DriverOnline());
-        }
-      },
-    );
+        },
+        (tripModel) {
+          if (tripModel == null) {
+            printGreen('TripBloc: No current trip found');
+            emit(DriverOnline());
+            return;
+          }
+          
+          printGreen('TripBloc: Current trip found - status: ${tripModel.status}, id: ${tripModel.id}');
+          _lastTripId = tripModel.id;
+          
+          printBlue('TripBloc: Starting location updates for trip: ${tripModel.id}');
+          signalRService.startLocationUpdates(tripId: tripModel.id);
+          
+          signalRService.joinTripTracking(tripModel.id).then((_) {
+            printGreen('TripBloc: Joined trip tracking group: ${tripModel.id}');
+          }).catchError((e) {
+            printWarning('TripBloc: Could not join trip tracking (may already be joined or connection not ready): $e');
+          });
+          
+          emit(CurrentTripLoaded(tripModel));
+          
+          final status = tripModel.status?.toLowerCase();
+          
+          if (status == 'requestaccepted') {
+            final acceptRequestModel = AcceptRequestModel(
+              driverId: tripModel.driverId,
+              rideRequestId: tripModel.rideRequestId.toString(),
+              id: tripModel.id,
+              encodedPolyline: tripModel.encodedPolyline ?? '',
+              encodedDriverPolyline: tripModel.encodedDriverPolyline,
+            );
+            emit(TripRequestResponded(true, acceptRequestModel));
+          } else if (status!.contains('arrived') || status == 'arrivedatpickup') {
+            emit(ArrivedAtPickupPoint(tripModel.id));
+          } else if (status.contains('inprogress') || status.contains('started')) {
+            emit(TripStarted(tripModel.id));
+          } else if (status == 'completed') {
+            emit(DriverOnline());
+          } else {
+            emit(DriverOnline());
+          }
+        },
+      );
+    } catch (e) {
+      printRed('TripBloc: Exception getting current trip: $e');
+      emit(TripError(message: 'Failed to get current trip: ${e.toString()}'));
+    }
   }
 
   @override
