@@ -58,7 +58,6 @@ class SignalRService {
   Stream<VehicleInceptionState> get onVehicleInspectionRejected =>
       _vehicleInspectionRejectedController.stream;
 
-  // vehicle document approved / reject
 
   final _vehicleDocumentRejectedController =
       StreamController<VehicleDocumentState>.broadcast();
@@ -84,6 +83,9 @@ class SignalRService {
     }
 
     print('=============== 1 =====================');
+
+    _hubConnection?.serverTimeoutInMilliseconds = 60 * 1000;
+    _hubConnection?.keepAliveIntervalInMilliseconds = 15000;
 
     _hubConnection = HubConnectionBuilder()
         .withUrl(
@@ -167,7 +169,6 @@ class SignalRService {
           return;
         }
 
-        // Handle different argument formats
         if (arguments is List) {
           if (arguments.isEmpty) {
             printRed("Error: TripStatusUpdated arguments list is empty");

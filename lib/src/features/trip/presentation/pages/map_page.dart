@@ -280,7 +280,11 @@ class _MapPageState extends State<MapPage> {
                 },
               ),
 
-              Positioned(bottom: 30, right: 20, child: _buildLocationButton()),
+              Positioned(
+                bottom: MediaQuery.of(context).size.height * 0.8,
+                right: 20,
+                child: _buildLocationButton(),
+              ),
             ],
           ),
         ),
