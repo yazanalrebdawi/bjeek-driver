@@ -118,7 +118,6 @@ class _MapPageState extends State<MapPage> {
                           _clearMap();
                         },
                         onClose: () {
-                          // Clear map routes when dialog is closed or timer finishes
                           _clearMap();
                         },
                       );
@@ -641,6 +640,7 @@ class _MapPageState extends State<MapPage> {
             state is TripCompleted ||
             state is TripStatusUpdated ||
             state is CurrentTripLoaded ||
+            state is TripCancelled ||
             (state is TripLoading && _currentTripId != null));
 
     String statusText = isOnline

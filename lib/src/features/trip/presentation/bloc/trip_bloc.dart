@@ -174,7 +174,14 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     TripRequestCancelledEvent event,
     Emitter<TripState> emit,
   ) {
+    printBlue('TripBloc: Trip request cancelled');
+    _lastTripId = null;
+    
     emit(TripCancelled(event.data));
+    
+
+    printGreen('TripBloc: Emitting DriverOnline after trip cancellation to maintain online status');
+    emit(DriverOnline());
   }
 
   Future<void> _onRespondToRideRequest(
