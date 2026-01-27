@@ -24,23 +24,23 @@ class TripPassengerModel {
   final DateTime? droppedOffAt;
 
   final double estimatedFare;
-  final double actualFare;
+  final double? actualFare;
   final double fareSharePercentage;
 
-  final String pickupStatus;
-  final String dropoffStatus;
+  final String? pickupStatus;
+  final String? dropoffStatus;
 
-  final String paymentMethod;
+  final String? paymentMethod;
   final bool isPaymentConfirmed;
 
-  final double tipAmount;
+  final double? tipAmount;
 
   final String? passengerFeedback;
-  final double passengerRating;
+  final double? passengerRating;
 
   final String? cancellationReason;
   final DateTime? cancelledAt;
-  final double cancellationCompensation;
+  final double? cancellationCompensation;
 
   TripPassengerModel({
     required this.id,

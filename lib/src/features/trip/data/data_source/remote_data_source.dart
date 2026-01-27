@@ -4,7 +4,9 @@ import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
+import '../../../../core/utils/prints.dart';
 import '../models/accept_request_model.dart';
+import '../models/trip_model.dart';
 
 abstract class TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
@@ -33,6 +35,8 @@ abstract class TripRemoteDataSource {
     required bool accepted,
     String? rejectionReason,
   });
+
+  Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip();
 }
 
 class TripRemoteDataSourceImpl extends TripRemoteDataSource {
@@ -168,5 +172,87 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     //     NetworkExceptions.notFound(response.statusMessage ?? "some errors"),
     //   );
     // }
+  }
+
+  @override
+  Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() async {
+    try {
+      final response = await api.get(
+        ApiRequest(
+          url: ApiUrls.getCurrentTrip,
+        ),
+      );
+
+      printBlue('🔄 GetCurrentTrip response - success: ${response.success}, statusCode: ${response.statusCode}');
+      printBlue('🔄 GetCurrentTrip response - result: ${response.result}');
+      printBlue('🔄 GetCurrentTrip response - result type: ${response.result.runtimeType}');
+
+      if (response.success == true) {
+        if (response.result == null) {
+          printBlue('ℹ️ No active trip found - result is null');
+          return const Right(null);
+        }
+
+        if (response.result is String) {
+          final resultString = response.result as String;
+          if (resultString.isEmpty || resultString.trim().isEmpty) {
+            printBlue('ℹ️ No active trip found - result is empty string');
+            return const Right(null);
+          }
+        }
+
+        if (response.result is! Map) {
+          printBlue('ℹ️ No active trip found - result is not a Map, type: ${response.result.runtimeType}');
+          return const Right(null);
+        }
+
+        final resultMap = response.result as Map;
+        
+        if (resultMap.isEmpty) {
+          printBlue('ℹ️ No active trip found - result is empty map');
+          return const Right(null);
+        }
+
+        try {
+          final resultMapStringDynamic = Map<String, dynamic>.from(resultMap);
+          
+          if (resultMapStringDynamic.values.every((v) => v == null)) {
+            printBlue('ℹ️ No active trip found - result map contains only null values');
+            return const Right(null);
+          }
+          if(response.result != null){
+
+          final trip = TripModel.fromJson(response.result);
+          printGreen('✅ Active trip found: ${trip.id}');
+          return Right(trip);
+          }
+          return const Right(null);
+        } catch (parseError, stackTrace) {
+          printRed('❌ Error parsing trip model: $parseError');
+          printRed('❌ Stack trace: $stackTrace');
+          return const Right(null);
+        }
+      } else {
+        if (response.statusCode == 404 || response.statusCode == 204) {
+          printBlue('ℹ️ No active trip found - status code: ${response.statusCode}');
+          return const Right(null);
+        }
+        printRed('❌ Error response: ${response.statusCode}');
+        return Left(NetworkExceptions.handleResponse(response));
+      }
+    } catch (error, stackTrace) {
+      printRed('❌ Exception in getCurrentTrip: $error');
+      printRed('❌ Stack trace: $stackTrace');
+      
+      final errorString = error.toString().toLowerCase();
+      if (errorString.contains('404') ||
+          errorString.contains('not found') ||
+          errorString.contains('no trip') ||
+          errorString.contains('204')) {
+        printBlue('ℹ️ No active trip found - error indicates no trip: $error');
+        return const Right(null);
+      }
+      return Left(NetworkExceptions.getException(error));
+    }
   }
 }

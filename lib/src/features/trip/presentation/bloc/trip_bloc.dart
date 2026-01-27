@@ -7,6 +7,7 @@ import '../../data/models/accept_request_model.dart';
 import '../../data/models/trip_request_model.dart';
 import '../../data/models/trip_payment_data.dart';
 import '../../data/models/trip_status_data.dart';
+import '../../data/models/trip_model.dart';
 import '../../domain/usecase.dart';
 import '../../../../core/services/location_service/location_service.dart';
 import '../service/signalr_service.dart';
@@ -69,13 +70,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<TripCompletedReceivedEvent>(_onTripCompletedReceived);
     on<TripStatusUpdatedReceivedEvent>(_onTripStatusUpdatedReceived);
     on<ResetToOnlineEvent>(_onResetToOnline);
+    on<GetCurrentTripEvent>(_onGetCurrentTrip);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
     emit(TripLoading());
 
     try {
-      // Get current location
       final currentLocation = await locationService.getCurrentLocation();
 
       await signalRService.initSignalR();
@@ -212,8 +213,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
-        // Don't emit TripCompleted here, wait for SignalR event
-        // The state will be updated when TripCompletedReceivedEvent is received
       },
     );
   }
@@ -237,7 +236,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     printGreen('TripBloc: Status data - status: ${tripStatusData!.status}, message: ${tripStatusData!.message}');
     emit(TripStatusUpdated(tripStatusData!));
 
-    // Merge the status data into the current trip stage state
     if (currentState is ArrivedAtPickupPoint) {
       printGreen('TripBloc: Updating ArrivedAtPickupPoint with new status data');
       emit(currentState.copyWith(statusData: tripStatusData));
@@ -245,7 +243,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       printGreen('TripBloc: Updating TripStarted with new status data');
       emit(currentState.copyWith(statusData: tripStatusData));
     } else {
-      // For other states, check the status to determine which state to emit
       final status = tripStatusData!.status.toLowerCase();
       if (status.contains('arrived') || status == 'arrivedatpickup') {
         printGreen('TripBloc: Status indicates arrived, emitting ArrivedAtPickupPoint');
@@ -254,7 +251,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         printGreen('TripBloc: Status indicates in progress, emitting TripStarted');
         emit(TripStarted(_lastTripId ?? '', statusData: tripStatusData));
       } else {
-        // Fallback: emit as standalone TripStatusUpdated
         printGreen('TripBloc: Emitting standalone TripStatusUpdated');
         emit(TripStatusUpdated(tripStatusData!));
       }
@@ -281,6 +277,58 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     printGreen('TripBloc: Reset complete - ready for new requests');
 
     emit(DriverOnline());
+  }
+
+  Future<void> _onGetCurrentTrip(
+    GetCurrentTripEvent event,
+    Emitter<TripState> emit,
+  ) async {
+    printBlue('TripBloc: Getting current trip...');
+    emit(TripLoading());
+    
+    final result = await tripUseCase.getCurrentTrip();
+    
+    result.fold(
+      (error) {
+        printRed('TripBloc: Error getting current trip: $error');
+        emit(DriverOnline());
+      },
+      (tripModel) {
+        if (tripModel == null) {
+          printGreen('TripBloc: No current trip found');
+          emit(DriverOnline());
+          return;
+        }
+        
+        printGreen('TripBloc: Current trip found - status: ${tripModel.status}, id: ${tripModel.id}');
+        _lastTripId = tripModel.id;
+        
+        signalRService.startLocationUpdates(tripId: tripModel.id);
+        
+        emit(CurrentTripLoaded(tripModel));
+        
+        final status = tripModel.status?.toLowerCase();
+        
+        if (status == 'requestaccepted') {
+          final acceptRequestModel = AcceptRequestModel(
+            driverId: tripModel.driverId,
+            rideRequestId: tripModel.rideRequestId.toString(),
+            id: tripModel.id,
+            encodedPolyline: tripModel.encodedPolyline ?? '',
+            encodedDriverPolyline: tripModel.encodedDriverPolyline,
+          );
+          emit(TripRequestResponded(true, acceptRequestModel));
+        } else if (status!.contains('arrived') || status == 'arrivedatpickup') {
+          emit(ArrivedAtPickupPoint(tripModel.id));
+        } else if (status.contains('inprogress') || status.contains('started')) {
+          emit(TripStarted(tripModel.id));
+        } else if (status == 'completed') {
+          emit(DriverOnline());
+        } else {
+          emit(DriverOnline());
+        }
+      },
+    );
   }
 
   @override

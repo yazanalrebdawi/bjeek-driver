@@ -15,6 +15,7 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
+import '../../features/trip/presentation/bloc/trip_bloc.dart';
 import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
 import '../../features/vehicle/presentation/bloc/vehicle_events.dart';

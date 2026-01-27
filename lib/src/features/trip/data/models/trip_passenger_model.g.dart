@@ -27,21 +27,21 @@ TripPassengerModel _$TripPassengerModelFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['droppedOffAt'] as String),
       estimatedFare: (json['estimatedFare'] as num).toDouble(),
-      actualFare: (json['actualFare'] as num).toDouble(),
+      actualFare: (json['actualFare'] as num?)?.toDouble(),
       fareSharePercentage: (json['fareSharePercentage'] as num).toDouble(),
-      pickupStatus: json['pickupStatus'] as String,
-      dropoffStatus: json['dropoffStatus'] as String,
-      paymentMethod: json['paymentMethod'] as String,
+      pickupStatus: json['pickupStatus'] as String?,
+      dropoffStatus: json['dropoffStatus'] as String?,
+      paymentMethod: json['paymentMethod'] as String?,
       isPaymentConfirmed: json['isPaymentConfirmed'] as bool,
-      tipAmount: (json['tipAmount'] as num).toDouble(),
+      tipAmount: (json['tipAmount'] as num?)?.toDouble(),
       passengerFeedback: json['passengerFeedback'] as String?,
-      passengerRating: (json['passengerRating'] as num).toDouble(),
+      passengerRating: (json['passengerRating'] as num?)?.toDouble(),
       cancellationReason: json['cancellationReason'] as String?,
       cancelledAt: json['cancelledAt'] == null
           ? null
           : DateTime.parse(json['cancelledAt'] as String),
       cancellationCompensation:
-          (json['cancellationCompensation'] as num).toDouble(),
+          (json['cancellationCompensation'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$TripPassengerModelToJson(TripPassengerModel instance) =>

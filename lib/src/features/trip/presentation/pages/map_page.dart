@@ -28,7 +28,7 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
-  
+
   String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
@@ -40,17 +40,23 @@ class _MapPageState extends State<MapPage> {
   void initState() {
     super.initState();
     _initializeDriverLocation();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      di<TripBloc>().add(const GetCurrentTripEvent());
+    });
   }
 
   Future<void> _initializeDriverLocation() async {
     try {
       final locationService = di<LocationService>();
       final currentLocation = await locationService.getCurrentLocation();
-      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+      final latLng = LatLng(
+        currentLocation.latitude,
+        currentLocation.longitude,
+      );
       _driverLatLng = latLng;
-      
+
       _updateDriverMarker(latLng);
-      
+
       if (_mapController != null) {
         _zoomToDriverLocation();
       }
@@ -115,6 +121,33 @@ class _MapPageState extends State<MapPage> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Trip Cancelled')),
                       );
+                    } else if (state is CurrentTripLoaded) {
+                      printWarning(
+                        'MapPage: CurrentTripLoaded - status: ${state.tripModel.status}',
+                      );
+                      _currentTripId = state.tripModel.id;
+
+                      _startDriverTracking();
+
+                      if (state.tripModel.encodedPolyline != null &&
+                          state.tripModel.encodedPolyline!.isNotEmpty) {
+                        _renderTripPolyline(state.tripModel.encodedPolyline!);
+                      }
+
+                      if (state.tripModel.encodedDriverPolyline != null &&
+                          state.tripModel.encodedDriverPolyline!.isNotEmpty) {
+                        _renderDriverPolyline(
+                          state.tripModel.encodedDriverPolyline!,
+                        );
+                      }
+
+                      _addPickupMarker(
+                        LatLng(
+                          state.tripModel.pickupLatitude!,
+                          state.tripModel.pickupLongitude!,
+                        ),
+                        state.tripModel.pickupLocationName!,
+                      );
                     } else if (state is TripRequestResponded) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -127,8 +160,12 @@ class _MapPageState extends State<MapPage> {
                       );
                       if (state.accepted) {
                         _startDriverTracking();
-                        if (state.acceptRequestModel.encodedDriverPolyline != null &&
-                            state.acceptRequestModel.encodedDriverPolyline!.isNotEmpty) {
+                        if (state.acceptRequestModel.encodedDriverPolyline !=
+                                null &&
+                            state
+                                .acceptRequestModel
+                                .encodedDriverPolyline!
+                                .isNotEmpty) {
                           _renderDriverPolyline(
                             state.acceptRequestModel.encodedDriverPolyline!,
                           );
@@ -149,7 +186,7 @@ class _MapPageState extends State<MapPage> {
                     // }
                     else if (state is TripCompleted) {
                       context.push(RoutesPath.paymentPage);
-                    }                   else if (state is DriverOnline) {
+                    } else if (state is DriverOnline) {
                       _clearMap();
                       _driverLocationSub?.cancel();
                       _driverLocationSub = null;
@@ -201,7 +238,9 @@ class _MapPageState extends State<MapPage> {
                   if (state is ArrivedAtPickupPoint) {
                     _currentTripId = state.tripId;
                   }
-                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                  if (state is TripCompleted ||
+                      state is TripCancelled ||
+                      state is DriverOnline) {
                     _currentTripId = null;
                   }
 
@@ -230,7 +269,9 @@ class _MapPageState extends State<MapPage> {
                   if (state is TripStarted) {
                     _currentTripId = state.tripId;
                   }
-                  if (state is TripCompleted || state is TripCancelled || state is DriverOnline) {
+                  if (state is TripCompleted ||
+                      state is TripCancelled ||
+                      state is DriverOnline) {
                     _currentTripId = null;
                   }
 
@@ -239,17 +280,22 @@ class _MapPageState extends State<MapPage> {
                       onSwipeCallback: () async {
                         try {
                           final locationService = di<LocationService>();
-                          final currentLocation = await locationService.getCurrentLocation();
+                          final currentLocation = await locationService
+                              .getCurrentLocation();
                           context.read<TripBloc>().add(
                             CompleteTripEvent(
                               tripId: state.tripId,
-                              dropOffLatitude: currentLocation.latitude.toString(),
-                              dropOffLongitude: currentLocation.longitude.toString(),
+                              dropOffLatitude: currentLocation.latitude
+                                  .toString(),
+                              dropOffLongitude: currentLocation.longitude
+                                  .toString(),
                             ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failed to get location: $e')),
+                            SnackBar(
+                              content: Text('Failed to get location: $e'),
+                            ),
                           );
                         }
                       },
@@ -274,17 +320,13 @@ class _MapPageState extends State<MapPage> {
   void _renderDriverPolyline(String encodedPolyline) {
     try {
       if (encodedPolyline.isEmpty) {
-        printWarning(
-          'Warning: encodedDriverPolyline is empty',
-        );
+        printWarning('Warning: encodedDriverPolyline is empty');
         return;
       }
 
       final points = PolylineDecoder.decodePolyline(encodedPolyline);
       if (points.isEmpty) {
-        printWarning(
-          'Warning: Failed to decode driver polyline',
-        );
+        printWarning('Warning: Failed to decode driver polyline');
         return;
       }
 
@@ -310,6 +352,65 @@ class _MapPageState extends State<MapPage> {
       }
     } catch (e, stackTrace) {
       printWarning('Error rendering driver polyline on map: $e');
+      printWarning('Stack trace: $stackTrace');
+    }
+  }
+
+  void _renderTripPolyline(String encodedPolyline) {
+    try {
+      if (encodedPolyline.isEmpty) {
+        printWarning('Warning: encodedPolyline is empty');
+        return;
+      }
+
+      final points = PolylineDecoder.decodePolyline(encodedPolyline);
+      if (points.isEmpty) {
+        printWarning('Warning: Failed to decode trip polyline');
+        return;
+      }
+
+      printWarning('Rendering trip polyline on map');
+      printWarning('Trip polyline points count: ${points.length}');
+
+      final tripPolyline = Polyline(
+        polylineId: const PolylineId('route'),
+        points: points,
+        width: 6,
+        color: const Color(0xFF259244),
+        startCap: Cap.roundCap,
+        endCap: Cap.roundCap,
+        geodesic: true,
+      );
+
+      if (mounted) {
+        setState(() {
+          _polylines.removeWhere((p) => p.polylineId.value == 'route');
+          _polylines.add(tripPolyline);
+        });
+      }
+    } catch (e, stackTrace) {
+      printWarning('Error rendering trip polyline on map: $e');
+      printWarning('Stack trace: $stackTrace');
+    }
+  }
+
+  void _addPickupMarker(LatLng position, String address) {
+    try {
+      final pickupMarker = Marker(
+        markerId: const MarkerId('pickup'),
+        position: position,
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        infoWindow: InfoWindow(title: 'Pickup Location', snippet: address),
+      );
+
+      if (mounted) {
+        setState(() {
+          _markers.removeWhere((m) => m.markerId.value == 'pickup');
+          _markers.add(pickupMarker);
+        });
+      }
+    } catch (e, stackTrace) {
+      printWarning('Error adding pickup marker: $e');
       printWarning('Stack trace: $stackTrace');
     }
   }
@@ -473,7 +574,9 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _zoomToDriverLocation() async {
     if (_mapController == null) {
-      printWarning('Warning: Cannot zoom to driver location - controller is null');
+      printWarning(
+        'Warning: Cannot zoom to driver location - controller is null',
+      );
       return;
     }
 
@@ -481,10 +584,7 @@ class _MapPageState extends State<MapPage> {
       if (_driverLatLng != null) {
         _mapController!.animateCamera(
           CameraUpdate.newCameraPosition(
-            CameraPosition(
-              target: _driverLatLng!,
-              zoom: 16.0,
-            ),
+            CameraPosition(target: _driverLatLng!, zoom: 16.0),
           ),
         );
         return;
@@ -492,15 +592,15 @@ class _MapPageState extends State<MapPage> {
 
       final locationService = di<LocationService>();
       final currentLocation = await locationService.getCurrentLocation();
-      final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
-      
+      final latLng = LatLng(
+        currentLocation.latitude,
+        currentLocation.longitude,
+      );
+
       _driverLatLng = latLng;
       _mapController!.animateCamera(
         CameraUpdate.newCameraPosition(
-          CameraPosition(
-            target: latLng,
-            zoom: 16.0,
-          ),
+          CameraPosition(target: latLng, zoom: 16.0),
         ),
       );
     } catch (e) {
@@ -516,19 +616,19 @@ class _MapPageState extends State<MapPage> {
   }
 
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
-
     bool isOnBreak = state is DriverOnBreak;
     bool isOffline = state is DriverOffline;
-    bool isOnline = !isOffline && !isOnBreak && (
-        state is DriverOnline ||
-        state is TripRequestReceived ||
-        (state is TripRequestResponded && state.accepted) ||
-        state is ArrivedAtPickupPoint ||
-        state is TripStarted ||
-        state is TripCompleted ||
-        state is TripStatusUpdated
-    );
-    
+    bool isOnline =
+        !isOffline &&
+        !isOnBreak &&
+        (state is DriverOnline ||
+            state is TripRequestReceived ||
+            (state is TripRequestResponded && state.accepted) ||
+            state is ArrivedAtPickupPoint ||
+            state is TripStarted ||
+            state is TripCompleted ||
+            state is TripStatusUpdated);
+
     String statusText = isOnline
         ? "Connected Now"
         : isOnBreak
@@ -647,11 +747,14 @@ class _MapPageState extends State<MapPage> {
         try {
           final locationService = di<LocationService>();
           final currentLocation = await locationService.getCurrentLocation();
-          final latLng = LatLng(currentLocation.latitude, currentLocation.longitude);
+          final latLng = LatLng(
+            currentLocation.latitude,
+            currentLocation.longitude,
+          );
           _driverLatLng = latLng;
-          
+
           _updateDriverMarker(latLng);
-          
+
           _zoomToDriverLocation();
         } catch (e) {
           printWarning('Error getting location for button: $e');

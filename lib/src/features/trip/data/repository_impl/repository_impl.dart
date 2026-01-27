@@ -59,4 +59,9 @@ class TripRepositoryImpl extends TripRepository{
       rejectionReason: rejectionReason,
     );
   }
+
+  @override
+  Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() async {
+    return await tripRemoteDataSource.getCurrentTrip();
+  }
 }

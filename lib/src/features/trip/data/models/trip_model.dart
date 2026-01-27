@@ -5,40 +5,47 @@ import 'package:network/mapper/base_model.dart';
 part 'trip_model.g.dart';
 
 @JsonSerializable(explicitToJson: true)
-class TripModel extends Model{
+class TripModel extends Model {
   final String id;
   final String tripCode;
   final String driverId;
-  final String rideRequestId;
-  final String rideType;
-  final String status;
+  final String? rideRequestId;
+  final String? rideType;
+  final String? status;
   final String? vehicleId;
 
-  final String pickupLocationName;
-  final double pickupLatitude;
-  final double pickupLongitude;
+  final String? pickupLocationName;
+  final double? pickupLatitude;
+  final double? pickupLongitude;
+
+  @JsonKey(name: 'dropoffLocationName')
+  final String? dropOffLocationName;
+  @JsonKey(name: 'dropoffLatitude')
+  final double? dropOffLatitude;
+  @JsonKey(name: 'dropoffLongitude')
+  final double? dropOffLongitude;
 
   final DateTime? arrivedAtPickupAt;
   final DateTime? startedAt;
   final DateTime? endedAt;
 
-  final double baseFare;
-  final double perMinuteRate;
-  final double perKilometerRate;
+  final double? baseFare;
+  final double? perMinuteRate;
+  final double? perKilometerRate;
   final double? totalDistance;
   final int? totalDurationMinutes;
-  final double surgeMultiplier;
+  final double? surgeMultiplier;
   final double? waitingCharges;
   final double? bonusAmount;
-  final double totalFare;
+  final double? totalFare;
   final double? tipAmount;
   final double? driverEarnings;
 
-  final String paymentMethod;
-  final bool isPaymentConfirmed;
+  final String? paymentMethod;
+  final bool? isPaymentConfirmed;
 
   final String? routePath;
-  final bool isPassengerNoShow;
+  final bool? isPassengerNoShow;
 
   final String? cancellationReason;
   final DateTime? cancelledAt;
@@ -46,47 +53,52 @@ class TripModel extends Model{
   final String? driverFeedback;
   final double? driverRating;
   final String? incidentReport;
-
   final int? currentPassengerSequence;
-
-  // final List<TripPassengerModel> passengers;
+  final String? encodedPolyline;
+  final String? encodedDriverPolyline;
+  final List<TripPassengerModel> passengers;
 
   TripModel({
     required this.id,
     required this.tripCode,
     required this.driverId,
-    required this.rideRequestId,
-    required this.rideType,
-    required this.status,
-    required this.vehicleId,
-    required this.pickupLocationName,
-    required this.pickupLatitude,
-    required this.pickupLongitude,
+    this.rideRequestId,
+    this.rideType,
+    this.status,
+    this.vehicleId,
+    this.pickupLocationName,
+    this.pickupLatitude,
+    this.pickupLongitude,
+    this.dropOffLocationName,
+    this.dropOffLatitude,
+    this.dropOffLongitude,
     this.arrivedAtPickupAt,
     this.startedAt,
     this.endedAt,
-    required this.baseFare,
-    required this.perMinuteRate,
-    required this.perKilometerRate,
-    required this.totalDistance,
-    required this.totalDurationMinutes,
-    required this.surgeMultiplier,
-    required this.waitingCharges,
-    required this.bonusAmount,
-    required this.totalFare,
-    required this.tipAmount,
-    required this.driverEarnings,
-    required this.paymentMethod,
-    required this.isPaymentConfirmed,
-    required this.routePath,
-    required this.isPassengerNoShow,
+    this.baseFare,
+    this.perMinuteRate,
+    this.perKilometerRate,
+    this.totalDistance,
+    this.totalDurationMinutes,
+    this.surgeMultiplier,
+    this.waitingCharges,
+    this.bonusAmount,
+    this.totalFare,
+    this.tipAmount,
+    this.driverEarnings,
+    this.paymentMethod,
+    this.isPaymentConfirmed,
+    this.routePath,
+    this.isPassengerNoShow,
     this.cancellationReason,
     this.cancelledAt,
     this.driverFeedback,
-    required this.driverRating,
+    this.driverRating,
     this.incidentReport,
-    required this.currentPassengerSequence,
-    // required this.passengers,
+    this.currentPassengerSequence,
+    required this.passengers,
+    this.encodedPolyline,
+    this.encodedDriverPolyline,
   });
 
   factory TripModel.fromJson(Map<String, dynamic> json) =>
@@ -95,6 +107,5 @@ class TripModel extends Model{
   Map<String, dynamic> toJson() => _$TripModelToJson(this);
 
   @override
-  Model fromJson(Map<String, dynamic> json) =>fromJson(json);
-
+  Model fromJson(Map<String, dynamic> json) => fromJson(json);
 }

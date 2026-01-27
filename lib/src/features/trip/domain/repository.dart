@@ -31,4 +31,6 @@ abstract class TripRepository {
     required bool accepted,
     String? rejectionReason,
   });
+
+  Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip();
 }

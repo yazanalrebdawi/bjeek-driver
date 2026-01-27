@@ -94,3 +94,11 @@ class TripStatusUpdated extends TripState {
   @override
   List<Object?> get props => [tripStatusData];
 }
+
+class CurrentTripLoaded extends TripState {
+  final TripModel tripModel;
+  const CurrentTripLoaded(this.tripModel);
+
+  @override
+  List<Object?> get props => [tripModel];
+}

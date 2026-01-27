@@ -44,4 +44,7 @@ class TripUseCase{
     accepted: accepted,
     rejectionReason: rejectionReason,
   );
+
+  Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() =>
+      tripRepository.getCurrentTrip();
 }

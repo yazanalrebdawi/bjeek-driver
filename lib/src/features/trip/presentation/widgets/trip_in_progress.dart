@@ -29,11 +29,9 @@ class TripInProgressWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<TripBloc, TripState>(
       buildWhen: (previous, current) {
-        // Only rebuild when TripStarted state changes
         return current is TripStarted;
       },
       builder: (context, state) {
-        // Extract data from state
         String statusMessage = 'الرحلة قيد التنفيذ';
         String phoneNumber = '';
 

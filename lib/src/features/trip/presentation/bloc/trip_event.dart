@@ -100,3 +100,7 @@ class TripStatusUpdatedReceivedEvent extends TripEvent {
 class ResetToOnlineEvent extends TripEvent {
   const ResetToOnlineEvent();
 }
+
+class GetCurrentTripEvent extends TripEvent {
+  const GetCurrentTripEvent();
+}

@@ -34,6 +34,7 @@ class ApiUrls {
   static final String arriveAtPickupPoint ="$tripService/Trip/ArriveAtPickup";
   static final String startTrip ="$tripService/Trip/StartTrip";
   static final String completeTrip ="$tripService/Trip/CompleteTrip";
+  static final String getCurrentTrip ="$tripService/Trip/GetCurrentTrip";
 
   //>>>>>>>>>>>city<<<<<<<<<<<<<<<<<<<
   static final String getAllCity ="$cityService/GetAll";
