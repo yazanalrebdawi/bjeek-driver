@@ -141,7 +141,7 @@ class TripInProgressWidget extends StatelessWidget {
                             ),
                           ),
                           GestureDetector(
-                            onTap: phoneNumber.isNotEmpty 
+                            onTap: phoneNumber.isNotEmpty
                                 ? () => _callPhone(phoneNumber)
                                 : null,
                             child: Container(

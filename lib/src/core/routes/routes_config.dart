@@ -2,6 +2,7 @@ import 'package:driver_app/src/core/routes/route_cash.dart';
 import 'package:driver_app/src/core/routes/router_observer.dart';
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
+import 'package:driver_app/src/features/splash/splash_page.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/add_vehicle_info_screen.dart';
 import 'package:flutter/material.dart';
@@ -27,17 +28,21 @@ class AppRoutes {
   AppRoutes._();
 
   static GoRouter configs = GoRouter(
-
     redirect: (BuildContext context, GoRouterState state) async {
+      // Allow splash page to be accessed without authentication
+      if (state.matchedLocation == RoutesPath.splashPage) {
+        return null;
+      }
+
       final authLocalDataSource = di<AuthLocalDataSource>();
       final accessToken = await authLocalDataSource.getAccessToken();
       final isLoggedIn = accessToken != null && accessToken.isNotEmpty;
 
       final isOnAuthPage =
           state.matchedLocation == RoutesPath.loginPage ||
-              state.matchedLocation == RoutesPath.signUpPage ||
-              state.matchedLocation == RoutesPath.loginOtpPage ||
-              state.matchedLocation == RoutesPath.signupOtpPage;
+          state.matchedLocation == RoutesPath.signUpPage ||
+          state.matchedLocation == RoutesPath.loginOtpPage ||
+          state.matchedLocation == RoutesPath.signupOtpPage;
 
       if (!isLoggedIn && !isOnAuthPage) {
         await RouteCache.saveLastRoute(state.matchedLocation);
@@ -51,15 +56,13 @@ class AppRoutes {
 
       return null;
     },
-    observers: [
-      RouteObserverCache(),
-    ],
+    observers: [RouteObserverCache()],
 
     routes: <RouteBase>[
       GoRoute(
         path: RoutesPath.splashPage,
         builder: (BuildContext context, GoRouterState state) {
-          return const Scaffold(body: Center(child: Text('Splash Page')));
+          return const SplashPage();
         },
       ),
 
@@ -121,11 +124,15 @@ class AppRoutes {
       ShellRoute(
         builder: (context, state, child) {
           return BlocProvider(
-            create: (_) => VehicleBloc(vehicleUseCase: di<VehicleUseCase>(),signalRService: di<SignalRService>())
-              ..add(ResetVehicleEvent())
-              ..add(GetAllBrandsEvent())
-              ..add(GetAllTypesEvent())
-              ..add(GetAllBanksEvent()),
+            create: (_) =>
+                VehicleBloc(
+                    vehicleUseCase: di<VehicleUseCase>(),
+                    signalRService: di<SignalRService>(),
+                  )
+                  ..add(ResetVehicleEvent())
+                  ..add(GetAllBrandsEvent())
+                  ..add(GetAllTypesEvent())
+                  ..add(GetAllBanksEvent()),
             child: child,
           );
         },

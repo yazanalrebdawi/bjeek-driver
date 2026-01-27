@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/auth/data/models/city_model.dart';
 import 'package:driver_app/src/features/auth/domain/repoaitory/auth_repository.dart';
-import '../../../../core/dependency_injection/service_locator.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../data_source/local_data_source.dart';
 import '../data_source/remote_data_source.dart';
@@ -45,7 +44,7 @@ class AuthRepositoryImpl extends AuthRepository {
 
   @override
   Future<Either<NetworkExceptions, void>> connectToken({
-    String ? fullName ,
+    String? fullName,
     required String phoneNumber,
     required String code,
     String? cityId,
@@ -53,7 +52,6 @@ class AuthRepositoryImpl extends AuthRepository {
     String? iqamaNumber,
     String? passport,
   }) async {
-
     final response = await authRemoteDataSource.connectToken(
       fullName: fullName,
       phoneNumber: phoneNumber,
@@ -63,6 +61,7 @@ class AuthRepositoryImpl extends AuthRepository {
       iqamaNumber: iqamaNumber,
       passport: passport,
     );
+
     return response.fold(
       (error) {
         return Left(error);

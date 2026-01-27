@@ -31,6 +31,10 @@ abstract class AuthRemoteDataSource {
   Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
     String? keyword,
   });
+
+  Future<Either<NetworkExceptions, AuthModel>> refreshToken({
+    required String refreshToken,
+  });
 }
 
 class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
@@ -119,6 +123,27 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
         ApiRequest(url: ApiUrls.getAllCity, params: {"keyword": keyword}),
       ),
       fromJSon: (json) => CityModel.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, AuthModel>> refreshToken({
+    required String refreshToken,
+  }) async {
+    return await callManager.callFor<AuthModel>(
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.connectToken,
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: {
+            "grant_type": "refresh_token",
+            "client_id": "Flutter_Mobile_Client",
+            "refresh_token": refreshToken,
+            "scope": "AuthService openid offline_access",
+          },
+        ),
+      ),
+      fromJSon: (Map<String, dynamic> fromJSon) => AuthModel.fromJson(fromJSon),
     );
   }
 }

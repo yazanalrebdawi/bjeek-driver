@@ -1,7 +1,6 @@
 class RoutesPath {
   RoutesPath._();
-  static String splashPage = '/splash-page';
-
+  static String splashPage = '/';
 
   //>>>>>>>>>>>>Auth<<<<<<<<<<<<<<<<<<<
   static String signUpPage = '/signup-page';
@@ -9,9 +8,8 @@ class RoutesPath {
   static String loginOtpPage = '/login-otp-page';
   static String signupOtpPage = '/signup-otp-page';
   //>>>>>>>>>>>>Trip<<<<<<<<<<<<<<<<<<<
-  static String mapPage = '/';
+  static String mapPage = '/map-page';
   static String paymentPage = '/payment-page';
-
 
   //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<
   static String addVehicleInfoScreen = '/add-vehicle-info-page';
