@@ -14,7 +14,7 @@ class MapsHelper {
     5: 'Active',
     6: 'Suspended',
     7: 'Blocked',
-    8:'PendingAddVehicle '
+    8: 'PendingAddVehicle '
   };
 }
 

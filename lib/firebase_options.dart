@@ -85,4 +85,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'bjeek-driver-app-912be.firebasestorage.app',
     measurementId: 'G-0H14EFEX09',
   );
+
 }

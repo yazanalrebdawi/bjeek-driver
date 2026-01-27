@@ -5,6 +5,7 @@ import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
+import '../../../../../notification_service.dart';
 import '../../../../core/domain/api/api_urls.dart';
 import '../models/auth_model.dart';
 
@@ -87,7 +88,7 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
     String? passport,
   }) async {
     // Get FCM token
-    final fcmToken = await FirebaseMessaging.instance.getToken();
+    final fcmToken = await NotificationService.instance.getFcmToken();
 
     return await callManager.callFor<AuthModel>(
       apiMethod: () => api.post(

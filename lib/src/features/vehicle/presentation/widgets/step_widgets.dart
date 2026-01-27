@@ -7,8 +7,8 @@ import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:step_progress_indicator/step_progress_indicator.dart';
 import '../../../../core/theme/app_decorations.dart';
-import '../bloc/vehicle_bloc.dart';
-import '../bloc/vehicle_events.dart';
+import '../bloc/vehicle_bloc/vehicle_bloc.dart';
+import '../bloc/vehicle_bloc/vehicle_events.dart';
 
 EasyStepper stepper({required BuildContext context}){
   return   EasyStepper(

@@ -1,10 +1,12 @@
 import 'dart:io';
 
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:equatable/equatable.dart';
-import '../../../../core/helpers/maps_helper.dart';
-import '../../data/models/create_vehicle_inspection.dart';
-import '../../data/models/vehicle_document_state.dart';
-import '../../data/models/vehicle_inception_state.dart';
+import '../../../../../core/helpers/maps_helper.dart';
+import '../../../data/models/create_vehicle_inspection.dart';
+import '../../../data/models/vehicle_document_state.dart';
+import '../../../data/models/vehicle_inception_state.dart';
+import '../../../domain/entity/vehicle_entity.dart';
 
 abstract class VehicleEvents extends Equatable {}
 
@@ -37,21 +39,10 @@ class GetAllTypesEvent extends VehicleEvents {
 }
 
 class CreateVehicleEvent extends VehicleEvents {
-  @override
-  List<Object?> get props => [];
-}
+  List<VehicleDocument> documents;
 
+  CreateVehicleEvent(this.documents);
 
-class GetAllBanksEvent extends VehicleEvents {
-  final String? keyword;
-
-  GetAllBanksEvent({this.keyword});
-
-  @override
-  List<Object?> get props => [keyword];
-}
-
-class CreatePaymentAccountEvent extends VehicleEvents {
   @override
   List<Object?> get props => [];
 }
@@ -66,9 +57,9 @@ class LockStepsEvent extends VehicleEvents {
   List<Object?> get props => [];
 }
 
-
 class VehicleInspectionCreatedEvent extends VehicleEvents {
   final VehicleDriverRequestModel inspection;
+
   VehicleInspectionCreatedEvent(this.inspection);
 
   @override
@@ -77,6 +68,7 @@ class VehicleInspectionCreatedEvent extends VehicleEvents {
 
 class VehicleInspectionApprovedEvent extends VehicleEvents {
   final VehicleInceptionState inspection;
+
   VehicleInspectionApprovedEvent(this.inspection);
 
   @override
@@ -85,6 +77,7 @@ class VehicleInspectionApprovedEvent extends VehicleEvents {
 
 class VehicleInspectionRejectedEvent extends VehicleEvents {
   final VehicleInceptionState inspection;
+
   VehicleInspectionRejectedEvent(this.inspection);
 
   @override
@@ -93,6 +86,7 @@ class VehicleInspectionRejectedEvent extends VehicleEvents {
 
 class VehicleDocumentRejectedEvent extends VehicleEvents {
   final VehicleDocumentState document;
+
   VehicleDocumentRejectedEvent(this.document);
 
   @override
@@ -101,29 +95,23 @@ class VehicleDocumentRejectedEvent extends VehicleEvents {
 
 class VehicleDocumentApprovedEvent extends VehicleEvents {
   final VehicleDocumentState document;
+
   VehicleDocumentApprovedEvent(this.document);
 
   @override
   List<Object?> get props => [document];
 }
 
-class GetCurrentDriverEvent extends VehicleEvents{
+class GetCurrentDriverEvent extends VehicleEvents {
   @override
   List<Object?> get props => [];
 }
 
-class UploadVehicleImageEvent extends VehicleEvents {
-  final VehicleDocumentType type;
+class UpdateVehicleEvent extends VehicleEvents {
+  final VehicleEntity vehicle;
 
-  UploadVehicleImageEvent({required this.type});
-
-  @override
-  List<Object?> get props => [];
-}
-
-class UploadVehicleImagesListEvent extends VehicleEvents {
-
+  UpdateVehicleEvent(this.vehicle);
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [vehicle];
 }

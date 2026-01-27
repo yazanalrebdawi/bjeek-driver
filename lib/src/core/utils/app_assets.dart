@@ -11,4 +11,7 @@ class AppAssets {
   static const trueArrow = 'assets/images/vectors/true.svg';
   static const phoneIcon = 'assets/images/vectors/phone.svg';
   static const closeIcon = 'assets/images/vectors/close.svg';
+
+  static const logo = 'assets/images/logo.png';
+
 }

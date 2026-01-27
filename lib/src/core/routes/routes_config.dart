@@ -2,8 +2,9 @@ import 'package:driver_app/src/core/routes/route_cash.dart';
 import 'package:driver_app/src/core/routes/router_observer.dart';
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
+import 'package:driver_app/src/features/splash/presentation/pages/splash_screen.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:driver_app/src/features/splash/splash_page.dart';
-import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/add_vehicle_info_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,7 +20,8 @@ import '../../features/auth/presentation/screens/signup_otp_screen.dart';
 import '../../features/trip/presentation/bloc/trip_bloc.dart';
 import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
-import '../../features/vehicle/presentation/bloc/vehicle_events.dart';
+import '../../features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
+import '../../features/vehicle/presentation/bloc/vehicle_bloc/vehicle_events.dart';
 import '../../features/trip/presentation/pages/map_page.dart';
 import '../../features/trip/presentation/pages/payment_page.dart';
 import '../dependency_injection/service_locator.dart';
@@ -38,20 +40,18 @@ class AppRoutes {
       final accessToken = await authLocalDataSource.getAccessToken();
       final isLoggedIn = accessToken != null && accessToken.isNotEmpty;
 
-      final isOnAuthPage =
+      final isAuthRoute =
           state.matchedLocation == RoutesPath.loginPage ||
           state.matchedLocation == RoutesPath.signUpPage ||
           state.matchedLocation == RoutesPath.loginOtpPage ||
           state.matchedLocation == RoutesPath.signupOtpPage;
 
-      if (!isLoggedIn && !isOnAuthPage) {
-        await RouteCache.saveLastRoute(state.matchedLocation);
+      if (!isLoggedIn && !isAuthRoute) {
         return RoutesPath.loginPage;
       }
 
-      if (isLoggedIn && isOnAuthPage) {
-        final lastRoute = await RouteCache.getLastRoute();
-        return lastRoute ?? RoutesPath.mapPage;
+      if (isLoggedIn && isAuthRoute) {
+        return RoutesPath.splashPage;
       }
 
       return null;
@@ -123,16 +123,21 @@ class AppRoutes {
       //>>>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<<<<<<<<<
       ShellRoute(
         builder: (context, state, child) {
-          return BlocProvider(
-            create: (_) =>
-                VehicleBloc(
-                    vehicleUseCase: di<VehicleUseCase>(),
-                    signalRService: di<SignalRService>(),
-                  )
-                  ..add(ResetVehicleEvent())
-                  ..add(GetAllBrandsEvent())
-                  ..add(GetAllTypesEvent())
-                  ..add(GetAllBanksEvent()),
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (_) =>
+                    VehicleBloc(
+                        vehicleUseCase: di<VehicleUseCase>(),
+                        signalRService: di<SignalRService>(),
+                      )
+                      ..add(GetAllBrandsEvent())
+                      ..add(GetAllTypesEvent()),
+              ),
+              BlocProvider(
+                create: (_) => MediaBloc(vehicleUseCase: di<VehicleUseCase>()),
+              ),
+            ],
             child: child,
           );
         },
@@ -140,7 +145,7 @@ class AppRoutes {
           GoRoute(
             path: RoutesPath.addVehicleInfoScreen,
             builder: (BuildContext context, GoRouterState state) {
-              return AddVehicleInfoScreen();
+              return AddVehicleInfoScreen(from: state.extra as String);
             },
           ),
         ],

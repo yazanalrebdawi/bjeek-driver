@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"bjeek-driver-app-912be","appId":"1:789298103566:android:d27752a18e587fe8b5c35f","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"bjeek-driver-app-912be","configurations":{"android":"1:789298103566:android:d27752a18e587fe8b5c35f","ios":"1:789298103566:ios:423b997a2a6435beb5c35f","macos":"1:789298103566:ios:a724a4ebbd354641b5c35f","web":"1:789298103566:web:a640586b638ff41fb5c35f","windows":"1:789298103566:web:b3a45ab28aa49e23b5c35f"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "bjeek-driver-app-912be",
+          "appId": "1:789298103566:android:d27752a18e587fe8b5c35f",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "bjeek-driver-app-912be",
+          "configurations": {
+            "android": "1:789298103566:android:d27752a18e587fe8b5c35f",
+            "ios": "1:789298103566:ios:423b997a2a6435beb5c35f",
+            "macos": "1:789298103566:ios:a724a4ebbd354641b5c35f",
+            "web": "1:789298103566:web:a640586b638ff41fb5c35f",
+            "windows": "1:789298103566:web:b3a45ab28aa49e23b5c35f"
+          }
+        }
+      }
+    }
+  }
+}
