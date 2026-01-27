@@ -15,11 +15,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class TripDetailsBottomSheet extends StatelessWidget {
   final TripRequestModel request;
   final VoidCallback? onAccept;
+  final VoidCallback? onClose;
 
   const TripDetailsBottomSheet({
     super.key,
     required this.request,
     this.onAccept,
+    this.onClose,
   });
 
   @override
@@ -29,7 +31,10 @@ class TripDetailsBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExpectedBenefits(expectedProfit: request.estimatedFare),
+          ExpectedBenefits(
+            expectedProfit: request.estimatedFare,
+            onClose: onClose,
+          ),
           16.sizedH,
           LocationsCard(
             pickupLocation: request.pickupLocation.address,
@@ -85,12 +90,17 @@ void showTripDetailsBottomSheet(
   BuildContext context,
   TripRequestModel request, {
   VoidCallback? onAccept,
+  VoidCallback? onClose,
 }) {
   showModalBottomSheet(
     context: context,
     backgroundColor: AppColors.sugarWhite,
     builder: (dialogContext) {
-      return TripDetailsBottomSheet(request: request, onAccept: onAccept);
+      return TripDetailsBottomSheet(
+        request: request,
+        onAccept: onAccept,
+        onClose: onClose,
+      );
     },
   );
 }

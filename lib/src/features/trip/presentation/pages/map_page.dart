@@ -117,6 +117,10 @@ class _MapPageState extends State<MapPage> {
                         onCancel: () {
                           _clearMap();
                         },
+                        onClose: () {
+                          // Clear map routes when dialog is closed or timer finishes
+                          _clearMap();
+                        },
                       );
                     } else if (state is TripCancelled) {
                       if (Navigator.of(context).canPop()) {

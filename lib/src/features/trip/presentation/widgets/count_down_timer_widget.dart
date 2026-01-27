@@ -7,11 +7,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class DeliveryCountdown extends StatefulWidget {
   final int start;
   final VoidCallback onFinished;
+  final VoidCallback? onClose;
 
   const DeliveryCountdown({
     super.key,
     this.start = 10,
     required this.onFinished,
+    this.onClose,
   });
 
   @override
@@ -32,13 +34,11 @@ class _DeliveryCountdownState extends State<DeliveryCountdown>
     super.initState();
     _current = widget.start;
 
-    /// Countdown controller
     _countdownController = AnimationController(
       vsync: this,
       duration: Duration(seconds: widget.start),
     );
 
-    /// Heartbeat controller
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -73,6 +73,7 @@ class _DeliveryCountdownState extends State<DeliveryCountdown>
     _countdownController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         _pulseController.stop();
+        widget.onClose?.call();
         widget.onFinished();
       }
     });
@@ -90,7 +91,7 @@ class _DeliveryCountdownState extends State<DeliveryCountdown>
   @override
   Widget build(BuildContext context) {
     return ScaleTransition(
-      scale: _pulseScale, // ❤️ whole widget pumps
+      scale: _pulseScale,
       child: Container(
         width: 48.w,
         height: 48.w,

@@ -53,6 +53,7 @@ void showTripRequestDialog(
   BuildContext context,
   TripRequestModel request, {
   VoidCallback? onCancel,
+  VoidCallback? onClose,
 }) {
   showModalBottomSheet(
     context: context,
@@ -86,6 +87,7 @@ void showTripRequestDialog(
                 ),
               );
             },
+            onClose: onClose,
           ),
         ),
       );

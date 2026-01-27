@@ -11,8 +11,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
 class ExpectedBenefits extends StatelessWidget {
-  const ExpectedBenefits({super.key, required this.expectedProfit});
+  const ExpectedBenefits({
+    super.key,
+    required this.expectedProfit,
+    this.onClose,
+  });
   final double expectedProfit;
+  final VoidCallback? onClose;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -31,7 +36,14 @@ class ExpectedBenefits extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          DeliveryCountdown(onFinished: () => context.pop()),
+          DeliveryCountdown(
+            onFinished: () {
+              // Call onClose callback if provided (to clear map routes)
+              onClose?.call();
+              context.pop();
+            },
+            onClose: onClose,
+          ),
 
           Expanded(
             child: Column(
@@ -78,6 +90,8 @@ class ExpectedBenefits extends StatelessWidget {
             ),
             child: IconButton(
               onPressed: () {
+                // Call onClose callback if provided (to clear map routes)
+                onClose?.call();
                 context.pop();
               },
               icon: Icon(Icons.close, size: 20.sp, color: AppColors.iconBlack),
