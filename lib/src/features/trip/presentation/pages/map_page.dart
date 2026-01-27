@@ -164,6 +164,7 @@ class _MapPageState extends State<MapPage> {
                         ),
                       );
                       if (state.accepted) {
+                        _currentTripId = state.acceptRequestModel.id;
                         _startDriverTracking();
                         if (state.acceptRequestModel.encodedDriverPolyline !=
                                 null &&
@@ -176,6 +177,7 @@ class _MapPageState extends State<MapPage> {
                           );
                         }
                       } else {
+                        _currentTripId = null;
                         _clearMap();
                       }
                     }
@@ -623,6 +625,7 @@ class _MapPageState extends State<MapPage> {
   Widget _buildTopStatusBar(BuildContext context, TripState state) {
     bool isOnBreak = state is DriverOnBreak;
     bool isOffline = state is DriverOffline;
+
     bool isOnline =
         !isOffline &&
         !isOnBreak &&
@@ -632,7 +635,9 @@ class _MapPageState extends State<MapPage> {
             state is ArrivedAtPickupPoint ||
             state is TripStarted ||
             state is TripCompleted ||
-            state is TripStatusUpdated);
+            state is TripStatusUpdated ||
+            state is CurrentTripLoaded ||
+            (state is TripLoading && _currentTripId != null));
 
     String statusText = isOnline
         ? "Connected Now"
