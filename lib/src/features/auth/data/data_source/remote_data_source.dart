@@ -87,7 +87,6 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
     String? iqamaNumber,
     String? passport,
   }) async {
-    // Get FCM token
     final fcmToken = await NotificationService.instance.getFcmToken();
 
     return await callManager.callFor<AuthModel>(

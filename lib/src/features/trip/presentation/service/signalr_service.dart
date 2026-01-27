@@ -4,6 +4,7 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_status_data.dart';
+import 'package:flutter/material.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 import '../../../../core/dependency_injection/service_locator.dart';
 import '../../../auth/data/data_source/local_data_source.dart';
@@ -11,13 +12,14 @@ import '../../../vehicle/data/models/create_vehicle_inspection.dart';
 import '../../../vehicle/data/models/vehicle_document_state.dart';
 import '../../../vehicle/data/models/vehicle_inception_state.dart';
 
-class SignalRService {
+class SignalRService  with WidgetsBindingObserver {
   final LocationService locationService;
   HubConnection? _hubConnection;
   StreamSubscription? _locationSubscription;
 
   String? _accessToken;
-  String? _currentTripId; // Track current trip ID for re-joining on reconnect
+  String? _currentTripId;
+  Timer? _connectionKeepAliveTimer;
 
   final _newRequestController = StreamController<TripRequestModel>.broadcast();
   Stream<TripRequestModel> get onNewRequest => _newRequestController.stream;
@@ -50,13 +52,39 @@ class SignalRService {
 
   SignalRService({required this.locationService});
 
-  Future<void> initSignalR() async {
-    if (_hubConnection != null) return;
+  void init() {
+    WidgetsBinding.instance.addObserver(this);
+    initSignalR();
+  }
+
+  Future<void> initSignalR({bool forceReinit = false}) async {
+    if (_hubConnection != null && !forceReinit) {
+      if (_hubConnection!.state == HubConnectionState.Connected) {
+        printGreen('SignalR: Already initialized and connected');
+        return;
+      }
+      if (_hubConnection!.state == HubConnectionState.Disconnected) {
+        printBlue('SignalR: Connection exists but disconnected, attempting to reconnect...');
+        await startConnection();
+        return;
+      }
+    }
+
+    if (forceReinit && _hubConnection != null) {
+      printBlue('SignalR: Force reinitializing - stopping existing connection');
+      try {
+        await _hubConnection?.stop();
+      } catch (e) {
+        printWarning('SignalR: Error stopping existing connection: $e');
+      }
+      _hubConnection = null;
+    }
 
     if (_accessToken == null) {
       _accessToken = await di<AuthLocalDataSource>().getAccessToken();
     }
 
+    printBlue('SignalR: Building new connection...');
     _hubConnection = HubConnectionBuilder()
         .withUrl(
       _hubUrl,
@@ -67,7 +95,7 @@ class SignalRService {
         },
       ),
     )
-        .withAutomaticReconnect(retryDelays: [0, 2000, 5000, 10000, 30000])
+        .withAutomaticReconnect(retryDelays: [0, 2000, 5000, 10000, 30000, 60000])
         .build();
 
     _hubConnection?.serverTimeoutInMilliseconds = 60 * 1000;
@@ -76,6 +104,7 @@ class SignalRService {
     _hubConnection?.onclose(({error}) {
       printRed("SignalR Connection Closed: $error");
       if (_hubConnection?.state == HubConnectionState.Disconnected) {
+        printBlue("SignalR: Connection closed, will attempt to reconnect...");
         _reconnectWithDelay();
       }
     });
@@ -92,6 +121,27 @@ class SignalRService {
 
     await startConnection();
     _setupHandlers();
+    _startConnectionKeepAlive();
+    printGreen('SignalR: Initialization complete');
+  }
+
+  void _startConnectionKeepAlive() {
+    _connectionKeepAliveTimer?.cancel();
+    _connectionKeepAliveTimer = Timer.periodic(Duration(seconds: 30), (timer) async {
+      if (_hubConnection == null) return;
+      
+      if (_hubConnection!.state == HubConnectionState.Disconnected) {
+        printBlue('SignalR: Keep-alive check - connection disconnected, reconnecting...');
+        await ensureConnected();
+      } else if (_hubConnection!.state == HubConnectionState.Connected) {
+        printGreen('SignalR: Keep-alive check - connection healthy');
+      }
+    });
+  }
+
+  void _stopConnectionKeepAlive() {
+    _connectionKeepAliveTimer?.cancel();
+    _connectionKeepAliveTimer = null;
   }
 
   void _setupHandlers() {
@@ -117,11 +167,20 @@ class SignalRService {
   void _reconnectWithDelay() {
     Future.delayed(Duration(seconds: 5), () async {
       if (_hubConnection?.state == HubConnectionState.Disconnected) {
-        printBlue("Attempting manual reconnection...");
-        await startConnection();
-        if (_hubConnection?.state == HubConnectionState.Connected) {
-          _setupHandlers();
-          _rejoinGroups();
+        printBlue("SignalR: Attempting manual reconnection...");
+        try {
+          await startConnection();
+          if (_hubConnection?.state == HubConnectionState.Connected) {
+            printGreen("SignalR: Manual reconnection successful");
+            _setupHandlers();
+            _rejoinGroups();
+          } else {
+            printWarning("SignalR: Reconnection failed, will retry...");
+            _reconnectWithDelay();
+          }
+        } catch (e) {
+          printRed("SignalR: Reconnection error: $e");
+          _reconnectWithDelay();
         }
       }
     });
@@ -209,17 +268,30 @@ class SignalRService {
   }
 
   Future<void> startConnection() async {
+    if (_hubConnection == null) {
+      printWarning("SignalR: Cannot start - connection not initialized");
+      await initSignalR();
+      return;
+    }
+    
     if (_hubConnection?.state == HubConnectionState.Disconnected) {
       try {
+        printBlue("SignalR: Starting connection...");
         await _hubConnection?.start();
-        printGreen("SignalR Connected");
+        printGreen("SignalR: Connected successfully");
       } catch (e) {
         printRed("SignalR Connection Error: $e");
+        _reconnectWithDelay();
       }
+    } else if (_hubConnection?.state == HubConnectionState.Connected) {
+      printGreen("SignalR: Already connected");
+    } else {
+      printBlue("SignalR: Connection state is ${_hubConnection?.state}, waiting...");
     }
   }
 
   Future<void> stopConnection() async {
+    _stopConnectionKeepAlive();
     disableRequestListening();
     stopLocationUpdates();
     _currentTripId = null;
@@ -228,9 +300,37 @@ class SignalRService {
     }
   }
 
+  bool get isConnected => _hubConnection?.state == HubConnectionState.Connected;
+
+  bool get hasConnection => _hubConnection != null;
+
+  HubConnectionState? get connectionState => _hubConnection?.state;
+
+  Future<void> ensureConnected() async {
+    if (_hubConnection == null) {
+      await initSignalR();
+      return;
+    }
+    
+    if (_hubConnection!.state == HubConnectionState.Disconnected) {
+      printBlue('SignalR: Connection disconnected, reconnecting...');
+      await startConnection();
+      _setupHandlers();
+      _rejoinGroups();
+      _startConnectionKeepAlive();
+    } else if (_hubConnection!.state == HubConnectionState.Connected) {
+      printGreen('SignalR: Already connected');
+      if (_connectionKeepAliveTimer == null) {
+        _startConnectionKeepAlive();
+      }
+    }
+  }
+
   void startLocationUpdates({String? tripId}) {
     _locationSubscription?.cancel();
     if (tripId != null) _currentTripId = tripId;
+
+
 
     _locationSubscription = locationService.trackForDriving().listen((location) async {
       if (_currentTripId != null && _hubConnection?.state == HubConnectionState.Connected) {
@@ -253,6 +353,12 @@ class SignalRService {
   }
 
   Future<void> _invokeUpdateDriverLocation(double lat, double lng, String? tripId) async {
+
+    if (_hubConnection?.state != HubConnectionState.Connected) {
+      print("⚠ SignalR not connected, reconnecting...");
+      await startConnection();
+    }
+    printBlue('=========== updating location: lat=$lat, lng=$lng, tripId=$tripId');
     try {
       await _hubConnection?.invoke(
         "UpdateDriverLocation",
@@ -268,6 +374,8 @@ class SignalRService {
   }
 
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stopConnectionKeepAlive();
     _newRequestController.close();
     _requestCancelledController.close();
     _tripCompletedController.close();
@@ -278,6 +386,8 @@ class SignalRService {
     _vehicleInspectionRejectedController.close();
     _vehicleInspectionApprovedController.close();
     stopLocationUpdates();
+    stopConnection();
+    _hubConnection?.stop();
   }
 
   void enableCreateVehicleInception() {
@@ -349,4 +459,22 @@ class SignalRService {
       }
     });
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    print("AppLifecycleState: $state");
+
+    if (state == AppLifecycleState.resumed) {
+      _reconnectWithDelay();
+    } else if (state == AppLifecycleState.paused) {
+      _pauseSignalR();
+    }
+  }
+  Future<void> _pauseSignalR() async {
+    print("⏸ App in background — stopping SignalR");
+    try {
+      await _hubConnection?.stop();
+    } catch (_) {}
+  }
+
 }

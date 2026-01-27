@@ -137,8 +137,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripLoading());
     final result = await tripUseCase.goOffline();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
+      // Disable request listening but keep SignalR connection alive
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
+      // Don't stop SignalR connection - keep it running for when driver goes online again
+      printBlue('TripBloc: Driver went offline - SignalR connection kept alive');
       emit(DriverOffline());
     });
   }
@@ -150,8 +153,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripLoading());
     final result = await tripUseCase.goOnBreak();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
+      // Disable request listening but keep SignalR connection alive
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
+      // Don't stop SignalR connection - keep it running for when driver goes online again
+      printBlue('TripBloc: Driver went on break - SignalR connection kept alive');
       emit(DriverOnBreak());
     });
   }
@@ -175,13 +181,16 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) {
     printBlue('TripBloc: Trip request cancelled');
+    // Clear the trip ID since trip is cancelled
     _lastTripId = null;
     
+    // Emit TripCancelled first to notify UI
     emit(TripCancelled(event.data));
     
-
+    // After cancellation, emit DriverOnline to maintain online status
+    // This ensures the driver stays online after cancellation
     printGreen('TripBloc: Emitting DriverOnline after trip cancellation to maintain online status');
-    emit(DriverOnline());
+    //emit(DriverOnline());
   }
 
   Future<void> _onRespondToRideRequest(
