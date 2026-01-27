@@ -36,7 +36,6 @@ class AppDio {
       ..headers = {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Accept-Language': 'ar',
       };
 
     _dio.interceptors.add(
@@ -54,7 +53,6 @@ class AppDio {
       options.headers['Authorization'] = 'Bearer $token';
     }
 
-    // optional language removal
     if (options.headers['_removeAcceptLanguage'] == true) {
       options.headers.remove('Accept-Language');
       options.headers.remove('_removeAcceptLanguage');
