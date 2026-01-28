@@ -17,6 +17,7 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 
 import '../dialogs/map_dialogs.dart';
 import '../service/polyline_decoder.dart';
+import '../service/signalr_service.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
 
@@ -201,9 +202,15 @@ class _MapPageState extends State<MapPage> {
                       _driverLocationSub?.cancel();
                       _driverLocationSub = null;
                       _zoomToDriverLocation();
+                      // Start SignalR location updates when driver is online
+                      printBlue('MapPage: Driver is online - starting location updates');
+                      final signalRService = di<SignalRService>();
+                      signalRService.startLocationUpdates(tripId: null);
                     }
                   },
                   builder: (context, state) {
+                    // Check if driver is online and start location updates if needed
+                    _checkAndStartLocationUpdates(state);
                     return _buildTopStatusBar(context, state);
                   },
                 ),
@@ -625,12 +632,23 @@ class _MapPageState extends State<MapPage> {
     super.dispose();
   }
 
-  Widget _buildTopStatusBar(BuildContext context, TripState state) {
+  void _checkAndStartLocationUpdates(TripState state) {
+    // Check if driver is online and location updates are not running
+    final signalRService = di<SignalRService>();
+    final isOnline = _isDriverOnline(state);
+    
+    if (isOnline && _currentTripId == null) {
+      // Driver is online and not in a trip - ensure location updates are running
+      printBlue('MapPage: Driver is online - ensuring location updates are running');
+      signalRService.startLocationUpdates(tripId: null);
+    }
+  }
+
+  bool _isDriverOnline(TripState state) {
     bool isOnBreak = state is DriverOnBreak;
     bool isOffline = state is DriverOffline;
 
-    bool isOnline =
-        !isOffline &&
+    return !isOffline &&
         !isOnBreak &&
         (state is DriverOnline ||
             state is TripRequestReceived ||
@@ -642,6 +660,13 @@ class _MapPageState extends State<MapPage> {
             state is CurrentTripLoaded ||
             state is TripCancelled ||
             (state is TripLoading && _currentTripId != null));
+  }
+
+  Widget _buildTopStatusBar(BuildContext context, TripState state) {
+    bool isOnBreak = state is DriverOnBreak;
+    bool isOffline = state is DriverOffline;
+
+    bool isOnline = _isDriverOnline(state);
 
     String statusText = isOnline
         ? "Connected Now"

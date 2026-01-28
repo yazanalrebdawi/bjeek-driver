@@ -41,7 +41,6 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
       printBlue('BjeekApp: Getting SignalR service instance...');
       _signalRService = di<SignalRService>();
       
-      // Check if user is authenticated before initializing
       final authLocalDataSource = di<AuthLocalDataSource>();
       final token = await authLocalDataSource.getAccessToken();
       
@@ -50,7 +49,6 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         return;
       }
       
-      // Only initialize if not already initialized and connected
       if (!_signalRService!.hasConnection || !_signalRService!.isConnected) {
         printBlue('BjeekApp: Initializing SignalR connection...');
         await _signalRService!.initSignalR();
@@ -70,9 +68,7 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     
-    if (_signalRService == null) {
-      _signalRService = di<SignalRService>();
-    }
+    _signalRService ??= di<SignalRService>();
     
     switch (state) {
       case AppLifecycleState.resumed:
@@ -80,25 +76,16 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         _ensureSignalRConnected();
         break;
       case AppLifecycleState.paused:
-        printBlue('BjeekApp: App paused - keeping SignalR connected in background');
-        // Keep SignalR connected - don't disconnect
-        // Ensure it stays connected even in background
-        _ensureSignalRConnected();
+        printBlue('BjeekApp: App paused - SignalR will stay connected in background');
         break;
       case AppLifecycleState.inactive:
-        printBlue('BjeekApp: App inactive - keeping SignalR connected');
-        // Keep SignalR connected
-        _ensureSignalRConnected();
+        printBlue('BjeekApp: App inactive - SignalR connection maintained');
         break;
       case AppLifecycleState.detached:
         printBlue('BjeekApp: App detached - SignalR will be cleaned up');
-        // App is being closed, SignalR will be disposed naturally
-        // Don't stop SignalR here - let it be cleaned up naturally
         break;
       case AppLifecycleState.hidden:
-        printBlue('BjeekApp: App hidden - keeping SignalR connected');
-        // Keep SignalR connected
-        _ensureSignalRConnected();
+        printBlue('BjeekApp: App hidden - SignalR connection maintained');
         break;
     }
   }
@@ -110,7 +97,6 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         return;
       }
       
-      // Use the ensureConnected method from SignalRService
       await _signalRService!.ensureConnected();
       _signalRService!.enableRequestListening();
     } catch (e) {

@@ -25,12 +25,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   StreamSubscription? _tripCompletedSubscription;
   StreamSubscription? _tripStatusUpdatedSubscription;
   
-  // Track the current trip ID for status updates
   String? _lastTripId;
 
-  /// Helper method to create TripStatusData from TripModel
   TripStatusData _createTripStatusDataFromModel(TripModel tripModel) {
-    // Create a status message based on trip status
     String message = '';
     final status = tripModel.status?.toLowerCase() ?? '';
     if (status.contains('arrived') || status == 'arrivedatpickup') {
@@ -43,11 +40,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       message = 'الرحلة قيد التنفيذ';
     }
 
-    // Get phone number from first passenger if available
     String phoneNumber = '';
     if (tripModel.passengers.isNotEmpty) {
-      // Note: TripPassengerModel doesn't have phone, but we'll leave it empty
-      // It will be populated when TripStatusUpdated event arrives
+
       phoneNumber = '';
     }
 
@@ -137,10 +132,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripLoading());
     final result = await tripUseCase.goOffline();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
-      // Disable request listening but keep SignalR connection alive
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
-      // Don't stop SignalR connection - keep it running for when driver goes online again
       printBlue('TripBloc: Driver went offline - SignalR connection kept alive');
       emit(DriverOffline());
     });
@@ -153,10 +146,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     emit(TripLoading());
     final result = await tripUseCase.goOnBreak();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
-      // Disable request listening but keep SignalR connection alive
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
-      // Don't stop SignalR connection - keep it running for when driver goes online again
       printBlue('TripBloc: Driver went on break - SignalR connection kept alive');
       emit(DriverOnBreak());
     });
@@ -181,14 +172,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) {
     printBlue('TripBloc: Trip request cancelled');
-    // Clear the trip ID since trip is cancelled
     _lastTripId = null;
     
-    // Emit TripCancelled first to notify UI
     emit(TripCancelled(event.data));
-    
-    // After cancellation, emit DriverOnline to maintain online status
-    // This ensures the driver stays online after cancellation
+
     printGreen('TripBloc: Emitting DriverOnline after trip cancellation to maintain online status');
     //emit(DriverOnline());
   }
@@ -347,11 +334,15 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       result.fold(
         (error) {
           printRed('TripBloc: Error getting current trip: $error');
+          printBlue('TripBloc: Starting location updates for online driver');
+          signalRService.startLocationUpdates(tripId: null);
           emit(DriverOnline());
         },
         (tripModel) {
           if (tripModel == null) {
-            printGreen('TripBloc: No current trip found');
+            printGreen('TripBloc: No current trip found - driver is online');
+            printBlue('TripBloc: Starting location updates for online driver');
+            signalRService.startLocationUpdates(tripId: null);
             emit(DriverOnline());
             return;
           }

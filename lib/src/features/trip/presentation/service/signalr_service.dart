@@ -98,8 +98,11 @@ class SignalRService  with WidgetsBindingObserver {
         .withAutomaticReconnect(retryDelays: [0, 2000, 5000, 10000, 30000, 60000])
         .build();
 
-    _hubConnection?.serverTimeoutInMilliseconds = 60 * 1000;
-    _hubConnection?.keepAliveIntervalInMilliseconds = 15000;
+    // Increased timeouts to handle background state better
+    // Server timeout: 5 minutes (allows app to stay in background longer)
+    _hubConnection?.serverTimeoutInMilliseconds = 5 * 60 * 1000;
+    // Keep-alive interval: 30 seconds (reduces network usage in background)
+    _hubConnection?.keepAliveIntervalInMilliseconds = 30000;
 
     _hubConnection?.onclose(({error}) {
       printRed("SignalR Connection Closed: $error");
@@ -110,7 +113,14 @@ class SignalRService  with WidgetsBindingObserver {
     });
 
     _hubConnection?.onreconnecting(({error}) {
-      printGreen("SignalR Reconnecting: $error");
+      // onreconnecting is called by automatic reconnect mechanism
+      // Don't trigger additional reconnection attempts here
+      if (error != null) {
+        printRed("SignalR Reconnecting due to error: $error");
+      } else {
+        // Null error usually means automatic reconnect is working (e.g., app in background)
+        printBlue("SignalR: Automatic reconnection in progress (app may be in background)");
+      }
     });
 
     _hubConnection?.onreconnected(({connectionId}) {
@@ -127,14 +137,20 @@ class SignalRService  with WidgetsBindingObserver {
 
   void _startConnectionKeepAlive() {
     _connectionKeepAliveTimer?.cancel();
-    _connectionKeepAliveTimer = Timer.periodic(Duration(seconds: 30), (timer) async {
+    // Check connection health every 60 seconds (less frequent to save battery in background)
+    _connectionKeepAliveTimer = Timer.periodic(Duration(seconds: 60), (timer) async {
       if (_hubConnection == null) return;
       
-      if (_hubConnection!.state == HubConnectionState.Disconnected) {
+      final state = _hubConnection!.state;
+      
+      if (state == HubConnectionState.Disconnected) {
         printBlue('SignalR: Keep-alive check - connection disconnected, reconnecting...');
         await ensureConnected();
-      } else if (_hubConnection!.state == HubConnectionState.Connected) {
+      } else if (state == HubConnectionState.Connected) {
         printGreen('SignalR: Keep-alive check - connection healthy');
+      } else if (state == HubConnectionState.Reconnecting) {
+        printBlue('SignalR: Keep-alive check - already reconnecting, waiting...');
+        _reconnectWithDelay();
       }
     });
   }
@@ -277,6 +293,7 @@ class SignalRService  with WidgetsBindingObserver {
     if (_hubConnection?.state == HubConnectionState.Disconnected) {
       try {
         printBlue("SignalR: Starting connection...");
+        await _hubConnection?.stop();
         await _hubConnection?.start();
         printGreen("SignalR: Connected successfully");
       } catch (e) {
@@ -312,17 +329,23 @@ class SignalRService  with WidgetsBindingObserver {
       return;
     }
     
-    if (_hubConnection!.state == HubConnectionState.Disconnected) {
+    final state = _hubConnection!.state;
+    
+    if (state == HubConnectionState.Disconnected) {
       printBlue('SignalR: Connection disconnected, reconnecting...');
       await startConnection();
       _setupHandlers();
       _rejoinGroups();
       _startConnectionKeepAlive();
-    } else if (_hubConnection!.state == HubConnectionState.Connected) {
+    } else if (state == HubConnectionState.Connected) {
       printGreen('SignalR: Already connected');
       if (_connectionKeepAliveTimer == null) {
         _startConnectionKeepAlive();
       }
+    } else if (state == HubConnectionState.Reconnecting) {
+      printBlue('SignalR: Already reconnecting, waiting for automatic reconnect...');
+    } else {
+      printBlue('SignalR: Connection state is $state, waiting...');
     }
   }
 
