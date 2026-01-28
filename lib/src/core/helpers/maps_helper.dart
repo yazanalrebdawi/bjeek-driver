@@ -8,12 +8,12 @@ class MapsHelper {
 
   static final Map<int, String> driverStatusMap = {
     1: 'PendingVerification ',
-    2: 'PendingResubmission',
+    2: 'PendingResubmission',///
     3: 'Verified',
     4: 'PendingActivation',
     5: 'Active',
-    6: 'Suspended',
-    7: 'Blocked',
+    6: 'Suspended',///
+    7: 'Blocked',///
     8: 'PendingAddVehicle '
   };
 }

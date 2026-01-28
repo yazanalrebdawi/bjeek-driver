@@ -1,6 +1,8 @@
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../domain/entity/vehicle_entity.dart';
+
 part 'vehicle.g.dart';
 
 @JsonSerializable(explicitToJson: true)

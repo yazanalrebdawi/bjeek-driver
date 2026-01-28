@@ -41,7 +41,6 @@ class SignupOtpScreen extends StatelessWidget {
       builder: (context, state) {
         return AppLoading(
           isLoading: state is LoadingSignUpState,
-
           child: Scaffold(
             body: SingleChildScrollView(
               child: Padding(

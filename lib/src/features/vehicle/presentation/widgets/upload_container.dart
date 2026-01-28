@@ -1,40 +1,46 @@
 import 'dart:io';
-
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:driver_app/src/core/widgets/custom_cashed_image.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import '../../../../core/helpers/maps_helper.dart';
-import '../bloc/media_bloc/media_states.dart';
 
 class UploadRow extends StatelessWidget {
   final String title;
   final bool isRequired;
+  final String? url;
 
   // final Future<void> Function() onUpload;
   final File? previewImage;
   final String? uploadText;
   final bool readOnly;
   final VehicleDocumentType type;
+  final bool isRejected;
+  String? rejectionReason;
 
-  const UploadRow({
+  UploadRow({
     super.key,
     required this.title,
     this.isRequired = true,
     //required this.onUpload,
     required this.type,
     this.previewImage,
+    this.url,
     this.uploadText,
     this.readOnly = false,
+    required this.isRejected,
   });
 
   @override
   Widget build(BuildContext context) {
     MediaBloc bloc = MediaBloc.get(context);
+    if (isRejected) {
+      rejectionReason = bloc.rejectedDocumentByType(type)?.reason;
+    }
     return FormField<File>(
       validator: (value) {
         if (isRequired && previewImage == null) {
@@ -89,7 +95,9 @@ class UploadRow extends StatelessWidget {
                         decoration: AppDecorations.defContainerBorder(),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16.r),
-                          child: previewImage != null
+                          child: url != null
+                              ? CustomCashedImage(url: url!)
+                              : previewImage != null
                               ? Container(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: 10.h,
@@ -133,6 +141,8 @@ class UploadRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (isRejected && rejectionReason != null)
+              rejectContainer(text: rejectionReason!),
             if (fieldState.hasError)
               Padding(
                 padding: EdgeInsets.only(left: 8.w, top: 4.h),
@@ -146,4 +156,41 @@ class UploadRow extends StatelessWidget {
       },
     );
   }
+}
+
+Widget rejectContainer({required String text}) {
+  return Container(
+    height: 54.h,
+    width: 358.w,
+    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+    decoration: AppDecorations.defContainerBorder(
+      color: AppColors.lightYellow,
+      borderColor: AppColors.yellow,
+      radius: 12.r,
+    ),
+    child: Row(
+      children: [
+        Container(
+          height: 28.h,
+          width: 28.w,
+          decoration: AppDecorations.circleDecoration(
+            color: const Color(0xFFFF8D28),
+          ),
+          child: const Icon(
+            Icons.error_outline,
+            color: AppColors.white,
+            size: 24,
+          ),
+        ),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.getRegularStyle(
+            fontSize: 14.sp,
+            color: AppColors.brown,
+          ),
+        ),
+      ],
+    ),
+  );
 }

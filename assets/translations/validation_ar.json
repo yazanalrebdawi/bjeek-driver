@@ -19,5 +19,7 @@
   "required_field": "هذا الحقل مطلوب",
 
   "iban_required": "رقم الآيبان مطلوب",
-  "invalid_iban": "رقم الآيبان غير صالح"
+  "invalid_iban": "رقم الآيبان غير صالح",
+  "invalid_bank_account_number": "رقم الحساب البنكي غير صحيح"
+
 }

@@ -93,6 +93,7 @@ flutter:
     - assets/images/vectors/
     - assets/fonts/
     - assets/translations/
+    - assets/images/icons/
 
   fonts:
     - family: Cairo

@@ -18,6 +18,7 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 import '../dialogs/map_dialogs.dart';
 import '../service/polyline_decoder.dart';
 import '../service/signalr_service.dart';
+import '../widgets/main_drawer.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
 
@@ -34,6 +35,8 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
+
 
   String? _currentTripId;
 
@@ -78,6 +81,8 @@ class _MapPageState extends State<MapPage> {
       child: WillPopScope(
         onWillPop: () async => false,
         child: Scaffold(
+          key: _scaffoldKey,
+          drawer: MainDrawer(),
           body: Stack(
             children: [
               GoogleMap(
@@ -202,14 +207,12 @@ class _MapPageState extends State<MapPage> {
                       _driverLocationSub?.cancel();
                       _driverLocationSub = null;
                       _zoomToDriverLocation();
-                      // Start SignalR location updates when driver is online
                       printBlue('MapPage: Driver is online - starting location updates');
                       final signalRService = di<SignalRService>();
                       signalRService.startLocationUpdates(tripId: null);
                     }
                   },
                   builder: (context, state) {
-                    // Check if driver is online and start location updates if needed
                     _checkAndStartLocationUpdates(state);
                     return _buildTopStatusBar(context, state);
                   },
@@ -636,7 +639,7 @@ class _MapPageState extends State<MapPage> {
     // Check if driver is online and location updates are not running
     final signalRService = di<SignalRService>();
     final isOnline = _isDriverOnline(state);
-    
+
     if (isOnline && _currentTripId == null) {
       // Driver is online and not in a trip - ensure location updates are running
       printBlue('MapPage: Driver is online - ensuring location updates are running');
@@ -683,9 +686,7 @@ class _MapPageState extends State<MapPage> {
     return Row(
       children: [
         _buildCircleButton(Icons.menu, () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
+          _scaffoldKey.currentState!.openDrawer();
         }),
 
         const Spacer(),

@@ -6,15 +6,18 @@ import 'package:driver_app/src/core/utils/translation_loader.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
+import 'package:driver_app/src/features/splash/presentation/bloc/app_bloc.dart';
+import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:signalr_netcore/signalr_client.dart';
 
 class BjeekApp extends StatefulWidget {
   static const instance = BjeekApp._();
   const BjeekApp._();
-  
+
   @override
   State<BjeekApp> createState() => _BjeekAppState();
 }
@@ -40,15 +43,15 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
     try {
       printBlue('BjeekApp: Getting SignalR service instance...');
       _signalRService = di<SignalRService>();
-      
+
       final authLocalDataSource = di<AuthLocalDataSource>();
       final token = await authLocalDataSource.getAccessToken();
-      
+
       if (token == null || token.isEmpty) {
         printBlue('BjeekApp: No auth token found, SignalR will be initialized when user goes online');
         return;
       }
-      
+
       if (!_signalRService!.hasConnection || !_signalRService!.isConnected) {
         printBlue('BjeekApp: Initializing SignalR connection...');
         await _signalRService!.initSignalR();
@@ -67,9 +70,9 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
+
     _signalRService ??= di<SignalRService>();
-    
+
     switch (state) {
       case AppLifecycleState.resumed:
         printGreen('BjeekApp: App resumed - ensuring SignalR is connected');
@@ -96,7 +99,7 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         await _initializeSignalR();
         return;
       }
-      
+
       await _signalRService!.ensureConnected();
       _signalRService!.enableRequestListening();
     } catch (e) {
@@ -106,30 +109,33 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return EasyLocalization(
-      startLocale: Locale('ar'),
-      supportedLocales: [Locale('en', 'US'), Locale('ar')],
-      path: 'assets/translations',
-      fallbackLocale: Locale('ar'),
-      assetLoader: TranslationAssetLoader(),
-      child: ScreenUtilInit(
-        designSize: const Size(390, 911),
-        minTextAdapt: true,
-        splitScreenMode: true,
-        child: Builder(
-          builder: (context) {
-            return MaterialApp.router(
-              builder: BotToastInit(),
-              theme: AppTheme.lightTheme(),
-              debugShowCheckedModeBanner: false,
-              title: 'Bjeek App',
-              routerConfig: AppRoutes.configs,
-              localizationsDelegates: context.localizationDelegates,
-              supportedLocales: context.supportedLocales,
-              locale: context.locale,
-            );
-          },
-        ),
+    return  MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => AppBloc(vehicleUseCase: di<VehicleUseCase>()))
+      ],
+      child: EasyLocalization(
+        startLocale: Locale('ar'),
+        supportedLocales: [Locale('en', 'US'),Locale('ar')],
+        path: 'assets/translations',
+        fallbackLocale: Locale('ar'),
+        assetLoader: TranslationAssetLoader(),
+        child: ScreenUtilInit(
+            designSize: const Size(390, 911),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            child: Builder(
+                builder: (context) {
+                  return MaterialApp.router(
+                    builder: BotToastInit(),
+                    theme:   AppTheme.lightTheme(),
+                    debugShowCheckedModeBanner: false,
+                    title: 'Bjeek App',
+                    routerConfig: AppRoutes.configs,
+                    localizationsDelegates: context.localizationDelegates,
+                    supportedLocales: context.supportedLocales,
+                    locale: context.locale,
+                  );
+                })),
       ),
     );
   }

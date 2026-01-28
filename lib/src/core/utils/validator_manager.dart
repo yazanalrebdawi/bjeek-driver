@@ -190,11 +190,28 @@ class ValidatorManager {
   ///========= Iban Number =======
   static String? ibanNumber(value) {
     if (value == null || value.trim().isEmpty) {
-      return "iban_required".tr();
+      return null;
     }
-    if (value.length < 10) {
+
+    if (value.trim().length < 10) {
       return "invalid_iban".tr();
     }
+
+    return null;
+  }
+
+  /// ================= BANK ACCOUNT NUMBER =================
+  static String? bankAccountNumber(String? value, {bool allowNull = false}) {
+    if (value == null || value.trim().isEmpty) {
+      return allowNull ? null : 'validate_null'.tr();
+    }
+
+    final cleanValue = value.replaceAll(' ', '');
+
+    if (!_regex.bankAccountNumber.hasMatch(cleanValue)) {
+      return 'invalid_bank_account_number'.tr();
+    }
+
     return null;
   }
 
@@ -276,6 +293,9 @@ class AppRegex {
   /// Saudi IDs
   static final RegExp saudiNationalId = RegExp(r'^1\d{9}$');
   static final RegExp saudiIqama = RegExp(r'^2\d{9}$');
+
+  /// Bank account (internal)
+  final RegExp bankAccountNumber = RegExp(r'^\d{10,18}$');
 
   /// Passport
   static final RegExp passport = RegExp(r'^[A-Za-z0-9]{6,9}$');

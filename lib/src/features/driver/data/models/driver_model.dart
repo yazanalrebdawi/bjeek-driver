@@ -4,18 +4,29 @@ import 'package:network/mapper/base_model.dart';
 part 'driver_model.g.dart';
 
 @JsonSerializable(explicitToJson: true)
-class DriverModel extends Model{
+class DriverModel extends Model {
   final String? id;
   final String? fullName;
   final String? userId;
   final String? mobileNumber;
   final String? countryCode;
-  final int? nationalId;
-  final int? iqamaNumber;
+  final String? nationalId;
+  final String? iqamaNumber;
   final String? passport;
   final int status;
   final String? vehicleId;
+  final String? vehicleNumber;
+  final String? vehicleColor;
   final int? vehicleStatus;
+  final int? vehicleYear;
+  final String? vehicleIstimaraNumber;
+  final String? vehicleManufacturerId;
+  final String? vehicleManufacturer;
+  final String? vehicleModelId;
+  final String? vehicleModel;
+  final String? vehicleTypeId;
+  final String? vehicleType;
+  final String? vehicleVinNumber;
   final String? defaultLanguageId;
   final String? picturePath;
   final String? cityId;
@@ -26,32 +37,43 @@ class DriverModel extends Model{
   final SafetyTrainingCertificate? safetyTrainingCertificate;
   final String? backgroundCheckCertificateId;
   final BackgroundCheckCertificate? backgroundCheckCertificate;
-  @JsonKey(name:'InspectorDate')
+  @JsonKey(name: 'InspectorDate')
   final DateTime? inspectorDate;
 
   DriverModel({
-     this.id,
-     this.fullName,
-     this.userId,
-     this.mobileNumber,
-     this.countryCode,
-     this.nationalId,
-     this.iqamaNumber,
-     this.passport,
-     required this.status,
-     this.vehicleId,
-     this.vehicleStatus,
-     this.defaultLanguageId,
-     this.picturePath,
-     this.cityId,
-     this.city,
-     this.licenseId,
-     this.driverLicense,
-     this.safetyTrainingCertificateId,
-     this.safetyTrainingCertificate,
-     this.backgroundCheckCertificateId,
-     this.backgroundCheckCertificate,
-     this.inspectorDate
+    this.id,
+    this.fullName,
+    this.userId,
+    this.mobileNumber,
+    this.countryCode,
+    this.nationalId,
+    this.iqamaNumber,
+    this.passport,
+    required this.status,
+    this.vehicleId,
+    this.vehicleStatus,
+    this.vehicleNumber,
+    this.vehicleColor,
+    this.vehicleYear,
+    this.vehicleIstimaraNumber,
+    this.vehicleManufacturerId,
+    this.vehicleManufacturer,
+    this.vehicleModelId,
+    this.vehicleModel,
+    this.vehicleTypeId,
+    this.vehicleType,
+    this.defaultLanguageId,
+    this.picturePath,
+    this.cityId,
+    this.city,
+    this.licenseId,
+    this.driverLicense,
+    this.safetyTrainingCertificateId,
+    this.safetyTrainingCertificate,
+    this.backgroundCheckCertificateId,
+    this.backgroundCheckCertificate,
+    this.inspectorDate,
+    this.vehicleVinNumber
   });
 
   factory DriverModel.fromJson(Map<String, dynamic> json) =>
@@ -60,7 +82,7 @@ class DriverModel extends Model{
   Map<String, dynamic> toJson() => _$DriverModelToJson(this);
 
   @override
-  Model fromJson(Map<String, dynamic> json)=>fromJson(json);
+  Model fromJson(Map<String, dynamic> json) => fromJson(json);
 }
 
 @JsonSerializable()
@@ -78,6 +100,7 @@ class City {
   });
 
   factory City.fromJson(Map<String, dynamic> json) => _$CityFromJson(json);
+
   Map<String, dynamic> toJson() => _$CityToJson(this);
 }
 
@@ -101,6 +124,7 @@ class DriverLicense {
 
   factory DriverLicense.fromJson(Map<String, dynamic> json) =>
       _$DriverLicenseFromJson(json);
+
   Map<String, dynamic> toJson() => _$DriverLicenseToJson(this);
 }
 
@@ -124,6 +148,7 @@ class SafetyTrainingCertificate {
 
   factory SafetyTrainingCertificate.fromJson(Map<String, dynamic> json) =>
       _$SafetyTrainingCertificateFromJson(json);
+
   Map<String, dynamic> toJson() => _$SafetyTrainingCertificateToJson(this);
 }
 
@@ -147,5 +172,6 @@ class BackgroundCheckCertificate {
 
   factory BackgroundCheckCertificate.fromJson(Map<String, dynamic> json) =>
       _$BackgroundCheckCertificateFromJson(json);
+
   Map<String, dynamic> toJson() => _$BackgroundCheckCertificateToJson(this);
 }

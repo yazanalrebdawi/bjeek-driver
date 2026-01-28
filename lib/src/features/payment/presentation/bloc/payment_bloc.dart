@@ -6,42 +6,43 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../data/models/bank_model.dart';
 import '../../data/models/payment_account.dart';
+import '../../data/models/payment_account_details.dart';
 
-class PaymentBloc extends Bloc<PaymentEvents,PaymentStates>{
-
+class PaymentBloc extends Bloc<PaymentEvents, PaymentStates> {
   PaymentUseCase paymentUseCase;
 
-  PaymentBloc({required this.paymentUseCase}):super(InitPaymentState()){
+  PaymentBloc({required this.paymentUseCase}) : super(InitPaymentState()) {
     on<GetAllBanksEvent>(_getAllBanks);
     on<CreatePaymentAccountEvent>(_createPaymentAccount);
+    on<GetPaymentAccountDetails>(_getPaymentDetails);
   }
 
-  static PaymentBloc get(context) =>BlocProvider.of(context);
+  static PaymentBloc get(context) => BlocProvider.of(context);
 
   String? bankName;
   final TextEditingController accountHolderNameController = TextEditingController();
   final TextEditingController ibanNumberController = TextEditingController();
+  final TextEditingController accountNumberController = TextEditingController();
+
 
   List<BankModel> banksList = [];
-
-
-
+  PaymentAccountDetailsModel? paymentAccountModel;
 
   //------------------get all banks-------------
 
   Future<void> _getAllBanks(
-      GetAllBanksEvent event,
-      Emitter<PaymentStates> emit,
-      ) async {
+    GetAllBanksEvent event,
+    Emitter<PaymentStates> emit,
+  ) async {
     emit(LoadingGetAllBanks());
 
     final result = await paymentUseCase.getALlBanks(keyword: event.keyword);
 
     result.fold(
-          (error) {
+      (error) {
         emit(ErrorGetAllBanks(NetworkExceptions.getErrorMessage(error)));
       },
-          (banks) {
+      (banks) {
         banksList = banks;
         emit(SuccessGetAllBanks(banks));
       },
@@ -49,13 +50,14 @@ class PaymentBloc extends Bloc<PaymentEvents,PaymentStates>{
   }
 
   Future<void> _createPaymentAccount(
-      CreatePaymentAccountEvent event,
-      Emitter<PaymentStates> emit,
-      ) async {
+    CreatePaymentAccountEvent event,
+    Emitter<PaymentStates> emit,
+  ) async {
     emit(LoadingCreatePaymentAccount());
 
     final result = await paymentUseCase.createPaymentAccount(
       model: PaymentAccountModel(
+        accountNumber: accountNumberController.text,
         iban: ibanNumberController.text,
         accountHolderName: accountHolderNameController.text,
         bankId: bankName!,
@@ -63,14 +65,36 @@ class PaymentBloc extends Bloc<PaymentEvents,PaymentStates>{
     );
 
     result.fold(
-          (error) {
+      (error) {
         emit(
           ErrorCreatePaymentAccount(NetworkExceptions.getErrorMessage(error)),
         );
       },
-          (_) {
+      (_) {
         emit(SuccessCreatePaymentAccount());
+      },
+    );
+  }
 
+  Future<void> _getPaymentDetails(
+    GetPaymentAccountDetails event,
+    Emitter<PaymentStates> emit,
+  ) async {
+    emit(LoadingGetAllBanks());
+
+    final result = await paymentUseCase.getPaymentAccount();
+
+    result.fold(
+      (error) {
+        emit(ErrorGetPaymentAccount(NetworkExceptions.getErrorMessage(error)));
+      },
+      (payment) {
+        paymentAccountModel = payment;
+        bankName = payment.bank?.name ?? '';
+        accountHolderNameController.text = payment.accountHolderName ?? '';
+        accountNumberController.text = payment.accountNumber ?? '';
+
+        emit(SuccessGetPaymentAccount());
       },
     );
   }

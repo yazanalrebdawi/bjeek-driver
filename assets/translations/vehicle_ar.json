@@ -30,6 +30,7 @@
   "account_holder_name": "اسم صاحب الحساب",
   "transfer_method": "طريقة التحويل",
   "iban_number": "رقم الإيبان (IBAN)",
+  "account_number" : "رقم الحساب البنكي",
 
   "manufacture_year_required": "الرجاء إدخال سنة الصنع",
   "manufacture_year_number": "سنة الصنع يجب أن تكون رقمًا",

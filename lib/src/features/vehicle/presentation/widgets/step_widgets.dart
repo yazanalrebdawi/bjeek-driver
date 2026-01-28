@@ -19,13 +19,20 @@ EasyStepper stepper({required BuildContext context}){
     stepRadius: 28.r,
     activeStep: VehicleBloc.get(context).activeStep,
     onStepReached: (index){
-      if (index <=  VehicleBloc.get(context).lastCompleteStep + 1) {
+      if(VehicleBloc.get(context).isStepsLocked){
         VehicleBloc.get(context).add(ChangeStepEvent(index: index));
-      } else {
-        ToastHelper.notificationToast(
-            msg: "complete_that_step_first".tr(namedArgs: {
-          "step":"$index"
-        }));
+      }
+      else {
+        if (index <= VehicleBloc
+            .get(context)
+            .lastCompleteStep + 1) {
+          VehicleBloc.get(context).add(ChangeStepEvent(index: index));
+        } else {
+          ToastHelper.notificationToast(
+              msg: "complete_that_step_first".tr(namedArgs: {
+                "step": "$index"
+              }));
+        }
       }
     },
     lineStyle: const LineStyle(
@@ -55,7 +62,7 @@ EasyStep stepContainer({required String stepNumber}) {
   return EasyStep(
     topTitle: false,
     customStep: Container(
-      decoration: AppDecorations.circleDecoration(),
+      decoration: AppDecorations.circleShadowDecoration(),
       child: Center(
         child: Text(
           stepNumber,

@@ -6,6 +6,7 @@ import 'package:network/network_exception/network_exceptions.dart';
 import '../../../../core/domain/api/api_urls.dart';
 import '../models/bank_model.dart';
 import '../models/payment_account.dart';
+import '../models/payment_account_details.dart';
 
 abstract class PaymentRemoteDataSource{
   Future<Either<NetworkExceptions, List<BankModel>>> getALlBanks({
@@ -15,6 +16,11 @@ abstract class PaymentRemoteDataSource{
   Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
     required PaymentAccountModel model,
   });
+
+  Future<Either<NetworkExceptions, PaymentAccountDetailsModel>> getPaymentAccount();
+
+
+
 }
 
 
@@ -48,8 +54,26 @@ class PaymentRemoteDataSourceImpl extends PaymentRemoteDataSource{
   }) async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.createPaymentAccount, body: model.toJson()),
+        ApiRequest(url: ApiUrls.createPaymentAccount, body: {
+          'accountHolderName': model.accountHolderName,
+          'iban': model.iban,
+          'accountNumber': model.accountNumber,
+          'bankId': model.bankId,
+        }),
       ),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, PaymentAccountDetailsModel>> getPaymentAccount()
+  async{
+    return await callManager.callFor<PaymentAccountDetailsModel>(
+      apiMethod: () => api.get(
+        ApiRequest(
+          url: ApiUrls.getPaymentAccountDetails,
+        ),
+      ),
+      fromJSon: (json) => PaymentAccountDetailsModel.fromJson(json),
     );
   }
 }

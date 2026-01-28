@@ -23,7 +23,7 @@ class ErrorGetAllBanks extends PaymentStates {
   ErrorGetAllBanks(this.message);
 }
 
-//---------payment account----------
+//---------create payment account----------
 class LoadingCreatePaymentAccount extends PaymentStates {}
 
 class SuccessCreatePaymentAccount extends PaymentStates {}
@@ -32,6 +32,17 @@ class ErrorCreatePaymentAccount extends PaymentStates {
   final String message;
 
   ErrorCreatePaymentAccount(this.message);
+}
+
+//---------get payment account----------
+class LoadingGetPaymentAccount extends PaymentStates {}
+
+class SuccessGetPaymentAccount extends PaymentStates {}
+
+class ErrorGetPaymentAccount extends PaymentStates {
+  final String message;
+
+  ErrorGetPaymentAccount(this.message);
 }
 
 

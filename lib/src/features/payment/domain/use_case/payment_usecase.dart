@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../data/models/bank_model.dart';
 import '../../data/models/payment_account.dart';
+import '../../data/models/payment_account_details.dart';
 
 class PaymentUseCase {
    PaymentRepository paymentRepository;
@@ -16,4 +17,8 @@ class PaymentUseCase {
    Future<Either<NetworkExceptions, Unit>> createPaymentAccount({
      required PaymentAccountModel model
    })=>paymentRepository.createPaymentAccount(model: model);
+
+
+   Future<Either<NetworkExceptions, PaymentAccountDetailsModel>> getPaymentAccount()
+  =>paymentRepository.getPaymentAccount();
 }

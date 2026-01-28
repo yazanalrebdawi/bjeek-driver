@@ -8,7 +8,7 @@ Widget backArrowButton ({required BuildContext context,double ? height, double ?
   return Container(
     margin: EdgeInsets.symmetric(horizontal: 10.w),
     width: 52.w,height: 52.h,
-    decoration: AppDecorations.circleDecoration(),
+    decoration: AppDecorations.circleShadowDecoration(),
     child: Center(
       child: IconButton(onPressed: (){
         context.pop();

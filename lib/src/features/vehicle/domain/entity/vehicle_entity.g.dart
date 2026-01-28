@@ -26,13 +26,14 @@ class VehicleEntityAdapter extends TypeAdapter<VehicleEntity> {
       isTimaraNumber: fields[6] as String?,
       documents: (fields[7] as List?)?.cast<VehicleDocument>(),
       vehicleManufacturerId: fields[8] as String?,
+      vehicleId: fields[9] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, VehicleEntity obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.vehicleModelId)
       ..writeByte(1)
@@ -50,7 +51,9 @@ class VehicleEntityAdapter extends TypeAdapter<VehicleEntity> {
       ..writeByte(7)
       ..write(obj.documents)
       ..writeByte(8)
-      ..write(obj.vehicleManufacturerId);
+      ..write(obj.vehicleManufacturerId)
+      ..writeByte(9)
+      ..write(obj.vehicleId);
   }
 
   @override

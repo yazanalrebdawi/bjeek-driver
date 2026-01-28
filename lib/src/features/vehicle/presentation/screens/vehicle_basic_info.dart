@@ -105,8 +105,7 @@ class VehicleBasicInfo extends StatelessWidget {
               bloc.vehicleType = v;
             },
             currentValue: bloc.vehicleType,
-            validator: (v) =>
-                ValidatorManager.requiredField(v, "vehicle_type".tr()),
+            validator: (v) => ValidatorManager.requiredField(v, "vehicle_type".tr()),
             label: "vehicle_type".tr(),
           ),
           16.sizedH,
@@ -118,14 +117,14 @@ class VehicleBasicInfo extends StatelessWidget {
             validator: (v) => ValidatorManager.validateYear(v),
           ),
           SizedBox(height: 20.h),
-          Align(
-            alignment: AlignmentGeometry.bottomCenter,
-            child: GradientElevatedButton(
-              label: 'continue'.tr(),
-              onPressed: () {
-                if (bloc.isStepsLocked == false) {
+          if (bloc.isStepsLocked == false)
+            Align(
+              alignment: AlignmentGeometry.bottomCenter,
+              child: GradientElevatedButton(
+                label: 'continue'.tr(),
+                onPressed: () {
                   if (formKey.currentState!.validate()) {
-                    bloc.lastCompleteStep = max(bloc.lastCompleteStep, bloc.activeStep,);
+                    bloc.lastCompleteStep = max(bloc.lastCompleteStep, bloc.activeStep);
                     bloc.add(ChangeStepEvent(index: bloc.activeStep + 1));
                     bloc.add(UpdateVehicleEvent(
                         bloc.vehicle.copyWith(
@@ -139,11 +138,10 @@ class VehicleBasicInfo extends StatelessWidget {
                         )
                     ));
                   }
-                }
-              },
-              suffix: arrowContainer(),
+                },
+                suffix: arrowContainer(),
+              ),
             ),
-          ),
           SizedBox(height: 30.h),
         ],
       ),
