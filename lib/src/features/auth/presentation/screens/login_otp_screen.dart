@@ -40,7 +40,7 @@ class LoginOtpScreen extends StatelessWidget {
               ToastHelper.notificationToast(msg: state.message);
             }
             if (state is SuccessLoginState) {
-              AppBloc.get(context).add(GetCurrentDriverEvent());
+              AppBloc.get(context).add(GetCurrentDriverEvent(cashNewVales: true));
             }
           },
         ),

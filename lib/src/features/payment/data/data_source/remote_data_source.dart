@@ -54,7 +54,12 @@ class PaymentRemoteDataSourceImpl extends PaymentRemoteDataSource{
   }) async {
     return await callManager.callForEmptyResponse(
       apiMethod: () => api.post(
-        ApiRequest(url: ApiUrls.createPaymentAccount, body: model.toJson()),
+        ApiRequest(url: ApiUrls.createPaymentAccount, body: {
+          'accountHolderName': model.accountHolderName,
+          'iban': model.iban,
+          'accountNumber': model.accountNumber,
+          'bankId': model.bankId,
+        }),
       ),
     );
   }

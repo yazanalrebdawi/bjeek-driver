@@ -37,16 +37,15 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
     super.initState();
     if (widget.from == 'signup') {
       VehicleBloc.get(context).resetVehicleData();
+      MediaBloc.get(context).resetImages();
+    }
+    if(widget.from == 'login'){
+      if (VehicleDraftService.current.vehicleId != null) {
+        MediaBloc.get(context).add(GetFilteredDocuments(documentState: 0, vehicleId: VehicleDraftService.current.vehicleId!,),);
+      }
     }
     VehicleBloc.get(context).add(GetCurrentDriverEvent());
-    if (VehicleDraftService.current.vehicleId != null) {
-      MediaBloc.get(context).add(
-        GetFilteredDocuments(
-          documentState: 0,
-          vehicleId: VehicleDraftService.current.vehicleId!,
-        ),
-      );
-    }
+
   }
 
   @override

@@ -3,6 +3,8 @@ import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/widgets/elevated_buttons/custom_elevated_button.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -13,8 +15,10 @@ void showExitConfirmationDialog(BuildContext context) {
   showDialog(
     context: context,
     barrierDismissible: true,
-    builder: (context) => ExitConfirmationDialog(
+    builder: (s) => ExitConfirmationDialog(
       onConfirm: () async{
+        VehicleBloc.get(context).resetVehicleData();
+        MediaBloc.get(context).resetImages();
         await di<AuthLocalDataSource>().clearToken();
         context.go(RoutesPath.loginPage);
       },

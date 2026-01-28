@@ -271,6 +271,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     // Clear caches
     await VehicleDraftService.clear();
     StepsCache.clearAll();
+    driverStatus=-1;
 
     await _inspectionCreatedSub?.cancel();
     await _inspectionApprovedSub?.cancel();

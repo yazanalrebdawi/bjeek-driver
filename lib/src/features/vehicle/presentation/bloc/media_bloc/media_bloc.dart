@@ -146,7 +146,7 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
 
     documentsList = List.from(draft.documents ?? []);
 
-    //imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsList);
+    imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsList);
 
     emit(ImagesDraftRestoredState());
   }

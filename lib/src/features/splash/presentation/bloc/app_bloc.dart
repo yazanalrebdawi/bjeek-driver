@@ -30,19 +30,23 @@ class AppBloc extends Bloc<AppEvents, AppStates> {
       },
       (driver) async {
         DriverCache.saveStatus(driver.status);
-        VehicleDraftService.update(
-          VehicleEntity(
-            vehicleId: driver.vehicleId,
-            vehicleManufacturerId: driver.vehicleManufacturerId,
-            vehicleModelId: driver.vehicleModelId,
-            vehicleNumber: driver.vehicleNumber,
-            color: driver.vehicleColor,
-            year: driver.vehicleYear.toString(),
-            vinNumber:driver.vehicleVinNumber,
-            isTimaraNumber: driver.vehicleIstimaraNumber,
-            vehicleTypeId: driver.vehicleTypeId,
-          ),
-        );
+        if(event.cashNewVales) {
+          VehicleDraftService.update(
+            VehicleEntity(
+              vehicleId: driver.vehicleId,
+              vehicleManufacturerId: driver.vehicleManufacturerId,
+              vehicleModelId: driver.vehicleModelId,
+              vehicleNumber: driver.vehicleNumber,
+              color: driver.vehicleColor,
+              year: driver.vehicleYear != null
+                  ? driver.vehicleYear.toString()
+                  : '',
+              vinNumber: driver.vehicleVinNumber,
+              isTimaraNumber: driver.vehicleIstimaraNumber,
+              vehicleTypeId: driver.vehicleTypeId,
+            ),
+          );
+        }
         emit(
           SuccessGetCurrentDriver(driverModel: driver, status: driver.status),
         );

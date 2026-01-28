@@ -57,6 +57,7 @@ class PaymentBloc extends Bloc<PaymentEvents, PaymentStates> {
 
     final result = await paymentUseCase.createPaymentAccount(
       model: PaymentAccountModel(
+        accountNumber: accountNumberController.text,
         iban: ibanNumberController.text,
         accountHolderName: accountHolderNameController.text,
         bankId: bankName!,

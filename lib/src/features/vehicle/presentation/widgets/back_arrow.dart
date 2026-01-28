@@ -20,9 +20,7 @@ Widget backArrowSteps({
       child: IconButton(
         onPressed: () {
           if (activeStep > 0) {
-            VehicleBloc.get(
-              context,
-            ).add(ChangeStepEvent(index: activeStep - 1));
+            VehicleBloc.get(context,).add(ChangeStepEvent(index: activeStep - 1));
           }
           else if (activeStep==0){
             showExitConfirmationDialog(context);

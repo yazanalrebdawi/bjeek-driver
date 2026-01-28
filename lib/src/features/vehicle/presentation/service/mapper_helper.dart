@@ -31,4 +31,21 @@ class VehicleMapperHelper {
 
     return imageUrls;
   }
+
+
+  static Map<VehicleDocumentType, File?> mapDocumentsToImageFiles(
+      List<VehicleDocument> documentsList,
+      ) {
+    final Map<VehicleDocumentType, File?> imageFiles = {};
+
+    for (final doc in documentsList) {
+      final documentType = mapIntToDocumentType(doc.documentType);
+
+      imageFiles[documentType] = doc.documentUrl.isNotEmpty
+          ? File(doc.documentUrl)
+          : null;
+    }
+
+    return imageFiles;
+  }
 }
