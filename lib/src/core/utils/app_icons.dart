@@ -1,5 +1,5 @@
 class AppIcons {
-  static const iconsPath = 'assets/icons';
+  static const iconsPath = 'assets/images/icons';
 
 
   static const carIcon='$iconsPath/car_icon.png';

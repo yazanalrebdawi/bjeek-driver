@@ -1,6 +1,7 @@
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
 import 'package:driver_app/src/features/splash/presentation/pages/splash_screen.dart';
+import 'package:driver_app/src/features/trip/presentation/pages/all_trips_page.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:driver_app/src/features/splash/splash_page.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/add_vehicle_info_screen.dart';
@@ -145,6 +146,13 @@ class AppRoutes {
             },
           ),
         ],
+      ),
+
+      GoRoute(
+        path: RoutesPath.allTripPage,
+        builder: (BuildContext context, GoRouterState state) {
+          return const AllTripPage();
+        },
       ),
     ],
   );

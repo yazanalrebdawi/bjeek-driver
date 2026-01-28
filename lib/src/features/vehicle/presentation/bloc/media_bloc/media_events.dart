@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../../core/helpers/maps_helper.dart';
+import '../../../data/models/vehicle_document.dart';
 
 abstract class MediaEvents extends Equatable {}
 
@@ -52,4 +53,15 @@ class GetRejectedDocuments extends MediaEvents {
 
   @override
   List<Object?> get props => [];
+}
+
+
+class AddRejectedDocsEvent extends MediaEvents {
+  VehicleDocument newDoc;
+
+  AddRejectedDocsEvent({required this.newDoc});
+
+  @override
+  List<Object?> get props => throw UnimplementedError();
+
 }

@@ -4,6 +4,7 @@ import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/widgets/custom_cashed_image.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
+import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,50 +13,46 @@ import '../../../../core/helpers/maps_helper.dart';
 class UploadRow extends StatelessWidget {
   final String title;
   final bool isRequired;
-  final String? url;
-
-  // final Future<void> Function() onUpload;
-  final File? previewImage;
-  final String? uploadText;
-  final bool readOnly;
   final VehicleDocumentType type;
-  final bool isRejected;
-  String? rejectionReason;
+  final String? uploadText;
 
-  UploadRow({
+  const UploadRow({
     super.key,
     required this.title,
-    this.isRequired = true,
-    //required this.onUpload,
     required this.type,
-    this.previewImage,
-    this.url,
+    this.isRequired = true,
     this.uploadText,
-    this.readOnly = false,
-    required this.isRejected,
   });
 
   @override
   Widget build(BuildContext context) {
-    MediaBloc bloc = MediaBloc.get(context);
-    if (isRejected) {
-      rejectionReason = bloc.rejectedDocumentByType(type)?.reason;
-    }
+    final mediaBloc = MediaBloc.get(context);
+    final vehicleBloc = VehicleBloc.get(context);
+
+    final previewImage = mediaBloc.imageFiles[type];
+    final url = mediaBloc.imageUrls[type];
+    final isRejected = mediaBloc.isDocumentRejected(type);
+    final rejectedDoc = mediaBloc.rejectedDocumentByType(type);
+
     return FormField<File>(
       validator: (value) {
-        if (isRequired && previewImage == null) {
+        if (isRequired && previewImage == null && url == null) {
           return 'validate_null'.tr(namedArgs: {"field": title});
         }
         return null;
       },
       builder: (fieldState) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+          decoration: AppDecorations.defContainerBorder(
+            color: isRejected ? AppColors.white : AppColors.backgroundColor,
+            borderColor:
+            isRejected ? AppColors.borderColor : AppColors.backgroundColor,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -66,9 +63,7 @@ class UploadRow extends StatelessWidget {
                           fontSize: 16.sp,
                           color: AppColors.secondary500,
                         ),
-                        textAlign: TextAlign.right,
                       ),
-                      SizedBox(width: 4.w),
                       if (isRequired)
                         Text(
                           '*',
@@ -81,13 +76,12 @@ class UploadRow extends StatelessWidget {
                   ),
                   const Spacer(),
                   IgnorePointer(
-                    ignoring: readOnly,
+                    ignoring: vehicleBloc.isStepsLocked,
                     child: GestureDetector(
-                      onTap: () async {
-                        if (readOnly) return;
-                        bloc.onUploadImage(type: type);
-                        //await onUpload();
-                        fieldState.didChange(previewImage); // notify FormField
+                      onTap: () {
+                        if (vehicleBloc.isStepsLocked) return;
+                        mediaBloc.onUploadImage(type: type);
+                        fieldState.didChange(previewImage);
                       },
                       child: Container(
                         width: 120.w,
@@ -95,68 +89,59 @@ class UploadRow extends StatelessWidget {
                         decoration: AppDecorations.defContainerBorder(),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(16.r),
-                          child: url != null
-                              ? CustomCashedImage(url: url!)
+                          child: isRejected && rejectedDoc?.documentUrl != null
+                              ? CustomCashedImage(
+                            url: rejectedDoc!.documentUrl,
+                          )
+                              : url != null
+                              ? CustomCashedImage(url: url)
                               : previewImage != null
-                              ? Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 10.h,
-                                    vertical: 20.w,
-                                  ),
-                                  decoration: AppDecorations.defContainerBorder(
-                                    borderThick: 0,
-                                    radius: 4.r,
-                                  ),
-                                  child: Image.file(
-                                    previewImage!,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const Icon(
-                                      Icons.broken_image,
-                                      size: 40,
-                                    ),
-                                  ),
-                                )
+                              ? Image.file(
+                            previewImage,
+                            fit: BoxFit.cover,
+                          )
                               : Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.add,
-                                      size: 24.sp,
-                                      color: AppColors.slate400,
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      uploadText ?? 'upload_image'.tr(),
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: AppColors.slate400,
-                                      ),
-                                    ),
-                                  ],
+                            mainAxisAlignment:
+                            MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add,
+                                  color: AppColors.slate400),
+                              SizedBox(height: 4.h),
+                              Text(
+                                uploadText ??
+                                    'upload_image'.tr(),
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: AppColors.slate400,
                                 ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-            if (isRejected && rejectionReason != null)
-              rejectContainer(text: rejectionReason!),
-            if (fieldState.hasError)
-              Padding(
-                padding: EdgeInsets.only(left: 8.w, top: 4.h),
-                child: Text(
-                  fieldState.errorText!,
-                  style: TextStyle(color: Colors.red, fontSize: 12.sp),
+              if (isRejected && rejectedDoc?.reason != null)
+                rejectContainer(text: rejectedDoc!.reason!),
+              if (fieldState.hasError)
+                Padding(
+                  padding: EdgeInsets.only(top: 4.h),
+                  child: Text(
+                    fieldState.errorText!,
+                    style:
+                    TextStyle(color: Colors.red, fontSize: 12.sp),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         );
       },
     );
   }
 }
+
 
 Widget rejectContainer({required String text}) {
   return Container(
@@ -171,15 +156,13 @@ Widget rejectContainer({required String text}) {
     child: Row(
       children: [
         Container(
-          height: 28.h,
-          width: 28.w,
-          decoration: AppDecorations.circleDecoration(
-            color: const Color(0xFFFF8D28),
-          ),
+          height: 30.h,
+          width:  30.w,
+          decoration: AppDecorations.circleDecoration(color: const Color(0xFFFF8D28)),
           child: const Icon(
             Icons.error_outline,
             color: AppColors.white,
-            size: 24,
+            size: 15,
           ),
         ),
         Text(

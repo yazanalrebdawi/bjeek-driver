@@ -142,7 +142,7 @@ class VehicleBasicInfo extends StatelessWidget {
                 suffix: arrowContainer(),
               ),
             ),
-          SizedBox(height: 30.h),
+          SizedBox(height: 50.h),
         ],
       ),
     );

@@ -7,16 +7,16 @@ class VehicleDraftService {
   static VehicleEntity? _cached;
 
   static VehicleEntity get initial => VehicleEntity(
-    vehicleId: '',
-    vehicleModelId: '',
-    vehicleTypeId: '',
-    year: '',
-    color: '',
-    vehicleNumber: '',
-    vinNumber: '',
-    isTimaraNumber: '',
+    vehicleId: null,
+    vehicleModelId: null,
+    vehicleTypeId: null,
+    year: null,
+    color: null,
+    vehicleNumber: null,
+    vinNumber: null,
+    isTimaraNumber: null,
     documents: [],
-    vehicleManufacturerId: ''
+    vehicleManufacturerId: null
   );
 
   static VehicleEntity get current => _cached ?? HiveService.vehicleBox.get(_key) ?? initial;

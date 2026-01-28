@@ -108,7 +108,7 @@ class BankInfoSection extends StatelessWidget {
                   validator: (v) => ValidatorManager.bankAccountNumber(v,allowNull: true),
                 ),
 
-                SizedBox(height: 220.h),
+                SizedBox(height: 150.h),//220
                 if (vehicleBloc.isStepsLocked == false)
                   GradientElevatedButton(
                     height: 64.h,

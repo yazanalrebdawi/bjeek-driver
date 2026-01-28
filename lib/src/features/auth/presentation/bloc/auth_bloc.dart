@@ -51,7 +51,7 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
       cityId: event.cityId,
       nationalId: event.docType == 'national_id' ? event.documentNumber : null,
       iqamaNumber: event.docType == 'iqama_number' ? event.documentNumber : null,
-      passport: event.docType == 'passport' ? event.docType : null,
+      passport: event.docType == 'passport' ? event.documentNumber : null,
     );
     result.fold(
       (failure) {

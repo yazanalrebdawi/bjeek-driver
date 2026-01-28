@@ -20,8 +20,8 @@ Widget getBottomSheet(BuildContext context) {
       return editBottomSheet(context);
     case 4:
       return inceptionBottomSheet(context);
-    default :
-      if(isLocked) {
+    default:
+      if (isLocked) {
         return lockedBottomSheet(context);
       }
       return const SizedBox.shrink();
@@ -54,7 +54,9 @@ Widget lockedBottomSheet(BuildContext context) {
 }
 
 Widget inceptionBottomSheet(BuildContext context) {
-  String date = DateHelper.formatArabicDate(VehicleBloc.get(context).inceptionDate,);
+  String date = DateHelper.formatArabicDate(
+    VehicleBloc.get(context).inceptionDate,
+  );
 
   return Container(
     height: 153.h,
@@ -69,56 +71,24 @@ Widget inceptionBottomSheet(BuildContext context) {
           text: 'test_appointment'.tr(namedArgs: {"date": date}),
         ),
       ],
-    )
+    ),
   );
 }
 
 Widget editBottomSheet(BuildContext context) {
   return Container(
-    height: 153.h,
     width: 390.w,
-    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+    padding: EdgeInsets.only(left: 16.w,right: 16.w, top: 12.h,bottom: 70.h),
     decoration: AppDecorations.topBorderDecoration(),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Container(
-          height: 54.h,
-          width: 358.w,
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-          decoration: AppDecorations.defContainerBorder(
-            color: AppColors.lightYellow,
-            borderColor: AppColors.yellow,
-            radius: 12.r,
-          ),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: AppColors.yellow,
-                child: Icon(
-                  CupertinoIcons.exclamationmark_circle,
-                  weight: 14.w,
-                  color: AppColors.orange,
-                ),
-              ),
-              Text(
-                'edit_field'.tr(),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.getRegularStyle(
-                  fontSize: 14.sp,
-                  color: AppColors.brown,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
+    child:  bottomSheetContainer(text: 'edit_field'.tr(), suffixIcon: Icon(
+      CupertinoIcons.exclamationmark_circle,
+      weight: 12.w,
+      color: AppColors.orange,
+    ),),
   );
 }
 
-Widget bottomSheetContainer({required String text}) {
+Widget bottomSheetContainer({required String text, Icon ? suffixIcon}) {
   return Container(
     height: 54.h,
     width: 358.w,
@@ -128,13 +98,26 @@ Widget bottomSheetContainer({required String text}) {
       borderColor: AppColors.yellow,
       radius: 12.r,
     ),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: AppTextStyles.getRegularStyle(
-        fontSize: 14.sp,
-        color: AppColors.brown,
-      ),
+    child: Row(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        if(suffixIcon != null)
+          CircleAvatar(
+              backgroundColor: AppColors.yellow,
+              child: suffixIcon
+          ),
+        SizedBox(width: 10.w,),
+        Expanded(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.getRegularStyle(
+              fontSize: 14.sp,
+              color: AppColors.brown,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/trip/domain/repository.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
@@ -47,4 +48,11 @@ class TripUseCase{
 
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() =>
       tripRepository.getCurrentTrip();
+
+
+  Future<Either<NetworkExceptions, PaginatedList<TripModel>>> getMyTrips({
+    String? keyword,
+    int? pageNumber,
+    int? pageSize,
+  })=>tripRepository.getMyTrips(keyword: keyword,pageNumber: pageNumber,pageSize: pageSize);
 }

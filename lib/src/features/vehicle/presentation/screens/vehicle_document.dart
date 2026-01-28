@@ -29,7 +29,7 @@ class VehicleLegalDocument extends StatelessWidget {
     return BlocConsumer<MediaBloc, MediaStates>(
       listener: (context, state) {},
       builder: (context, state) {
-        MediaBloc mediaBloc =MediaBloc.get(context);
+        MediaBloc mediaBloc = MediaBloc.get(context);
         return SingleChildScrollView(
           child: Form(
             key: formKey,
@@ -64,21 +64,13 @@ class VehicleLegalDocument extends StatelessWidget {
                 SizedBox(height: 20.h),
 
                 UploadRow(
-                  readOnly: vehicleBloc.isStepsLocked,
                   title: 'vehicle_form'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.istimara],
                   type: VehicleDocumentType.istimara,
-                  url:  mediaBloc.imageUrls[VehicleDocumentType.istimara],
-                  isRejected: mediaBloc.isDocumentRejected(VehicleDocumentType.istimara),
                 ),
                 SizedBox(height: 20.h),
                 UploadRow(
-                    readOnly: vehicleBloc.isStepsLocked,
-                    title: 'Insurance_policy'.tr(),
-                    previewImage: mediaBloc.imageFiles[VehicleDocumentType.insurance],
-                    type: VehicleDocumentType.insurance,
-                    url:  mediaBloc.imageUrls[VehicleDocumentType.insurance],
-                    isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.insurance),
+                  title: 'Insurance_policy'.tr(),
+                  type: VehicleDocumentType.insurance,
                   /* onUpload: () async {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.insurance)
                 );
@@ -86,20 +78,31 @@ class VehicleLegalDocument extends StatelessWidget {
                 ),
                 SizedBox(height: 60.h),
                 if (vehicleBloc.isStepsLocked == false)
-                Align(
-                  alignment: AlignmentGeometry.bottomCenter,
-                  child: GradientElevatedButton(
-                    label: 'continue'.tr(),
-                    onPressed: () {
+                  Align(
+                    alignment: AlignmentGeometry.bottomCenter,
+                    child: GradientElevatedButton(
+                      label: 'continue'.tr(),
+                      onPressed: () {
                         if (formKey.currentState!.validate()) {
-                          vehicleBloc.lastCompleteStep = max(vehicleBloc.lastCompleteStep, vehicleBloc.activeStep,);
-                          vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1,),);
-                          vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(isTimaraNumber: vehicleBloc.vehicleFormNumber.text)));
+                          vehicleBloc.lastCompleteStep = max(
+                            vehicleBloc.lastCompleteStep,
+                            vehicleBloc.activeStep,
+                          );
+                          vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1));
+                          vehicleBloc.add(
+                            UpdateVehicleEvent(
+                              vehicleBloc.vehicle.copyWith(
+                                isTimaraNumber:
+                                    vehicleBloc.vehicleFormNumber.text,
+                              ),
+                            ),
+                          );
                         }
-                    },
-                    suffix: arrowContainer(),
+                      },
+                      suffix: arrowContainer(),
+                    ),
                   ),
-                ),
+                SizedBox(height: 60.h),
               ],
             ),
           ),

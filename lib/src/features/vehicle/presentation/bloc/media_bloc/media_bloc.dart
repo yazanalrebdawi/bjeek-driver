@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_states.dart';
@@ -21,6 +20,7 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     on<UploadVehicleImagesListEvent>(_uploadMultipleVehicleImages);
     on<GetFilteredDocuments>(_getFilteredDocs);
     on<GetRejectedDocuments>(_getRejectedDocs);
+    on<AddRejectedDocsEvent>(_addRejectedDoc);
 
     _restoreImages();
   }
@@ -111,7 +111,6 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
       files: filesToUpload,
       entityName: "vehicle_documents",
     );
-
     result.fold(
       (error) {
         emit(
@@ -135,7 +134,6 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
             i++;
           }
         });
-
         emit(SuccessUploadImagesState());
       },
     );
@@ -235,6 +233,14 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
         emit(SuccessGetRejectedDocsState());
       },
     );
+  }
+
+  void _addRejectedDoc(AddRejectedDocsEvent event, Emitter<MediaStates> emit)async{
+    rejectedDocumentsList
+        .removeWhere((d) => d.documentType == event.newDoc.documentType);
+
+    rejectedDocumentsList.add(event.newDoc);
+    emit(AddRejectedDocState());
   }
 
   void resetImages() {

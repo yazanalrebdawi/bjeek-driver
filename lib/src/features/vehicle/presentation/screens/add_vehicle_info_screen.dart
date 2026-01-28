@@ -35,17 +35,14 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.from == 'signup') {
+    if (widget.from == 'signup')  {
       VehicleBloc.get(context).resetVehicleData();
       MediaBloc.get(context).resetImages();
     }
-    if(widget.from == 'login'){
-      if (VehicleDraftService.current.vehicleId != null) {
-        MediaBloc.get(context).add(GetFilteredDocuments(documentState: 0, vehicleId: VehicleDraftService.current.vehicleId!,),);
-      }
-    }
     VehicleBloc.get(context).add(GetCurrentDriverEvent());
-
+    if (VehicleDraftService.current.vehicleId != null) {
+      MediaBloc.get(context).add(GetFilteredDocuments(documentState: 0, vehicleId: VehicleDraftService.current.vehicleId!,),);
+    }
   }
 
   @override
@@ -59,8 +56,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
         if (state is ErrorCreateVehicle) {
           ToastHelper.notificationToast(msg: state.message);
         }
-        if (state is SuccessGetCurrentDriver &&
-            VehicleBloc.get(context).driverStatus == 5) {
+        if (state is SuccessGetCurrentDriver && VehicleBloc.get(context).driverStatus == 5) {
           context.go(RoutesPath.mapPage);
         }
         if (state is VehicleInspectionApprovedState) {
@@ -68,13 +64,14 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
         }
         if (state is SuccessGetCurrentDriver && VehicleBloc.get(context).driverStatus == 2) {
           if (VehicleBloc.get(context).vehicle.vehicleId != null) {
-            MediaBloc.get(context).add(
-              GetRejectedDocuments(vehicleId: VehicleBloc.get(context).vehicle.vehicleId!,),
-            );
+            MediaBloc.get(context).add(GetRejectedDocuments(vehicleId: VehicleBloc.get(context).vehicle.vehicleId!,),);
           }
         }
         if (state is VehicleDocumentApprovedState) {
           ToastHelper.notificationToast(msg: 'تمت الموافقة على جميع الوثائق');
+        }
+        if (state is VehicleDocumentRejectedState) {
+         //MediaBloc.get(context).add(AddRejectedDocsEvent(newDoc: state.document));
         }
       },
       builder: (context, state) {

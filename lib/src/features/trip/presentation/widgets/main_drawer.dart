@@ -3,6 +3,8 @@ import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/routes/routes_path.dart';
 import '../../../../core/utils/app_icons.dart';
 
 class MainDrawer extends StatelessWidget {
@@ -22,7 +24,7 @@ class MainDrawer extends StatelessWidget {
           children: [
             _buildUserCard(),
             _buildMenuItem(icon: AppIcons.carIcon, text: 'رحلاتي',tap: (){
-            //  context.push(RoutesPath.allTripPage);
+               context.push(RoutesPath.allTripPage);
             }),
             _buildMenuItem(icon: AppIcons.locationIcon, text: 'المواقع المحفوظة'),
             _buildMenuItem(icon: AppIcons.giftIcon, text: 'العروض والمكافآت'),

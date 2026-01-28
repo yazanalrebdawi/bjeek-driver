@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_model.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../domain/repository.dart';
 import '../data_source/remote_data_source.dart';
@@ -59,6 +60,18 @@ class TripRepositoryImpl extends TripRepository{
       rejectionReason: rejectionReason,
     );
   }
+
+  @override
+  Future<Either<NetworkExceptions, PaginatedList<TripModel>>> getMyTrips({
+    String? keyword,
+    int? pageNumber,
+    int? pageSize,
+  }) async => await tripRemoteDataSource.getMyTrips(
+    keyword: keyword,
+    pageSize: pageSize,
+    pageNumber: pageNumber,
+  );
+
 
   @override
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() async {

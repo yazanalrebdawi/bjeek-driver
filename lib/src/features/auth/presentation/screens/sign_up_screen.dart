@@ -91,8 +91,7 @@ class SignUpScreen extends StatelessWidget {
                       CustomDropdown(
                         currentValue: cityController,
                         label: "city".tr(),
-                        validator: (value) =>
-                            ValidatorManager.requiredField(value, 'city'.tr()),
+                        validator: (value) => ValidatorManager.requiredField(value, 'city'.tr()),
                         items: AuthBloc.get(context).citiesList,
                         onChanged: (String value) {
                           cityController = value;
