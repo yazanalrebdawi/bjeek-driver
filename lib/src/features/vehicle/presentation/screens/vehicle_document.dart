@@ -16,7 +16,6 @@ import '../../../auth/presentation/widgets/login_widgets/login_button.dart';
 import '../../domain/entity/vehicle_entity.dart';
 import '../bloc/vehicle_bloc/vehicle_bloc.dart';
 import '../bloc/vehicle_bloc/vehicle_events.dart';
-import '../service/cashed_status.dart';
 import '../widgets/upload_container.dart';
 
 class VehicleLegalDocument extends StatelessWidget {
@@ -69,38 +68,34 @@ class VehicleLegalDocument extends StatelessWidget {
                   title: 'vehicle_form'.tr(),
                   previewImage: mediaBloc.imageFiles[VehicleDocumentType.istimara],
                   type: VehicleDocumentType.istimara,
-                  /* onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(type: VehicleDocumentType.istimara),
-                );
-              },*/
+                  url:  mediaBloc.imageUrls[VehicleDocumentType.istimara],
+                  isRejected: mediaBloc.isDocumentRejected(VehicleDocumentType.istimara),
                 ),
                 SizedBox(height: 20.h),
-
                 UploadRow(
                     readOnly: vehicleBloc.isStepsLocked,
                     title: 'Insurance_policy'.tr(),
                     previewImage: mediaBloc.imageFiles[VehicleDocumentType.insurance],
-                    type: VehicleDocumentType.insurance
+                    type: VehicleDocumentType.insurance,
+                    url:  mediaBloc.imageUrls[VehicleDocumentType.insurance],
+                    isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.insurance),
                   /* onUpload: () async {
                 bloc.add(UploadVehicleImageEvent(type: VehicleDocumentType.insurance)
                 );
               },*/
                 ),
-
                 SizedBox(height: 60.h),
+                if (vehicleBloc.isStepsLocked == false)
                 Align(
                   alignment: AlignmentGeometry.bottomCenter,
                   child: GradientElevatedButton(
                     label: 'continue'.tr(),
                     onPressed: () {
-                      if (vehicleBloc.isStepsLocked == false) {
                         if (formKey.currentState!.validate()) {
                           vehicleBloc.lastCompleteStep = max(vehicleBloc.lastCompleteStep, vehicleBloc.activeStep,);
                           vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1,),);
                           vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(isTimaraNumber: vehicleBloc.vehicleFormNumber.text)));
                         }
-                      }
                     },
                     suffix: arrowContainer(),
                   ),

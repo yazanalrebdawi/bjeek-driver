@@ -33,6 +33,10 @@ class VehicleEntity extends HiveObject {
   @HiveField(8)
   final String ?vehicleManufacturerId;
 
+  @HiveField(9)
+  final String ? vehicleId;
+
+
   VehicleEntity({
       this.vehicleModelId,
       this.vehicleTypeId,
@@ -42,7 +46,8 @@ class VehicleEntity extends HiveObject {
       this.vinNumber,
       this.isTimaraNumber,
       this.documents,
-      this.vehicleManufacturerId
+      this.vehicleManufacturerId,
+    this.vehicleId
   });
 
   factory VehicleEntity.empty() => VehicleEntity(
@@ -53,6 +58,7 @@ class VehicleEntity extends HiveObject {
     vehicleNumber: null,
     vinNumber: null,
     isTimaraNumber: null,
+    vehicleId: null,
     documents: [],
   );
 }
@@ -68,6 +74,7 @@ extension VehicleEntityCopyWith on VehicleEntity {
     String? vehicleNumber,
     String? vinNumber,
     String? isTimaraNumber,
+    String? vehicleId,
     List<VehicleDocument>? documents,
   }) {
     return VehicleEntity(
@@ -80,6 +87,7 @@ extension VehicleEntityCopyWith on VehicleEntity {
       vinNumber: vinNumber ?? this.vinNumber,
       isTimaraNumber: isTimaraNumber ?? this.isTimaraNumber,
       documents: documents ?? this.documents,
+      vehicleId: vehicleId ?? this.vehicleId
     );
   }
 }

@@ -12,40 +12,49 @@ import '../../../../core/dependency_injection/service_locator.dart';
 import '../../../../core/routes/routes_path.dart';
 import '../../../auth/data/data_source/local_data_source.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+
+  @override
+  void initState() {
+    AppBloc.get(context).add(GetCurrentDriverEvent());
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AppBloc(vehicleUseCase: di<VehicleUseCase>())..add(GetCurrentDriverEvent()),
-      child: BlocConsumer<AppBloc,AppStates>(
-        listener: (context, state) async{
-          if (state is SuccessGetCurrentDriver) {
-            if (state.status == 5) { //active
-              context.go(RoutesPath.mapPage);
-            }
-            else if(state.status==6 || state.status==7){ //blocked
-              context.go(RoutesPath.loginPage);
-            }
-            else{
-              context.go(RoutesPath.addVehicleInfoScreen,extra: 'splash');
-            }
+    return BlocConsumer<AppBloc,AppStates>(
+      listener: (context, state) async{
+        if (state is SuccessGetCurrentDriver) {
+          if (state.status == 5) { //active
+            context.go(RoutesPath.mapPage);
           }
-          if(state is ErrorGetCurrentDriver){
-            await di<AuthLocalDataSource>().clearToken();
+          else if(state.status==6 || state.status==7){ //blocked
             context.go(RoutesPath.loginPage);
           }
-        },
-        builder: (context, state) {
-          return Scaffold(
-            backgroundColor: AppColors.primary500,
-            body: Center(
-              child: Image.asset(AppAssets.logo, width: 250.w, height: 250.h),
-            ),
-          );
-        },
-      ),
+          else{
+            context.go(RoutesPath.addVehicleInfoScreen,extra: 'splash');
+          }
+        }
+        if(state is ErrorGetCurrentDriver){
+          await di<AuthLocalDataSource>().clearToken();
+          context.go(RoutesPath.loginPage);
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: AppColors.primary500,
+          body: Center(
+            child: Image.asset(AppAssets.logo, width: 250.w, height: 250.h),
+          ),
+        );
+      },
     );
   }
 }

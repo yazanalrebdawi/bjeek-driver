@@ -3,6 +3,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:network/manager_base.dart';
 import 'package:network/network.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network/api/response_and_requests/api_response.dart';
 import '../../network_exception/network_exceptions.dart';
 
@@ -21,6 +22,11 @@ abstract class APICallManager {
 
 
   Future<Either<NetworkExceptions, Unit>> callForEmptyResponse({required Future<ApiResponse<dynamic>> Function() apiMethod});
+
+  Future<Either<NetworkExceptions, PaginatedList<T>>> callForPaginatedList<T extends Model>({
+    required Future<ApiResponse> Function() apiMethod,
+    required T Function(Map<String, dynamic> fromJson) fromJson,
+  });
 }
 
 class APICallManagerImpl implements APICallManager {
@@ -90,6 +96,28 @@ class APICallManagerImpl implements APICallManager {
 
       if (response.success == true) {
         return const Right(unit);
+      } else {
+        throw NetworkExceptions.handleResponse(response);
+      }
+    } catch (error) {
+      return Left(NetworkExceptions.getException(error));
+    }
+  }
+
+  @override
+  Future<Either<NetworkExceptions, PaginatedList<T>>> callForPaginatedList<T extends Model>({
+    required Future<ApiResponse> Function() apiMethod,
+    required T Function(Map<String, dynamic> fromJson) fromJson,
+  }) async {
+    try {
+      final response = await apiMethod();
+
+      if (response.success == true && response.result != null) {
+        final data = Manager.mapper.mapFromPaginatedList<T>(
+          response.result as Map<String, dynamic>,
+          fromJson,
+        );
+        return Right(data);
       } else {
         throw NetworkExceptions.handleResponse(response);
       }

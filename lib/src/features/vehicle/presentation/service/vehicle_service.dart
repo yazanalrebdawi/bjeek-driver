@@ -7,6 +7,7 @@ class VehicleDraftService {
   static VehicleEntity? _cached;
 
   static VehicleEntity get initial => VehicleEntity(
+    vehicleId: '',
     vehicleModelId: '',
     vehicleTypeId: '',
     year: '',

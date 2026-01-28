@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
 import 'package:driver_app/src/features/payment/data/models/bank_model.dart';
 import 'package:driver_app/src/features/payment/data/models/payment_account.dart';
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
@@ -10,6 +11,7 @@ import 'package:network/enums/app_enums.dart';
 import 'package:network/network.dart';
 import 'package:network/network/api/api_call_manager.dart';
 import 'package:network/network/api/media_option.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../../../core/domain/api/api_urls.dart';
@@ -39,7 +41,13 @@ abstract class VehicleRemoteDataSource {
     required String entityName,
   });
 
-
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({
+    required int documentState,
+    required String vehicleId,
+    required int pageSize,
+    required int pageNumber,
+    String? keyword,
+  });
 
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver();
 }
@@ -94,7 +102,6 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
     );
   }
 
-
   @override
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver() async {
     return await callManager.callFor<DriverModel>(
@@ -128,11 +135,13 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({required List<File> files, required String entityName})
-  async{
+  Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({
+    required List<File> files,
+    required String entityName,
+  }) async {
     final media = MediaOption(
       files: files,
-      keys:  files.asMap().keys.map((i) => 'files[$i]').toList(),
+      keys: files.asMap().keys.map((i) => 'files[$i]').toList(),
       requestType: RequestType.POST,
     );
 
@@ -142,11 +151,46 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
           url: ApiUrls.uploadListDocument,
           media: media,
           body: {"entityName": entityName},
-          headers: {'Content-Type': 'multipart/form-data'}
+          headers: {'Content-Type': 'multipart/form-data'},
         ),
       ),
       fromJSon: (Map<String, dynamic> fromJSon) =>
           MediaModel.fromJson(fromJSon),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({
+    required int documentState,
+    required String vehicleId,
+    required int pageSize,
+    required int pageNumber,
+    String? keyword,
+  }) async {
+    return await callManager.callForPaginatedList<VehicleDocument>(
+      apiMethod: () => api.post(
+        ApiRequest(
+          url: ApiUrls.filterDocument,
+          body:
+            {
+              "pageNumber": pageNumber,
+              "pageSize": pageSize,
+              "filters": [
+                {
+                  "propertyName": "vehicleId",
+                  "operator": 0,
+                  "value": vehicleId
+                },
+                {
+                  "propertyName": "documentStatus",
+                  "operator": 0,
+                  "value": documentState
+                }
+              ]
+            }
+        ),
+      ),
+      fromJson: (json) => VehicleDocument.fromJson(json),
     );
   }
 }

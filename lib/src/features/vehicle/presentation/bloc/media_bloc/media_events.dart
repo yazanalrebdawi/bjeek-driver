@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../../../../core/helpers/maps_helper.dart';
 
-abstract class MediaEvents extends Equatable{}
+abstract class MediaEvents extends Equatable {}
 
 
 class UploadVehicleImageEvent extends MediaEvents {
@@ -16,6 +16,39 @@ class UploadVehicleImageEvent extends MediaEvents {
 
 class UploadVehicleImagesListEvent extends MediaEvents {
 
+
+  @override
+  List<Object?> get props => [];
+}
+
+
+class GetFilteredDocuments extends MediaEvents {
+  final int documentState;
+  final String vehicleId;
+  final int pageSize;
+  final int pageNumber;
+  final String? keyword;
+
+  GetFilteredDocuments({required this.documentState,
+    required this.vehicleId, this.pageSize = 10, this.pageNumber = 1,
+    this.keyword
+  });
+
+  @override
+  List<Object?> get props => [];
+}
+
+class GetRejectedDocuments extends MediaEvents {
+  final int documentState;
+  final String vehicleId;
+  final int pageSize;
+  final int pageNumber;
+  final String? keyword;
+
+  GetRejectedDocuments({this.documentState=2,
+    required this.vehicleId, this.pageSize = 10, this.pageNumber = 1,
+    this.keyword
+  });
 
   @override
   List<Object?> get props => [];

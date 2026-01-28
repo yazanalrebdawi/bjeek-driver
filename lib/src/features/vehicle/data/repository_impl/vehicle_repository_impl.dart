@@ -6,12 +6,14 @@ import 'package:driver_app/src/features/payment/data/models/bank_model.dart';
 import 'package:driver_app/src/features/payment/data/models/payment_account.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle.dart';
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
 
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_type.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 
 import 'package:network/network_exception/network_exceptions.dart';
 
@@ -61,6 +63,11 @@ class VehicleRepositoryImpl extends  VehicleRepository{
   @override
   Future<Either<NetworkExceptions, List<MediaModel>>> uploadListOfMedia({required List<File> files, required String entityName}) async{
     return await vehicleRemoteDataSource.uploadListOfMedia(files: files, entityName: entityName);
+  }
+
+  @override
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({required int documentState, required String vehicleId, required int pageSize, required int pageNumber, String? keyword})async {
+    return await vehicleRemoteDataSource.getFilteredDocuments(documentState: documentState, vehicleId: vehicleId, pageSize: pageSize, pageNumber: pageNumber,keyword: keyword);
   }
 
 }

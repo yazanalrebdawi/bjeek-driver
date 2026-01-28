@@ -52,17 +52,18 @@ class Mapper extends _Mapper {
 
   @override
   PaginatedList<T> mapFromPaginatedList<T extends Model>(
-    Map<String, dynamic> json,
-    T Function(Map<String, dynamic> json) toModel,
-  ) {
-    List<T> res = ((json['data'] ?? []) as List)
-        .map((item) => toModel(item as Map<String, dynamic>))
-        .toList();
+      Map<String, dynamic> json,
+      T Function(Map<String, dynamic> json) toModel,
+      ) {
+    final List<T> items =
+    ((json['items'] ?? []) as List).map((e) => toModel(e as Map<String, dynamic>)).toList();
 
-    final metaData = PaginationMetaData.fromJson(
-        (json['meta'] ?? {}) as Map<String, dynamic>);
+    final metaData = PaginationMetaData.fromJson(json);
 
-    return PaginatedList<T>(meta: metaData, items: res);
+    return PaginatedList<T>(
+      items: items,
+      meta: metaData,
+    );
   }
 
   static bool objectToBool(dynamic value) {

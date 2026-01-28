@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_states.dart';
@@ -18,6 +19,8 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
   MediaBloc({required this.vehicleUseCase}) : super(InitMediaStates()) {
     on<UploadVehicleImageEvent>(_uploadVehicleImage);
     on<UploadVehicleImagesListEvent>(_uploadMultipleVehicleImages);
+    on<GetFilteredDocuments>(_getFilteredDocs);
+    on<GetRejectedDocuments>(_getRejectedDocs);
 
     _restoreImages();
   }
@@ -29,6 +32,10 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
   List<VehicleDocument> documentsList = [];
 
   Map<VehicleDocumentType, File?> imageFiles = {};
+  Map<VehicleDocumentType, String?> imageUrls = {};
+
+  List<VehicleDocument> rejectedDocumentsList = [];
+
 
   ////---------------------Upload Image -------------------------
 
@@ -139,7 +146,7 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
 
     documentsList = List.from(draft.documents ?? []);
 
-    imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsList);
+    //imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsList);
 
     emit(ImagesDraftRestoredState());
   }
@@ -160,10 +167,7 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     documentsList.removeWhere((d) => d.documentType == type.index);
 
     documentsList.add(
-      VehicleDocument(
-        documentUrl: file.path,
-        documentType:type.index,
-      ),
+      VehicleDocument(documentUrl: file.path, documentType: type.index),
     );
 
     VehicleDraftService.update(
@@ -173,9 +177,71 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     emit(RefreshImagesState());
   }
 
+  void _getFilteredDocs(
+    GetFilteredDocuments event,
+    Emitter<MediaStates> emit,
+  ) async {
+    emit(LoadingGetFilteredDocsState());
+    final result = await vehicleUseCase.getFilteredDocuments(
+      documentState: event.documentState,
+      vehicleId: event.vehicleId,
+      pageSize: event.pageSize,
+      pageNumber: event.pageNumber,
+      keyword: event.keyword,
+    );
+
+    result.fold(
+      (error) {
+        emit(
+          ErrorFilteredDocsState(
+            message: NetworkExceptions.getErrorMessage(error),
+          ),
+        );
+      },
+      (list) {
+        documentsList = list.items;
+        if (documentsList.isNotEmpty) {
+          imageUrls = VehicleMapperHelper.mapDocumentsToImageUrls(
+            documentsList,
+          );
+        }
+        emit(SuccessFilteredDocsState());
+      },
+    );
+  }
+
+  void _getRejectedDocs(
+    GetRejectedDocuments event,
+    Emitter<MediaStates> emit,
+  ) async {
+    emit(LoadingGetRejectedDocsState());
+    final result = await vehicleUseCase.getFilteredDocuments(
+      documentState: event.documentState,
+      vehicleId: event.vehicleId,
+      pageSize: event.pageSize,
+      pageNumber: event.pageNumber,
+      keyword: event.keyword,
+    );
+    result.fold(
+      (error) {
+        emit(
+          ErrorGetRejectedDocsState(
+            message: NetworkExceptions.getErrorMessage(error),
+          ),
+        );
+      },
+      (list) {
+        rejectedDocumentsList=list.items;
+        emit(SuccessGetRejectedDocsState());
+      },
+    );
+  }
+
   void resetImages() {
     documentsList.clear();
     imageFiles.clear();
+    imageUrls.clear();
+    rejectedDocumentsList.clear();
   }
 
   @override
@@ -183,4 +249,23 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     resetImages();
     return super.close();
   }
+
+  bool isDocumentRejected(VehicleDocumentType type) {
+    return rejectedDocumentsList.any((d) => d.documentType == type.index);
+  }
+
+  VehicleDocument? rejectedDocumentByType(VehicleDocumentType type) {
+    try {
+      return rejectedDocumentsList
+          .firstWhere((d) => d.documentType == type.index);
+    } catch (_) {
+      return null;
+    }
+  }
+
+
+
+
 }
+
+

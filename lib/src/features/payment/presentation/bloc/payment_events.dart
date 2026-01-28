@@ -15,3 +15,8 @@ class CreatePaymentAccountEvent extends PaymentEvents {
   @override
   List<Object?> get props => [];
 }
+
+class GetPaymentAccountDetails extends PaymentEvents {
+  @override
+  List<Object?> get props => [];
+}

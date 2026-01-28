@@ -20,19 +20,31 @@ class VehicleDocumentAdapter extends TypeAdapter<VehicleDocument> {
       documentUrl: fields[0] as String,
       documentType: fields[1] as int,
       vehicleId: fields[2] as String?,
+      id: fields[3] as String?,
+      documentStatus: fields[4] as String?,
+      reason: fields[5] as String?,
+      rejectionAttemptCount: fields[6] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, VehicleDocument obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.documentUrl)
       ..writeByte(1)
       ..write(obj.documentType)
       ..writeByte(2)
-      ..write(obj.vehicleId);
+      ..write(obj.vehicleId)
+      ..writeByte(3)
+      ..write(obj.id)
+      ..writeByte(4)
+      ..write(obj.documentStatus)
+      ..writeByte(5)
+      ..write(obj.reason)
+      ..writeByte(6)
+      ..write(obj.rejectionAttemptCount);
   }
 
   @override
@@ -45,21 +57,3 @@ class VehicleDocumentAdapter extends TypeAdapter<VehicleDocument> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
-
-// **************************************************************************
-// JsonSerializableGenerator
-// **************************************************************************
-
-VehicleDocument _$VehicleDocumentFromJson(Map<String, dynamic> json) =>
-    VehicleDocument(
-      documentUrl: json['documentUrl'] as String,
-      documentType: (json['documentType'] as num).toInt(),
-      vehicleId: json['vehicleId'] as String?,
-    );
-
-Map<String, dynamic> _$VehicleDocumentToJson(VehicleDocument instance) =>
-    <String, dynamic>{
-      'documentUrl': instance.documentUrl,
-      'documentType': instance.documentType,
-      'vehicleId': instance.vehicleId,
-    };

@@ -12,6 +12,7 @@ import 'package:driver_app/src/core/services/location_service/location_service.d
 
 import '../dialogs/map_dialogs.dart';
 import '../service/polyline_decoder.dart';
+import '../widgets/main_drawer.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
 
@@ -28,7 +29,9 @@ class _MapPageState extends State<MapPage> {
   final Set<Marker> _markers = {};
   StreamSubscription? _driverLocationSub;
   LatLng? _driverLatLng;
-  
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
+
+
   String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
@@ -66,6 +69,8 @@ class _MapPageState extends State<MapPage> {
       child: WillPopScope(
         onWillPop: () async => false,
         child: Scaffold(
+          key: _scaffoldKey,
+          drawer: MainDrawer(),
           body: Stack(
             children: [
               GoogleMap(
@@ -544,9 +549,7 @@ class _MapPageState extends State<MapPage> {
     return Row(
       children: [
         _buildCircleButton(Icons.menu, () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(const SnackBar(content: Text("Menu Clicked")));
+          _scaffoldKey.currentState!.openDrawer();
         }),
 
         const Spacer(),

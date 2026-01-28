@@ -26,7 +26,8 @@ class ErrorUploadImageState extends MediaStates {
   ErrorUploadImageState({required this.type, required this.message});
 }
 
-class RefreshImagesState extends MediaStates {}
+
+//--------------------- Upload Multiple Images --------------------
 
 
 class LoadingUploadImagesState extends MediaStates {}
@@ -41,6 +42,35 @@ class SuccessUploadImagesState extends MediaStates {}
 
 class ImagesDraftRestoredState extends MediaStates {}
 
+class RefreshImagesState extends MediaStates {}
 
 class ResetImagesState extends MediaStates {}
+
+
+//--------------------- GetFilter Document Images ----------------
+
+class LoadingGetFilteredDocsState extends MediaStates {}
+
+class ErrorFilteredDocsState extends MediaStates {
+  final String message;
+  ErrorFilteredDocsState({ required this.message});
+}
+
+class SuccessFilteredDocsState extends MediaStates {}
+
+
+
+//--------------------- Get Rejected Document Images ----------------
+
+class LoadingGetRejectedDocsState extends MediaStates {}
+
+class ErrorGetRejectedDocsState extends MediaStates {
+  final String message;
+  ErrorGetRejectedDocsState({ required this.message});
+}
+
+class SuccessGetRejectedDocsState extends MediaStates {}
+
+
+
 

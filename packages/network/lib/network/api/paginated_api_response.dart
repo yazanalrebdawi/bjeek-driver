@@ -1,43 +1,44 @@
 import 'package:equatable/equatable.dart';
 
+
 class PaginatedList<T> extends Equatable {
-  final List<T>? items;
   final PaginationMetaData meta;
-  const PaginatedList({
-    this.items,
+  final List<T> items;
+
+  PaginatedList({
     required this.meta,
+    required this.items,
   });
 
   @override
   List<Object?> get props => [items, meta];
 }
 
-class PaginationMetaData extends Equatable {
+class PaginationMetaData {
   final int currentPage;
-  final int lastPage;
-  final int total;
-  const PaginationMetaData({
-    this.currentPage=0,
-    required this.lastPage,
-    required this.total,
+  final int pageSize;
+  final int totalCount;
+  final int totalPages;
+  final bool hasPrevious;
+  final bool hasNext;
+
+  PaginationMetaData({
+    required this.currentPage,
+    required this.pageSize,
+    required this.totalCount,
+    required this.totalPages,
+    required this.hasPrevious,
+    required this.hasNext,
   });
-  @override
-  List<Object?> get props => [
-        currentPage,
-        lastPage,
-        total,
-      ];
 
-      int get nextPage =>  currentPage+1;
-
-  // factory PaginationMetaData.fromJson(String source) =>
-  //     PaginationMetaData.fromMap(json.decode(source) as Map<String, dynamic>);
-
-  factory PaginationMetaData.fromJson(Map<dynamic, dynamic> json) {
+  factory PaginationMetaData.fromJson(Map<String, dynamic> json) {
     return PaginationMetaData(
-      currentPage: json['current_page'] as int,
-      lastPage: json['last_page'] as int,
-      total: json['total'] as int,
+      currentPage: json['currentPage'] ?? 0,
+      pageSize: json['pageSize'] ?? 0,
+      totalCount: json['totalCount'] ?? 0,
+      totalPages: json['totalPages'] ?? 0,
+      hasPrevious: json['hasPrevious'] ?? false,
+      hasNext: json['hasNext'] ?? false,
     );
   }
 }

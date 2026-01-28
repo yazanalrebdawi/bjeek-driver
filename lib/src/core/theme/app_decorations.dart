@@ -30,7 +30,7 @@ class AppDecorations {
   );
 
 
-  static BoxDecoration circleDecoration({Color ? color})=>BoxDecoration(
+  static BoxDecoration circleShadowDecoration({Color ? color})=>BoxDecoration(
     shape: BoxShape.circle,
     color: color ?? AppColors.white,
     boxShadow: [
@@ -42,6 +42,12 @@ class AppDecorations {
       ),
     ],
   );
+
+  static BoxDecoration circleDecoration({Color ? color})=>BoxDecoration(
+    shape: BoxShape.circle,
+    color: color ?? AppColors.white,
+  );
+
 
   static BoxShadow stepShadow = BoxShadow(
   color: AppColors.black.withOpacity(0.1),
@@ -84,6 +90,16 @@ class AppDecorations {
 
 
 
+  static BoxDecoration drawerDecoration = BoxDecoration(
+    color: AppColors.white,
+    borderRadius: BorderRadius.only(
+      topLeft: Radius.circular(32.r),
+      bottomLeft: Radius.circular(32.r),
+    ),
+    border: Border.fromBorderSide(
+      BorderSide(color: AppColors.borderColor, width: 1),
+    ),
+  );
 
 }
 
