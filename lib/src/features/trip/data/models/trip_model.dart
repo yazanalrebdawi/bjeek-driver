@@ -99,6 +99,7 @@ class TripModel extends Model {
     required this.passengers,
     this.encodedPolyline,
     this.encodedDriverPolyline,
+    // required this.passengers,
   });
 
   factory TripModel.fromJson(Map<String, dynamic> json) =>
@@ -107,5 +108,6 @@ class TripModel extends Model {
   Map<String, dynamic> toJson() => _$TripModelToJson(this);
 
   @override
-  Model fromJson(Map<String, dynamic> json) => fromJson(json);
+  Model fromJson(Map<String, dynamic> json) =>fromJson(json);
+
 }

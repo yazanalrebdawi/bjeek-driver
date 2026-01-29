@@ -13,8 +13,6 @@ class AppDecorations {
         AppColors.primary500,
         AppColors.primary600,
         AppColors.primary700,
-
-
       ],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,

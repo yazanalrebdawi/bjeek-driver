@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
+import 'package:network/network/api/paginated_api_response.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../../../core/utils/prints.dart';
@@ -37,6 +39,12 @@ abstract class TripRemoteDataSource {
   });
 
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip();
+
+  Future<Either<NetworkExceptions, PaginatedList<TripModel>>> getMyTrips({
+    String? keyword,
+    int? pageNumber,
+    int? pageSize,
+  });
 }
 
 class TripRemoteDataSourceImpl extends TripRemoteDataSource {
@@ -207,7 +215,7 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
         }
 
         final resultMap = response.result as Map;
-        
+
         if (resultMap.isEmpty) {
           printBlue('ℹ️ No active trip found - result is empty map');
           return const Right(null);
@@ -215,7 +223,7 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
 
         try {
           final resultMapStringDynamic = Map<String, dynamic>.from(resultMap);
-          
+
           if (resultMapStringDynamic.values.every((v) => v == null)) {
             printBlue('ℹ️ No active trip found - result map contains only null values');
             return const Right(null);
@@ -243,7 +251,7 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     } catch (error, stackTrace) {
       printRed('❌ Exception in getCurrentTrip: $error');
       printRed('❌ Stack trace: $stackTrace');
-      
+
       final errorString = error.toString().toLowerCase();
       if (errorString.contains('404') ||
           errorString.contains('not found') ||
@@ -254,5 +262,27 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
       }
       return Left(NetworkExceptions.getException(error));
     }
+  }
+
+  @override
+  Future<Either<NetworkExceptions, PaginatedList<TripModel>>> getMyTrips({
+    String? keyword,
+    int? pageNumber,
+    int? pageSize,
+  }) async {
+
+    return await callManager.callForPaginatedList<TripModel>(
+      apiMethod: () => api.get(
+        ApiRequest(
+          url: ApiUrls.getMyTrips,
+          params: {
+            if(keyword!=null)'Keyword': keyword,
+            if(pageNumber!=null)'PageNumber': pageNumber,
+            if(pageSize!=null)'PageSize': pageSize,
+          },
+        ),
+      ),
+      fromJson: (json) => TripModel.fromJson(json),
+    );
   }
 }

@@ -19,13 +19,11 @@ EasyStepper stepper({required BuildContext context}){
     stepRadius: 28.r,
     activeStep: VehicleBloc.get(context).activeStep,
     onStepReached: (index){
-      if(VehicleBloc.get(context).isStepsLocked){
+      if(VehicleBloc.get(context).isStepsLocked || VehicleBloc.get(context).driverStatus==2){
         VehicleBloc.get(context).add(ChangeStepEvent(index: index));
       }
       else {
-        if (index <= VehicleBloc
-            .get(context)
-            .lastCompleteStep + 1) {
+        if (index <= VehicleBloc.get(context).lastCompleteStep + 1) {
           VehicleBloc.get(context).add(ChangeStepEvent(index: index));
         } else {
           ToastHelper.notificationToast(

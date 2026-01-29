@@ -102,3 +102,18 @@ class CurrentTripLoaded extends TripState {
   @override
   List<Object?> get props => [tripModel];
 }
+
+/// ===== Get My Trips =====
+class LoadingGetMyTrips extends TripState {}
+
+class SuccessGetMyTrips extends TripState {
+  final PaginatedList<TripModel> trips;
+
+  SuccessGetMyTrips(this.trips);
+}
+
+class ErrorGetMyTrips extends TripState {
+  final String message;
+
+  ErrorGetMyTrips(this.message);
+}

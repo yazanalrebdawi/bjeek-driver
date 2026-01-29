@@ -71,6 +71,9 @@ class ErrorGetRejectedDocsState extends MediaStates {
 
 class SuccessGetRejectedDocsState extends MediaStates {}
 
+class AddRejectedDocState extends MediaStates {}
+
+
 
 
 

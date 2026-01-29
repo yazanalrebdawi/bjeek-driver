@@ -72,5 +72,9 @@ class ApiUrls {
   static final String getCurrentDriver ="$tripService/Driver/GetCurrentDriver";
 
 
+  static final String getMyTrips = "$tripService/Trip/GetMyTrips";
+
+
+
 
 }

@@ -104,3 +104,18 @@ class ResetToOnlineEvent extends TripEvent {
 class GetCurrentTripEvent extends TripEvent {
   const GetCurrentTripEvent();
 }
+
+class GetMyTripsEvent extends TripEvent {
+  final String? keyword;
+  final int? pageNumber;
+  final int? pageSize;
+
+  GetMyTripsEvent({
+    this.keyword,
+    this.pageNumber,
+    this.pageSize,
+  });
+
+  @override
+  List<Object?> get props => [];
+}

@@ -59,87 +59,23 @@ class VehiclePicture extends StatelessWidget {
                 SizedBox(height: 20.h),
                 UploadRow(
                   title: 'front_image'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.frontPicture],
                   type: VehicleDocumentType.frontPicture,
-                  url:  mediaBloc.imageUrls[VehicleDocumentType.frontPicture],
-                  isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.frontPicture),
-
-                  /*onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(
-                    type: VehicleDocumentType.frontPicture,
-                  ),
-                );
-                },*/
-                  readOnly: vehicleBloc.isStepsLocked,
                 ),
-
                 UploadRow(
                   title: 'back_image'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.backPicture],
                   type: VehicleDocumentType.backPicture,
-                  url: mediaBloc.imageUrls[VehicleDocumentType.backPicture],
-                  isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.backPicture),
-
-                  /*onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(
-                    type: VehicleDocumentType.backPicture,
-                  ),
-                );
-              },*/
-                  readOnly: vehicleBloc.isStepsLocked,
                 ),
-
                 UploadRow(
                   title: 'right_side_image'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.sideRightPicture],
                   type: VehicleDocumentType.sideRightPicture,
-                  url:  mediaBloc.imageUrls[VehicleDocumentType.sideRightPicture],
-                  isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.sideRightPicture),
-
-                  /*  onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(
-                    type: VehicleDocumentType.sideRightPicture,
-                  ),
-                );
-              },*/
-                  readOnly: vehicleBloc.isStepsLocked,
                 ),
-
                 UploadRow(
                   title: 'left_side_image'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.sideLeftPicture],
                   type: VehicleDocumentType.sideLeftPicture,
-                  url:  mediaBloc.imageUrls[VehicleDocumentType.sideLeftPicture],
-                  isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.sideLeftPicture),
-
-                  /*onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(
-                    type: VehicleDocumentType.sideLeftPicture,
-                  ),
-                );
-              },*/
-                  readOnly: vehicleBloc.isStepsLocked,
                 ),
-
                 UploadRow(
                   title: 'inside_vehicle_image'.tr(),
-                  previewImage: mediaBloc.imageFiles[VehicleDocumentType.interiorPicture],
                   type: VehicleDocumentType.interiorPicture,
-                  url:  mediaBloc.imageUrls[VehicleDocumentType.interiorPicture],
-                  isRejected:  mediaBloc.isDocumentRejected(VehicleDocumentType.interiorPicture),
-
-                  /*   onUpload: () async {
-                bloc.add(
-                  UploadVehicleImageEvent(
-                    type: VehicleDocumentType.interiorPicture,
-                  ),
-                );
-              },*/
-                  readOnly: vehicleBloc.isStepsLocked,
                 ),
                 SizedBox(height: 20.h),
                 if (vehicleBloc.isStepsLocked == false)
@@ -151,13 +87,16 @@ class VehiclePicture extends StatelessWidget {
                         if (formKey.currentState!.validate()) {
                           mediaBloc.add(UploadVehicleImagesListEvent());
                           vehicleBloc.lastCompleteStep = max(vehicleBloc.lastCompleteStep, vehicleBloc.activeStep,);
-                          vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(documents: mediaBloc.documentsList,),),);
+                          vehicleBloc.add(
+                            UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(documents: mediaBloc.documentsList),),
+                          );
                           vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1),);
                         }
                       },
                       suffix: arrowContainer(),
                     ),
                   ),
+                SizedBox(height: 60.h),
               ],
             ),
           ),

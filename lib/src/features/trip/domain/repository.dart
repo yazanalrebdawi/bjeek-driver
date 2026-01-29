@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 
 import '../data/models/accept_request_model.dart';
@@ -33,4 +34,10 @@ abstract class TripRepository {
   });
 
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip();
+
+  Future<Either<NetworkExceptions, PaginatedList<TripModel>>> getMyTrips({
+    String? keyword,
+    int? pageNumber,
+    int? pageSize,
+  });
 }
