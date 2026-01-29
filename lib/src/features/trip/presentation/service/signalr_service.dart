@@ -273,7 +273,26 @@ class SignalRService  with WidgetsBindingObserver {
       printRed('SignalR connection is not active');
       return;
     }
-    await _hubConnection!.invoke('JoinTripTracking', args: [tripId]);
+    try {
+      await _hubConnection!.invoke('JoinTripTracking', args: [tripId]);
+      printGreen('SignalR: Joined trip tracking: $tripId');
+    } catch (e) {
+      printRed('SignalR: Error joining trip tracking: $e');
+    }
+  }
+  Future<void> leaveTripTracking(String tripId) async {
+    if (_hubConnection == null || _hubConnection!.state != HubConnectionState.Connected) {
+      printRed('SignalR connection is not active');
+      return;
+    }
+    try {
+      await _hubConnection!.invoke('LeaveTripTracking', args: [tripId]);
+      printGreen('SignalR: Left trip tracking: $tripId');
+    } catch (e) {
+      printRed('SignalR: Error leaving trip tracking: $e');
+    } finally {
+      _currentTripId = null;
+    }
   }
 
   void disableRequestListening() {
@@ -351,15 +370,13 @@ class SignalRService  with WidgetsBindingObserver {
 
   void startLocationUpdates({String? tripId}) {
     _locationSubscription?.cancel();
-    if (tripId != null) _currentTripId = tripId;
+
+     _currentTripId = tripId;
 
 
 
     _locationSubscription = locationService.trackForDriving().listen((location) async {
-      if (_currentTripId != null && _hubConnection?.state == HubConnectionState.Connected) {
-        await joinTripTracking(_currentTripId!);
-      }
-
+      // Join trip is done only when request is accepted (in bloc), not on every location update
       if (_hubConnection?.state == HubConnectionState.Connected) {
         await _invokeUpdateDriverLocation(
           location.latitude,

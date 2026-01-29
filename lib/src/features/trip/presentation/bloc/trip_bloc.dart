@@ -195,8 +195,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     ) {
       if (event.accepted) {
         _lastTripId = response.id;
+        signalRService.joinTripTracking(response.id).then((_) {
+          printGreen('TripBloc: Joined trip tracking: ${response.id}');
+        }).catchError((e) {
+          printRed('TripBloc: Failed to join trip tracking: $e');
+        });
       }
-      signalRService.startLocationUpdates(tripId: response.id);
+      signalRService.startLocationUpdates(tripId: event.accepted ? response.id : null);
       emit(TripRequestResponded(event.accepted, response));
     });
   }
@@ -248,6 +253,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     result.fold(
       (error) => emit(TripError(message: error.toString())),
       (_) {
+        signalRService.leaveTripTracking(event.tripId).then((_) {
+          printGreen('TripBloc: Left trip tracking: ${event.tripId}');
+        }).catchError((e) {
+          printRed('TripBloc: Failed to leave trip tracking: $e');
+        });
       },
     );
   }
@@ -299,7 +309,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     printBlue('TripBloc: Resetting to online state - clearing all trip data');
     
     _lastTripId = null;
-    
+
     signalRService.stopLocationUpdates();
 
     signalRService.disableRequestListening();
