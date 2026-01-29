@@ -51,10 +51,10 @@ DriverModel _$DriverModelFromJson(Map<String, dynamic> json) => DriverModel(
           ? null
           : BackgroundCheckCertificate.fromJson(
               json['backgroundCheckCertificate'] as Map<String, dynamic>),
-      inspectorDate: json['InspectorDate'] == null
+      inspectorDate: json['inspectorDate'] == null
           ? null
-          : DateTime.parse(json['InspectorDate'] as String),
-      vehicleVinNumber: json['vehicleVinNumber'] as String?,
+          : DateTime.parse(json['inspectorDate'] as String),
+      vinNumber: json['vinNumber'] as String?,
     );
 
 Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
@@ -80,7 +80,7 @@ Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
       'vehicleModel': instance.vehicleModel,
       'vehicleTypeId': instance.vehicleTypeId,
       'vehicleType': instance.vehicleType,
-      'vehicleVinNumber': instance.vehicleVinNumber,
+      'vinNumber': instance.vinNumber,
       'defaultLanguageId': instance.defaultLanguageId,
       'picturePath': instance.picturePath,
       'cityId': instance.cityId,
@@ -92,7 +92,7 @@ Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
       'backgroundCheckCertificateId': instance.backgroundCheckCertificateId,
       'backgroundCheckCertificate':
           instance.backgroundCheckCertificate?.toJson(),
-      'InspectorDate': instance.inspectorDate?.toIso8601String(),
+      'inspectorDate': instance.inspectorDate?.toIso8601String(),
     };
 
 City _$CityFromJson(Map<String, dynamic> json) => City(

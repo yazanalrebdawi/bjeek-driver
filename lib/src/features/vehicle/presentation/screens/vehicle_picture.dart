@@ -87,9 +87,7 @@ class VehiclePicture extends StatelessWidget {
                         if (formKey.currentState!.validate()) {
                           mediaBloc.add(UploadVehicleImagesListEvent());
                           vehicleBloc.lastCompleteStep = max(vehicleBloc.lastCompleteStep, vehicleBloc.activeStep,);
-                          vehicleBloc.add(
-                            UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(documents: mediaBloc.documentsList),),
-                          );
+                          vehicleBloc.add(UpdateVehicleEvent(vehicleBloc.vehicle.copyWith(documents: mediaBloc.documentsList),),);
                           vehicleBloc.add(ChangeStepEvent(index: vehicleBloc.activeStep + 1),);
                         }
                       },

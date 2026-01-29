@@ -54,9 +54,12 @@ Widget lockedBottomSheet(BuildContext context) {
 }
 
 Widget inceptionBottomSheet(BuildContext context) {
+  print(VehicleBloc.get(context).inceptionDate);
   String date = DateHelper.formatArabicDate(
     VehicleBloc.get(context).inceptionDate,
   );
+  print(date);
+
 
   return Container(
     height: 153.h,

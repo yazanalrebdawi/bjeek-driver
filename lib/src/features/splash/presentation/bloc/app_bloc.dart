@@ -38,10 +38,8 @@ class AppBloc extends Bloc<AppEvents, AppStates> {
               vehicleModelId: driver.vehicleModelId,
               vehicleNumber: driver.vehicleNumber,
               color: driver.vehicleColor,
-              year: driver.vehicleYear != null
-                  ? driver.vehicleYear.toString()
-                  : '',
-              vinNumber: driver.vehicleVinNumber,
+              year: driver.vehicleYear != null ? driver.vehicleYear.toString() : '',
+              vinNumber: driver.vinNumber,
               isTimaraNumber: driver.vehicleIstimaraNumber,
               vehicleTypeId: driver.vehicleTypeId,
             ),
