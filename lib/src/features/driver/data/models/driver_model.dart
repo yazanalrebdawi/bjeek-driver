@@ -27,6 +27,7 @@ class DriverModel extends Model {
   final String? vehicleTypeId;
   final String? vehicleType;
   final String? vinNumber;
+  final bool? isOnline;
   final String? defaultLanguageId;
   final String? picturePath;
   final String? cityId;
@@ -73,7 +74,8 @@ class DriverModel extends Model {
     this.backgroundCheckCertificateId,
     this.backgroundCheckCertificate,
     this.inspectorDate,
-    this.vinNumber
+    this.vinNumber,
+    this.isOnline
   });
 
   factory DriverModel.fromJson(Map<String, dynamic> json) =>

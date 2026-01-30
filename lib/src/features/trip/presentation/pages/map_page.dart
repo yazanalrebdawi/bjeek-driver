@@ -21,9 +21,12 @@ import '../service/signalr_service.dart';
 import '../widgets/main_drawer.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
+import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
 
 class MapPage extends StatefulWidget {
-  const MapPage({Key? key}) : super(key: key);
+  final DriverModel? driverModel;
+
+  const MapPage({Key? key, this.driverModel}) : super(key: key);
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -50,7 +53,11 @@ class _MapPageState extends State<MapPage> {
     super.initState();
     _initializeDriverLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      di<TripBloc>().add(const GetCurrentTripEvent());
+      final bloc = di<TripBloc>();
+      bloc.add(SyncDriverStatusFromGetCurrentDriverEvent(
+        isOnline: widget.driverModel?.isOnline ?? false,
+      ));
+      bloc.add(const GetCurrentTripEvent());
     });
   }
 

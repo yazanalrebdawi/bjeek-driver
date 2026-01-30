@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
       listener: (context, state) async{
         if (state is SuccessGetCurrentDriver) {
           if (state.status == 5) { //active
-            context.go(RoutesPath.mapPage);
+            context.go(RoutesPath.mapPage, extra: state.driverModel);
           }
           else if(state.status==6 || state.status==7){ //blocked
             context.go(RoutesPath.loginPage);

@@ -34,8 +34,7 @@ class _AllTripPageState extends State<AllTripPage> {
           List<TripModel> tripList = BlocProvider
               .of<TripBloc>(
             context,
-          )
-              .tripsList;
+          ).tripsList;
           return Scaffold(
             backgroundColor: AppColors.backgroundColor,
             appBar: AppBar(
