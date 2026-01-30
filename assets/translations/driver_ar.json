@@ -18,7 +18,7 @@
   "active": "نشط",
   "suspended": "معلق",
   "blocked": "محظور",
-  "pending_add_vehicle": "قيد إضافة المركبة"
+  "pending_add_vehicle": "قيد إضافة المركبة",
   "driver_info": "المعلومات الشخصية",
   "save_changes": "حفظ التغييرات",
   "updated_successfully": "تم التعديل بنحاح"

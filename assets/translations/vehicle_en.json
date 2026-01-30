@@ -38,4 +38,34 @@
 
   "vehicle_plate_required": "Please enter the vehicle plate number",
   "vehicle_plate_invalid": "Invalid plate number, it must contain 3 letters and 3 digits",
-  "vehicle
+  "vehicle_plate_order_error": "Please enter digits first, then letters (example: 123ABC)",
+
+  "vehicle_structure_required": "Please enter the vehicle structure number",
+  "vin_required": "VIN is required",
+  "vin_length_error": "VIN must be 17 characters",
+  "vin_invalid_chars": "VIN must not contain the letters I, O, or Q",
+  "vin_must_be_mixed": "VIN must contain both letters and numbers",
+  "vehicle_structure_invalid": "Invalid VIN, it must be 17 characters",
+
+  "complete_that_step_first": "Please complete step {step} first",
+
+  "istimara_required": "Registration number is required",
+  "istimara_invalid": "Invalid registration number (must be 10 digits)",
+
+  "send": "Send",
+  "skip": "Skip",
+  "under_review": "Your request is under review",
+  "changes_request": "If any changes are required, you will be notified to update your request.",
+  "edit_field": "Please edit the required fields",
+  "test_appointment": "You have a vehicle inspection appointment on {date}",
+
+  "Pending_Verification": "Pending Verification",
+  "Pending_Resubmission": "Pending Resubmission",
+  "Verified": "Verified",
+  "Pending_Activation": "Pending Activation",
+  "Active": "Active",
+  "Suspended": "Suspended",
+  "Blocked": "Blocked",
+  "retry_upload": "Re-upload this file",
+  "vehicles": "Vehicles"
+}
