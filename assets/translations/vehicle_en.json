@@ -1,1 +1,41 @@
-{}
+{
+  "step_from": "Step {active} of {total}",
+  "vehicle_info": "Vehicle Information",
+  "vehicle_legal_doc": "Vehicle Legal Documents",
+  "ensure_details": "Please make sure the image and card details are clear...",
+  "manufacturer": "Manufacturer",
+  "vehicle_model": "Vehicle Model",
+  "vehicle_color": "Vehicle Color",
+  "vehicle_number": "Plate Number",
+  "vehicle_structure_num": "Vehicle Structure Number",
+  "vehicle_form_num": "Vehicle Registration Number",
+  "vehicle_type": "Vehicle Type",
+  "manufacture_year": "Manufacture Year",
+
+  "vehicle_form": "Vehicle Registration",
+  "Insurance_policy": "Insurance Policy",
+  "vehicle_pictures": "Vehicle Pictures",
+  "upload_image": "Upload Image",
+
+  "front_image": "Front Image",
+  "back_image": "Back Image",
+  "right_side_image": "Right Side Image",
+  "left_side_image": "Left Side Image",
+  "inside_vehicle_image": "Interior Image",
+
+  "bank_info": "Bank Information",
+  "bank_info_desc": "Please make sure the image and card details are clear...",
+
+  "bank_name": "Bank Name",
+  "account_holder_name": "Account Holder Name",
+  "transfer_method": "Transfer Method",
+  "iban_number": "IBAN Number",
+  "account_number": "Bank Account Number",
+
+  "manufacture_year_required": "Please enter the manufacture year",
+  "manufacture_year_number": "Manufacture year must be a number",
+  "manufacture_year_range": "Manufacture year must be between 1900 and the current year",
+
+  "vehicle_plate_required": "Please enter the vehicle plate number",
+  "vehicle_plate_invalid": "Invalid plate number, it must contain 3 letters and 3 digits",
+  "vehicle
