@@ -105,6 +105,16 @@ class GetCurrentTripEvent extends TripEvent {
   const GetCurrentTripEvent();
 }
 
+/// Sync TripBloc state from getCurrentDriver response (e.g. when opening app).
+/// If isOnline: init SignalR, start location, emit DriverOnline; else emit DriverOffline.
+class SyncDriverStatusFromGetCurrentDriverEvent extends TripEvent {
+  final bool isOnline;
+  const SyncDriverStatusFromGetCurrentDriverEvent({required this.isOnline});
+
+  @override
+  List<Object?> get props => [isOnline];
+}
+
 class GetMyTripsEvent extends TripEvent {
   final String? keyword;
   final int? pageNumber;

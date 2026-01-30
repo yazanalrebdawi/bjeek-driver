@@ -5,11 +5,14 @@ import '../../domain/entity/vehicle_draft_document.dart';
 
 class VehicleMapperHelper {
   static int mapDriverStatusStringToInt(String status) {
-    final entry = MapsHelper.driverStatusMap.entries.firstWhere(
-          (element) => element.value.toLowerCase() == status.toLowerCase(),
-      orElse: () => MapEntry(-1, 'Unknown'),
-    );
-    return entry.key;
+    final normalized = status.toLowerCase().replaceAll(' ', '').replaceAll('_', '');
+    final int? id = MapsHelper.driverStatusFromApiString(status);
+    if (id != null) return id;
+    // Fallback: try matching by driverStatusMap key via value (legacy)
+    for (final entry in MapsHelper.driverStatusMap.entries) {
+      if (entry.value.toLowerCase().replaceAll('_', '') == normalized) return entry.key;
+    }
+    return -1;
   }
 
   static VehicleDocumentType mapIntToDocumentType(int type) {

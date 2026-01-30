@@ -1,12 +1,7 @@
 import 'dart:async';
-import 'package:driver_app/src/core/theme/app_colors.dart';
-import 'package:driver_app/src/core/theme/app_fonts.dart';
-import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/features/trip/presentation/widgets/count_down_timer_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
@@ -21,9 +16,13 @@ import '../service/signalr_service.dart';
 import '../widgets/main_drawer.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
+import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MapPage extends StatefulWidget {
-  const MapPage({Key? key}) : super(key: key);
+  final DriverModel? driverModel;
+
+  const MapPage({Key? key, this.driverModel}) : super(key: key);
 
   @override
   State<MapPage> createState() => _MapPageState();
@@ -50,7 +49,11 @@ class _MapPageState extends State<MapPage> {
     super.initState();
     _initializeDriverLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      di<TripBloc>().add(const GetCurrentTripEvent());
+      final bloc = di<TripBloc>();
+      bloc.add(SyncDriverStatusFromGetCurrentDriverEvent(
+        isOnline: widget.driverModel?.isOnline ?? false,
+      ));
+      bloc.add(const GetCurrentTripEvent());
     });
   }
 
@@ -133,7 +136,7 @@ class _MapPageState extends State<MapPage> {
                       }
                       _clearMap();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Trip Cancelled')),
+                        SnackBar(content: Text('trip_cancelled'.tr())),
                       );
                     } else if (state is CurrentTripLoaded) {
                       printWarning(
@@ -167,8 +170,8 @@ class _MapPageState extends State<MapPage> {
                         SnackBar(
                           content: Text(
                             state.accepted
-                                ? "Request Accepted!"
-                                : "Request Declined",
+                                ? 'request_accepted'.tr()
+                                : 'request_declined'.tr(),
                           ),
                         ),
                       );
@@ -672,10 +675,10 @@ class _MapPageState extends State<MapPage> {
     bool isOnline = _isDriverOnline(state);
 
     String statusText = isOnline
-        ? "Connected Now"
+        ? 'connected_now'.tr()
         : isOnBreak
-        ? "On Break"
-        : "Offline";
+        ? 'on_break'.tr()
+        : 'offline'.tr();
 
     Color statusColor = isOnline
         ? const Color(0xFF259244)
@@ -753,7 +756,7 @@ class _MapPageState extends State<MapPage> {
         _buildCircleButton(Icons.person_outline, () {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
+          ).showSnackBar(SnackBar(content: Text('profile_clicked'.tr())));
         }),
       ],
     );
@@ -855,10 +858,10 @@ class _MapPageState extends State<MapPage> {
             );
           },
           borderRadius: BorderRadius.circular(12),
-          child: const Center(
+          child: Center(
             child: Text(
-              'ArriveToUser',
-              style: TextStyle(
+              'arrive_to_user'.tr(),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

@@ -20,6 +20,7 @@ import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
 import '../../features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
 import '../../features/vehicle/presentation/bloc/vehicle_bloc/vehicle_events.dart';
+import '../../features/driver/data/models/driver_model.dart';
 import '../../features/trip/presentation/pages/map_page.dart';
 import '../../features/trip/presentation/pages/payment_page.dart';
 import '../../features/vehicle/presentation/screens/my_vehicles.dart';
@@ -67,7 +68,8 @@ class AppRoutes {
       GoRoute(
         path: RoutesPath.mapPage,
         builder: (BuildContext context, GoRouterState state) {
-          return MapPage();
+          final driverModel = state.extra as DriverModel?;
+          return MapPage(driverModel: driverModel);
         },
       ),
 

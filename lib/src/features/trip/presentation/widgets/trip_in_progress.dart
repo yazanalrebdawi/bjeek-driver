@@ -1,10 +1,11 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,7 +33,7 @@ class TripInProgressWidget extends StatelessWidget {
         return current is TripStarted;
       },
       builder: (context, state) {
-        String statusMessage = 'الرحلة قيد التنفيذ';
+        String statusMessage = 'trip_in_progress'.tr();
         String phoneNumber = '';
 
         if (state is TripStarted && state.statusData != null) {
@@ -72,7 +73,7 @@ class TripInProgressWidget extends StatelessWidget {
                 topRight: Radius.circular(40.r),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -103,7 +104,7 @@ class TripInProgressWidget extends StatelessWidget {
                                 color: const Color(0xFF047857),
                               ),
                               textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
+                              textDirection: ui.TextDirection.rtl,
                               maxLines: 2,
                             ),
                           ),
@@ -129,13 +130,13 @@ class TripInProgressWidget extends StatelessWidget {
                             child: Column(
                               children: [
                                 Text(
-                                  'جاري توصيلك للوجهة',
+                                  'taking_you_to_destination'.tr(),
                                   style: AppTextStyles.getBoldStyle(
                                     fontSize: FontSize.s20,
                                     color: const Color(0xFF0F172A),
                                   ),
                                   textAlign: TextAlign.center,
-                                  textDirection: TextDirection.rtl,
+                                  textDirection: ui.TextDirection.rtl,
                                 ),
                               ],
                             ),

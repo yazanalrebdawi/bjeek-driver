@@ -6,15 +6,16 @@ class MapsHelper {
     "passport": "جواز السفر",
   };
 
+  /// Translation keys for driver status. Use with .tr() e.g. MapsHelper.driverStatusKey(status).tr()
   static final Map<int, String> driverStatusMap = {
-    1: 'PendingVerification ',
-    2: 'PendingResubmission',///
-    3: 'Verified',
-    4: 'PendingActivation',
-    5: 'Active',
-    6: 'Suspended',///
-    7: 'Blocked',///
-    8: 'PendingAddVehicle '
+    1: 'pending_verification',
+    2: 'pending_resubmission',
+    3: 'verified',
+    4: 'pending_activation',
+    5: 'active',
+    6: 'suspended',
+    7: 'blocked',
+    8: 'pending_add_vehicle',
   };
 
   Map<int,String> documentStatus =
@@ -26,6 +27,26 @@ class MapsHelper {
 
   // approved 3/4/5
   // rejected 2
+
+  /// API returns driverStatus as string; map normalized (lowercase, no spaces/underscores) to int.
+  static final Map<String, int> _driverStatusApiToInt = {
+    'pendingverification': 1,
+    'pendingresubmission': 2,
+    'verified': 3,
+    'pendingactivation': 4,
+    'active': 5,
+    'suspended': 6,
+    'blocked': 7,
+    'pendingaddvehicle': 8,
+  };
+
+  static String driverStatusKey(int status) =>
+      driverStatusMap[status] ?? 'active';
+
+  static int? driverStatusFromApiString(String status) {
+    final key = status.toLowerCase().replaceAll(' ', '').replaceAll('_', '');
+    return _driverStatusApiToInt[key];
+  }
 }
 
 

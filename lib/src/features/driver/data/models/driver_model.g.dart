@@ -55,6 +55,7 @@ DriverModel _$DriverModelFromJson(Map<String, dynamic> json) => DriverModel(
           ? null
           : DateTime.parse(json['inspectorDate'] as String),
       vinNumber: json['vinNumber'] as String?,
+      isOnline: json['isOnline'] as bool?,
     );
 
 Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
@@ -81,6 +82,7 @@ Map<String, dynamic> _$DriverModelToJson(DriverModel instance) =>
       'vehicleTypeId': instance.vehicleTypeId,
       'vehicleType': instance.vehicleType,
       'vinNumber': instance.vinNumber,
+      'isOnline': instance.isOnline,
       'defaultLanguageId': instance.defaultLanguageId,
       'picturePath': instance.picturePath,
       'cityId': instance.cityId,

@@ -1,6 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,10 +18,10 @@ class TripInfoCard extends StatelessWidget {
       width: 358.w,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC), // #F8FAFC
+        color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(24.r),
         border: Border.all(
-          color: const Color(0xFFF1F5F9), // #F1F5F9
+          color: const Color(0xFFF1F5F9),
           width: 1,
         ),
         boxShadow: [
@@ -39,13 +42,13 @@ class TripInfoCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'المسافة المقطوعة',
+                  'distance_traveled'.tr(),
                   style: AppTextStyles.getBoldStyle(
                     fontSize: FontSize.s12,
                     color: AppColors.slate400, // #94A3B8
                   ).copyWith(height: 1.3333333333333333),
                   textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
+                  textDirection: ui.TextDirection.rtl,
                 ),
                 SizedBox(height: 4.h),
                 Text.rich(
@@ -59,7 +62,7 @@ class TripInfoCard extends StatelessWidget {
                         ).copyWith(height: 1.3333333333333333),
                       ),
                       TextSpan(
-                        text: 'km',
+                        text: 'km'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s12,
                           color: AppColors.primary500, // #259244
@@ -68,31 +71,29 @@ class TripInfoCard extends StatelessWidget {
                     ],
                   ),
                   textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
+                  textDirection: ui.TextDirection.rtl,
                 ),
               ],
             ),
           ),
-          // Vertical Divider
           Container(
             width: 1.w,
             height: 32.h,
-            color: const Color(0xFFE2E8F0), // #E2E8F0
+            color: const Color(0xFFE2E8F0),
           ),
           SizedBox(width: 16.w),
-          // Time to Arrival
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
-                  'الوقت الكلي للرحلة',
+                  'total_trip_time'.tr(),
                   style: AppTextStyles.getBoldStyle(
                     fontSize: FontSize.s12,
                     color: AppColors.slate400, // #94A3B8
                   ).copyWith(height: 1.3333333333333333),
                   textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
+                  textDirection: ui.TextDirection.rtl,
                 ),
                 SizedBox(height: 4.h),
                 Text.rich(
@@ -106,7 +107,7 @@ class TripInfoCard extends StatelessWidget {
                         ).copyWith(height: 1.3333333333333333),
                       ),
                       TextSpan(
-                        text: 'دقيقة',
+                        text: 'minutes'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s12,
                           color: AppColors.primary500, // #259244
@@ -115,7 +116,7 @@ class TripInfoCard extends StatelessWidget {
                     ],
                   ),
                   textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
+                  textDirection: ui.TextDirection.rtl,
                 ),
               ],
             ),

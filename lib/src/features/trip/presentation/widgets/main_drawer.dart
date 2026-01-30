@@ -4,6 +4,7 @@ import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/widgets/custom_cashed_image.dart';
 import 'package:driver_app/src/features/splash/presentation/bloc/app_bloc.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +27,7 @@ class MainDrawer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildUserCard(context),
-            _buildMenuItem(icon: AppIcons.carIcon, text: 'رحلاتي',
+            _buildMenuItem(icon: AppIcons.carIcon, text: 'my_trips'.tr(),
                 tap: (){
                context.push(RoutesPath.allTripPage);
             }),
@@ -40,8 +41,8 @@ class MainDrawer extends StatelessWidget {
             width: 286.w,
             color: AppColors.gray200,
           ),
-            _buildMenuItem(icon: AppIcons.headphonesIcon, text: 'الدعم الفني'),
-            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'الإعدادات'),
+            _buildMenuItem(icon: AppIcons.headphonesIcon, text: 'technical_support'.tr()),
+            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'settings'.tr()),
 
 
           ],

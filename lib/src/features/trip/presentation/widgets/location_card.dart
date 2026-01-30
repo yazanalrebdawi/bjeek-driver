@@ -2,6 +2,7 @@ import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'location_conector.dart';
@@ -53,7 +54,7 @@ class LocationsCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'الموقع الحالي',
+                        'current_location'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s10,
                           color: AppColors.slate400,
@@ -61,7 +62,7 @@ class LocationsCard extends StatelessWidget {
                       ),
                       2.sizedH,
                       Text(
-                        pickupLocation ?? 'اختر الموقع الحالي',
+                        pickupLocation ?? 'choose_pickup_location'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s14,
                         ),
@@ -85,7 +86,7 @@ class LocationsCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'الوجهة',
+                        'destination'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s10,
                           color: AppColors.slate400,
@@ -93,7 +94,7 @@ class LocationsCard extends StatelessWidget {
                       ),
                       2.sizedH,
                       Text(
-                        dropoffLocation ?? 'اختر الوجهة',
+                        dropoffLocation ?? 'choose_destination'.tr(),
                         style: AppTextStyles.getBoldStyle(
                           fontSize: FontSize.s14,
                         ),

@@ -1,8 +1,11 @@
+import 'dart:ui' as ui;
+
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_fonts.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -57,13 +60,13 @@ class DriverInfoCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                'السائق',
+                'driver'.tr(),
                 style: AppTextStyles.getBoldStyle(
                   fontSize: FontSize.s12,
                   color: AppColors.slate400,
                 ).copyWith(height: 1.1160000165303547),
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
+                textDirection: ui.TextDirection.rtl,
               ),
               Text(
                 'محمد',
@@ -72,7 +75,7 @@ class DriverInfoCard extends StatelessWidget {
                   color: const Color(0xFF1E293B),
                 ).copyWith(height: 1.4285714285714286),
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
+                textDirection: ui.TextDirection.rtl,
               ),
             ],
           ),

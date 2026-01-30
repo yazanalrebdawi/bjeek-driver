@@ -4,6 +4,7 @@ import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_icons.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -24,7 +25,6 @@ class TripCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// ===== Header =====
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -37,7 +37,6 @@ class TripCard extends StatelessWidget {
                 ),
               ),
 
-              /// Status
               if (tripModel.status != null)
                 Container(
                   padding: EdgeInsets.symmetric(
@@ -61,27 +60,22 @@ class TripCard extends StatelessWidget {
 
           SizedBox(height: 20.h),
 
-          /// ===== Route =====
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Timeline
               Column(children: [StartDot(), DashedLine(), EndDot()]),
-
               SizedBox(width: 12.w),
-
-              /// Locations
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     LocationBlock(
-                      title: "نقطة الانطلاق",
+                      title: 'pickup_point'.tr(),
                       value: tripModel.pickupLocationName ?? '',
                     ),
                     SizedBox(height: 20.h),
                     LocationBlock(
-                      title: "الوجهة",
+                      title: 'destination'.tr(),
                       value: tripModel.dropOffLocationName ?? '',
                     ),
                   ],
@@ -94,7 +88,6 @@ class TripCard extends StatelessWidget {
           const Divider(height: 1, color: AppColors.gray400),
           SizedBox(height: 20.h),
 
-          /// ===== Footer =====
           Row(
             children: [
              /* Container(

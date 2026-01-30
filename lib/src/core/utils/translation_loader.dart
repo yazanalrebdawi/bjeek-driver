@@ -8,7 +8,7 @@ class TranslationAssetLoader extends AssetLoader {
   final Map<String, Map<String, dynamic>> _cache = {};
 
   TranslationAssetLoader({
-    this.modules = const ['auth', 'validation','vehicle', 'driver'],
+    this.modules = const ['auth', 'validation', 'vehicle', 'driver', 'map', 'trip'],
   });
 
   @override

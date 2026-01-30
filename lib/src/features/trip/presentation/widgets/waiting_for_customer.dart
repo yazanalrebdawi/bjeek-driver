@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:driver_app/src/core/extensions/num_extenstion.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
@@ -7,6 +7,7 @@ import 'package:driver_app/src/core/theme/app_paddings.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/location_card.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,7 +40,7 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
         return current is ArrivedAtPickupPoint || current is TripStatusUpdated;
       },
       builder: (context, state) {
-        String statusMessage = 'في انتظار العميل';
+        String statusMessage = 'waiting_for_customer'.tr();
         String pickupLocation = '';
         String dropoffLocation = '';
         String phoneNumber = '';
@@ -87,7 +88,7 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
                 topRight: Radius.circular(40.r),
               ),
               child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -123,7 +124,7 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
                                 color: AppColors.red,
                               ),
                               textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
+                              textDirection: ui.TextDirection.rtl,
                               maxLines: 2,
                             ),
                           ),
@@ -149,13 +150,13 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
                         children: [
                           Expanded(
                             child: Text(
-                              'في انتظار العميل',
+                              'waiting_for_customer'.tr(),
                               style: AppTextStyles.getBoldStyle(
                                 fontSize: FontSize.s20,
                                 color: const Color(0xFF0F172A),
                               ),
                               textAlign: TextAlign.center,
-                              textDirection: TextDirection.rtl,
+                              textDirection:ui.TextDirection.rtl,
                             ),
                           ),
                           GestureDetector(
@@ -199,14 +200,14 @@ class _WaitingForCustomerState extends State<WaitingForCustomer> {
                                 .read<TripBloc>()
                                 .tripStatusData!
                                 .pickupLocationName
-                          : "pickupLocation",
+                          : 'pickup_location'.tr(),
                       dropoffLocation:
                           context.read<TripBloc>().tripStatusData != null
                           ? context
                                 .read<TripBloc>()
                                 .tripStatusData!
                                 .dropoffLocationName
-                          : "dropOffLocation",
+                          : 'drop_off_location'.tr(),
                     ),
 
                     16.sizedH,

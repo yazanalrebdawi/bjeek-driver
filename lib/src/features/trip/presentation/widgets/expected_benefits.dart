@@ -5,6 +5,7 @@ import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/app_assets.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/count_down_timer_widget.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -51,7 +52,7 @@ class ExpectedBenefits extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'الأرباح المتوقعة',
+                  'expected_profit'.tr(),
                   style: AppTextStyles.getExtraBoldStyle(
                     fontSize: FontSize.s12,
                     color: AppColors.slate400,
