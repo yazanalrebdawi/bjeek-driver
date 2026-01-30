@@ -1,12 +1,7 @@
 import 'dart:async';
-import 'package:driver_app/src/core/theme/app_colors.dart';
-import 'package:driver_app/src/core/theme/app_fonts.dart';
-import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
-import 'package:driver_app/src/features/trip/presentation/widgets/count_down_timer_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/dependency_injection/service_locator.dart';
