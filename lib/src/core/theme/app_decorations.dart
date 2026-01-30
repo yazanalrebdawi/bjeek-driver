@@ -99,5 +99,30 @@ class AppDecorations {
     ),
   );
 
+
+  static BoxDecoration profileImageDeco(){
+    return BoxDecoration(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(24.r),
+      border: Border.all(
+        width: 4,
+        color: const Color(0xFFF1F5F9),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.black.withOpacity(0.10),
+          offset: const Offset(0, 4),
+          blurRadius: 6,
+          spreadRadius: -4,
+        ),
+        BoxShadow(
+          color: AppColors.black.withOpacity(0.10),
+          offset: const Offset(0, 10),
+          blurRadius: 15,
+          spreadRadius: -3,
+        ),
+      ],
+    );
+  }
 }
 

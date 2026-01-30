@@ -180,7 +180,7 @@ class ValidatorManager {
       return "istimara_required".tr();
     }
 
-    if (_regex.saudiIstimaraRegex.hasMatch(value)) {
+    if (!_regex.saudiIstimaraRegex.hasMatch(value)) {
       return "istimara_invalid".tr();
     }
 
@@ -188,32 +188,38 @@ class ValidatorManager {
   }
 
   ///========= Iban Number =======
-  static String? ibanNumber(value) {
+  static String? ibanNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return null;
+      return null; // OPTIONAL
     }
 
-    if (value.trim().length < 10) {
-      return "invalid_iban".tr();
+    final iban = value.trim();
+
+    if (iban.length < 15 || iban.length > 34) {
+      return 'invalid_iban'.tr();
+    }
+
+    if (_regex.iban.hasMatch(iban)) {
+      return 'invalid_iban'.tr();
     }
 
     return null;
   }
 
+
   /// ================= BANK ACCOUNT NUMBER =================
-  static String? bankAccountNumber(String? value, {bool allowNull = false}) {
+  static String? bankAccountNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return allowNull ? null : 'validate_null'.tr();
+      return null; // OPTIONAL
     }
 
-    final cleanValue = value.replaceAll(' ', '');
-
-    if (!_regex.bankAccountNumber.hasMatch(cleanValue)) {
+    if (value.length < 3 || value.length > 150) {
       return 'invalid_bank_account_number'.tr();
     }
 
     return null;
   }
+
 
   /// ================= KSA =================
   static String? documentNumberKSA(String? value, String? type) {
@@ -246,6 +252,25 @@ class ValidatorManager {
 
     return null;
   }
+
+  /// ================= bank account holder name =================
+
+  static String? accountHolderName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'validate_null'.tr();
+    }
+
+    if (value.trim().length < 3 || value.trim().length > 150) {
+      return 'name_length_invalid'.tr(); // ضيفها بالترجمة
+    }
+
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value)) {
+      return 'name_only_letters'.tr();
+    }
+
+    return null;
+  }
+
 
   static String? notBiggerThan(
     String? value,
@@ -295,7 +320,8 @@ class AppRegex {
   static final RegExp saudiIqama = RegExp(r'^2\d{9}$');
 
   /// Bank account (internal)
-  final RegExp bankAccountNumber = RegExp(r'^\d{10,18}$');
+  final RegExp accountHolderName = RegExp(r'^[a-zA-Z\s]+$');
+  final RegExp iban = RegExp(r'^[A-Z]{2}[0-9]{2}[A-Z0-9]{1,30}$');
 
   /// Passport
   static final RegExp passport = RegExp(r'^[A-Za-z0-9]{6,9}$');

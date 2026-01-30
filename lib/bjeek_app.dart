@@ -5,6 +5,7 @@ import 'package:driver_app/src/core/theme/theme.dart';
 import 'package:driver_app/src/core/utils/translation_loader.dart';
 import 'package:driver_app/src/core/utils/prints.dart';
 import 'package:driver_app/src/features/auth/data/data_source/local_data_source.dart';
+import 'package:driver_app/src/features/driver/domain/usecase/driver_usecase.dart';
 import 'package:driver_app/src/features/trip/presentation/service/signalr_service.dart';
 import 'package:driver_app/src/features/splash/presentation/bloc/app_bloc.dart';
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
@@ -111,7 +112,7 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return  MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => AppBloc(vehicleUseCase: di<VehicleUseCase>()))
+        BlocProvider(create: (context) => AppBloc(vehicleUseCase: di<VehicleUseCase>(),driverUsecase: di<DriverUsecase>()))
       ],
       child: EasyLocalization(
         startLocale: Locale('ar'),

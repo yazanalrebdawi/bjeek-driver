@@ -20,6 +20,7 @@ class PaymentAccountDetailsModel extends Model{
   final DateTime? verifiedAt;
   final String? verifiedByAdminId;
   final List<PaymentDocumentModel>? documents;
+  String ? iban;
 
   PaymentAccountDetailsModel({
      this.id,
@@ -35,6 +36,7 @@ class PaymentAccountDetailsModel extends Model{
     this.verifiedAt,
     this.verifiedByAdminId,
      this.documents,
+    this.iban
   });
 
   factory PaymentAccountDetailsModel.fromJson(Map<String, dynamic> json) =>

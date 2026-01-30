@@ -72,7 +72,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     on<GetAllTypesEvent>(_getAllTypes);
     on<CreateVehicleEvent>(_createVehicle);
 
-   // on<ResetVehicleEvent>(_resetVehicleData);
+    // on<ResetVehicleEvent>(_resetVehicleData);
 
     on<LockStepsEvent>(_lockStepEvent);
     on<GetCurrentDriverEvent>(_getCurrentDriver);
@@ -104,23 +104,22 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   String? vehicleType;
   String? vehicleModel;
 
-
   final TextEditingController vehicleColorController = TextEditingController();
   final TextEditingController vehicleNumberController = TextEditingController();
-  final TextEditingController vehicleStructureNumController = TextEditingController();
-  final TextEditingController manufactureYearController = TextEditingController();
+  final TextEditingController vehicleStructureNumController =
+      TextEditingController();
+  final TextEditingController manufactureYearController =
+      TextEditingController();
   final TextEditingController vehicleFormNumber = TextEditingController();
 
   List<VehicleBrand> brandsList = [];
   List<VehicleModel> modelsList = [];
-  List<VehicleType>  typesList = [];
-
+  List<VehicleType> typesList = [];
 
   VehicleDriverRequestModel? vehicleDriverRequest;
 
   VehicleDocumentState? vehicleDocumentState;
   VehicleInceptionState? vehicleInceptionState;
-
 
   void _getActiveStep() async {
     activeStep = StepsCache.getLastStep();
@@ -179,7 +178,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     emit(LoadingGetAllTypes());
     final result = await vehicleUseCase.getAllVehicleType();
     result.fold(
-      (error) => emit(ErrorGetAllTypes(NetworkExceptions.getErrorMessage(error))),
+      (error) =>
+          emit(ErrorGetAllTypes(NetworkExceptions.getErrorMessage(error))),
       (typeList) {
         typesList = typeList;
         emit(SuccessGetAllTypes(typeList));
@@ -220,10 +220,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     emit(ChangeStepState());
   }
 
-
-
-
-
   Future<void> _getCurrentDriver(
     GetCurrentDriverEvent event,
     Emitter<VehicleStates> emit,
@@ -238,6 +234,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
         emit(ErrorGetCurrentDriver(NetworkExceptions.getErrorMessage(error)));
       },
       (driver) async {
+        vehicle.vehicleId = driver.vehicleId;
         if (driver.status == 2 || driver.status == 8) {
           isStepsLocked = false;
           StepsCache.saveIsStepsLocked(isStepsLocked);
@@ -246,7 +243,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
           StepsCache.saveIsStepsLocked(isStepsLocked);
         }
 
-        if(driver.status ==6 || driver.status ==7){
+        if (driver.status == 6 || driver.status == 7) {
           resetVehicleData();
         }
 
@@ -290,7 +287,6 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     vehicleStructureNumController.clear();
     manufactureYearController.clear();
     vehicleFormNumber.clear();
-
   }
 
   void _lockStepEvent(LockStepsEvent event, Emitter<VehicleStates> emit) {
@@ -314,7 +310,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     vehicle = draft;
 
     vehicleManufacturer = draft.vehicleManufacturerId;
-    if(vehicleManufacturer!= null) {
+    if (vehicleManufacturer != null) {
       add(GetAllModelsEvent(vehicleManufacturer!));
     }
 
@@ -323,7 +319,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     vehicleColorController.text = draft.color ?? '';
     vehicleNumberController.text = draft.vehicleNumber ?? '';
     vehicleStructureNumController.text = draft.vinNumber ?? '';
-    manufactureYearController.text = manufactureYearController.text = draft.year ?? '';
+    manufactureYearController.text = manufactureYearController.text =
+        draft.year ?? '';
     vehicleFormNumber.text = draft.isTimaraNumber ?? '';
 
     activeStep = StepsCache.getLastStep();
@@ -338,7 +335,9 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     Emitter<VehicleStates> emit,
   ) {
     vehicleDriverRequest = event.inspection;
-    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(event.inspection.driverStatus);
+    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(
+      event.inspection.driverStatus,
+    );
     inceptionDate = event.inspection.inspectionDate;
     DriverCache.saveStatus(driverStatus);
     emit(VehicleInspectionCreatedState(event.inspection));
@@ -349,7 +348,9 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     Emitter<VehicleStates> emit,
   ) {
     vehicleInceptionState = event.inspection;
-    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(event.inspection.driverStatus);
+    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(
+      event.inspection.driverStatus,
+    );
     DriverCache.saveStatus(driverStatus);
     resetVehicleData();
     emit(VehicleInspectionApprovedState(event.inspection));
@@ -360,7 +361,9 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     Emitter<VehicleStates> emit,
   ) {
     vehicleInceptionState = event.inspection;
-    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(event.inspection.driverStatus);
+    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(
+      event.inspection.driverStatus,
+    );
     DriverCache.saveStatus(driverStatus);
     resetVehicleData();
     emit(VehicleInspectionRejectedState(event.inspection));
@@ -373,9 +376,19 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     vehicleDocumentState = event.document;
     isStepsLocked = false;
     StepsCache.saveIsStepsLocked(isStepsLocked);
-    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(event.document.driverStatus);
+    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(
+      event.document.driverStatus,
+    );
     DriverCache.saveStatus(driverStatus);
-    emit(VehicleDocumentRejectedState(event.document));
+    emit(
+      VehicleDocumentRejectedState(
+        VehicleDocument(
+          documentUrl: event.document.documentUrl ?? '',
+          documentType: event.document.documentType,
+          vehicleId:  event.document.vehicleId,
+        ),
+      ),
+    );
   }
 
   void _onDocumentApproved(
@@ -383,11 +396,12 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     Emitter<VehicleStates> emit,
   ) {
     vehicleDocumentState = event.document;
-    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(event.document.driverStatus);
+    driverStatus = VehicleMapperHelper.mapDriverStatusStringToInt(
+      event.document.driverStatus,
+    );
     DriverCache.saveStatus(driverStatus);
     emit(VehicleDocumentApprovedState(event.document));
   }
-
 
   @override
   Future<void> close() async {

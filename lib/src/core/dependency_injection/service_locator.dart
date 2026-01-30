@@ -1,3 +1,6 @@
+import 'package:driver_app/src/features/driver/data/data_source/remote_data_source.dart';
+import 'package:driver_app/src/features/driver/domain/repository/driver_repository.dart';
+import 'package:driver_app/src/features/driver/domain/usecase/driver_usecase.dart';
 import 'package:driver_app/src/features/payment/data/data_source/remote_data_source.dart';
 import 'package:driver_app/src/features/payment/domain/repo/payment_repository.dart';
 import 'package:driver_app/src/features/payment/domain/use_case/payment_usecase.dart';
@@ -14,6 +17,7 @@ import '../../features/auth/data/data_source/remote_data_source.dart';
 import '../../features/auth/data/repo_impl/auth_repository_impl.dart';
 import '../../features/auth/domain/repoaitory/auth_repository.dart';
 import '../../features/auth/domain/usecase/auth_usecase.dart';
+import '../../features/driver/data/repo_impl/driver_repository_impl.dart';
 import '../../features/payment/data/repo_impl/payment_repository_impl.dart';
 import '../../features/trip/data/data_source/remote_data_source.dart';
 import '../../features/trip/data/repository_impl/repository_impl.dart';
@@ -94,5 +98,12 @@ Future<void> initDependencies() async {
   di.registerLazySingleton<PaymentRepository>(()=>PaymentRepositoryImpl(paymentRemoteDataSource:di<PaymentRemoteDataSource>()));
 
   di.registerLazySingleton<PaymentUseCase>(()=>PaymentUseCase(paymentRepository: di<PaymentRepository>()));
+
+  //>>>>>>>>>>>>>>>>>>>>>driver<<<<<<<<<<<<<<<<<<<<<<<
+  di.registerLazySingleton<DriverRemoteDataSource>(()=>DriverRemoteDataSourceImpl(api: di<API>(), callManager: di<APICallManager>()));
+
+  di.registerLazySingleton<DriverRepository>(()=>DriverRepositoryImpl(driverRemoteDataSource: di<DriverRemoteDataSource>()));
+
+  di.registerLazySingleton<DriverUsecase>(()=>DriverUsecase(driverRepository: di<DriverRepository>()));
 
 }

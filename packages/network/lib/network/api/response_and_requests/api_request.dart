@@ -36,7 +36,8 @@ class ApiRequest {
       multipartFiles.add(mf);
     }
 
-    requestedMap['files'] = multipartFiles;
+    ///hon 3dlt
+    requestedMap[media!.key] = multipartFiles;
 
     return requestedMap;
   }

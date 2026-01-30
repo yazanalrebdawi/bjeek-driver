@@ -1,6 +1,4 @@
-
 import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:network/enums/app_enums.dart';
 import 'package:network/extensions/exception_extension.dart';

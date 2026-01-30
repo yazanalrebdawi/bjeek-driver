@@ -24,7 +24,7 @@ class VehicleEntityAdapter extends TypeAdapter<VehicleEntity> {
       vehicleNumber: fields[4] as String?,
       vinNumber: fields[5] as String?,
       isTimaraNumber: fields[6] as String?,
-      documents: (fields[7] as List?)?.cast<VehicleDocument>(),
+      draftDocuments: (fields[7] as List?)?.cast<VehicleDraftDocument>(),
       vehicleManufacturerId: fields[8] as String?,
       vehicleId: fields[9] as String?,
     );
@@ -49,7 +49,7 @@ class VehicleEntityAdapter extends TypeAdapter<VehicleEntity> {
       ..writeByte(6)
       ..write(obj.isTimaraNumber)
       ..writeByte(7)
-      ..write(obj.documents)
+      ..write(obj.draftDocuments)
       ..writeByte(8)
       ..write(obj.vehicleManufacturerId)
       ..writeByte(9)

@@ -67,11 +67,16 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
             MediaBloc.get(context).add(GetRejectedDocuments(vehicleId: VehicleBloc.get(context).vehicle.vehicleId!,),);
           }
         }
+        if(state is SuccessGetCurrentDriver && VehicleBloc.get(context).vehicle.vehicleId != null){
+          if(VehicleBloc.get(context).driverStatus == 4 || VehicleBloc.get(context).driverStatus == 5){
+            MediaBloc.get(context).add(GetFilteredDocuments(documentState: 1, vehicleId: VehicleBloc.get(context).vehicle.vehicleId!));
+          }
+        }
         if (state is VehicleDocumentApprovedState) {
           ToastHelper.notificationToast(msg: 'تمت الموافقة على جميع الوثائق');
         }
         if (state is VehicleDocumentRejectedState) {
-         //MediaBloc.get(context).add(AddRejectedDocsEvent(newDoc: state.document));
+         MediaBloc.get(context).add(AddRejectedDocsEvent(newDoc: state.document));
         }
       },
       builder: (context, state) {

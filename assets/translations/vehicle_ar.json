@@ -64,5 +64,6 @@
   "Pending_Activation": "قيد التفعيل",
   "Active": "نشط",
   "Suspended": "معلق",
-  "Blocked": "محظور"
+  "Blocked": "محظور",
+  "retry_upload": "اعد رفع هذا الملف"
 }

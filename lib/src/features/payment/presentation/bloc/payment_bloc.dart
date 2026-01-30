@@ -58,7 +58,7 @@ class PaymentBloc extends Bloc<PaymentEvents, PaymentStates> {
     final result = await paymentUseCase.createPaymentAccount(
       model: PaymentAccountModel(
         accountNumber: accountNumberController.text,
-        iban: ibanNumberController.text,
+        iban: ibanNumberController.text.replaceAll(' ', ''),
         accountHolderName: accountHolderNameController.text,
         bankId: bankName!,
       ),
@@ -90,7 +90,8 @@ class PaymentBloc extends Bloc<PaymentEvents, PaymentStates> {
       },
       (payment) {
         paymentAccountModel = payment;
-        bankName = payment.bank?.name ?? '';
+        bankName = payment.bank?.id ?? '';
+        ibanNumberController.text = payment.iban ?? '';
         accountHolderNameController.text = payment.accountHolderName ?? '';
         accountNumberController.text = payment.accountNumber ?? '';
 

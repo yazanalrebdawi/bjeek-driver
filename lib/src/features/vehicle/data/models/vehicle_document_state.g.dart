@@ -12,6 +12,7 @@ VehicleDocumentState _$VehicleDocumentStateFromJson(
       vehicleId: json['vehicleId'] as String,
       driverId: json['driverId'] as String,
       driverStatus: json['driverStatus'] as String,
+      documentType: (json['documentType'] as num).toInt(),
       vehicleStatus: json['vehicleStatus'] as String?,
       documentId: json['documentId'] as String?,
       documentUrl: json['documentUrl'] as String?,
@@ -26,4 +27,5 @@ Map<String, dynamic> _$VehicleDocumentStateToJson(
       'documentId': instance.documentId,
       'documentUrl': instance.documentUrl,
       'vehicleStatus': instance.vehicleStatus,
+      'documentType': instance.documentType,
     };

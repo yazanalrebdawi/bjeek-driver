@@ -15,4 +15,10 @@ class RoutesPath {
 
   //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<
   static String addVehicleInfoScreen = '/add-vehicle-info-page';
+  static String driverVehiclesScreen = '/vehicles-page';
+
+
+  //>>>>>>>>>>>>>>driver<<<<<<<<<<<
+  static String driverProfile = '/driver-profile-page';
+
 }

@@ -126,6 +126,9 @@ class _CustomDropdownState extends State<CustomDropdown> {
         filled: widget.filled,
         fillColor: widget.fillColor ?? AppColors.white,
         border: widget.outlineInputBorder ?? AppBorders.defaultBorder(),
+        enabledBorder: widget.outlineInputBorder ?? AppBorders.defaultBorder(),
+        focusedBorder: widget.outlineInputBorder ?? AppBorders.defaultBorder(),
+        disabledBorder: widget.outlineInputBorder ?? AppBorders.defaultBorder(),
         errorBorder: widget.errorInputBorder ?? AppBorders.errorBorder(),
       ),
       items: items

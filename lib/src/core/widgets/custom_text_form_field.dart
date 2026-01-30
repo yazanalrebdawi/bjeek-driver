@@ -33,6 +33,7 @@ class CustomTextFormField extends StatefulWidget {
     this.isPasswordField = false,
     this.filled = true,
     this.inputBorder,
+    this.focusBorder,
     this.suffixIconData,
     this.labelStyle,
     this.hintStyle,
@@ -80,6 +81,7 @@ class CustomTextFormField extends StatefulWidget {
   final Color? iconColor;
   final Color? cursorColor;
   final InputBorder? inputBorder;
+  final InputBorder? focusBorder;
   final OutlineInputBorder? errorBorder;
   final EdgeInsetsGeometry? contentPadding;
   final List<TextInputFormatter>? inputFormater;
@@ -139,7 +141,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         helperText: widget.helperText,
         border: widget.inputBorder,
         enabledBorder: widget.inputBorder,
-        focusedBorder: OutlineInputBorder(
+        focusedBorder: widget.focusBorder ?? OutlineInputBorder(
           borderSide: BorderSide(color: AppColors.primary500, width: 1.5),
           borderRadius: BorderRadius.circular(12.r),
         ),

@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:driver_app/src/core/helpers/toast_helper.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/utils/validator_manager.dart';
@@ -27,7 +28,14 @@ class VehicleLegalDocument extends StatelessWidget {
   Widget build(BuildContext context) {
     VehicleBloc vehicleBloc = VehicleBloc.get(context);
     return BlocConsumer<MediaBloc, MediaStates>(
-      listener: (context, state) {},
+      listener: (context, state) {
+        if(state is SuccessResubmitDocsState){
+          vehicleBloc.add(GetCurrentDriverEvent());
+        }
+        if(state is ErrorResubmitDocsState){
+          ToastHelper.notificationToast(msg: state.message);
+        }
+      },
       builder: (context, state) {
         MediaBloc mediaBloc = MediaBloc.get(context);
         return SingleChildScrollView(

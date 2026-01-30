@@ -17,10 +17,16 @@ import '../../data/models/vehicle_type.dart';
 
 abstract class VehicleRepository {
   Future<Either<NetworkExceptions, List<VehicleBrand>>> getAllBrands();
-  Future<Either<NetworkExceptions, List<VehicleModel>>> getAllVehicleModels({required vehicleBrand});
-  Future<Either<NetworkExceptions, List<VehicleType>>>  getAllVehicleType();
 
-  Future<Either<NetworkExceptions, Unit>> createVehicle({required Vehicle vehicle});
+  Future<Either<NetworkExceptions, List<VehicleModel>>> getAllVehicleModels({
+    required vehicleBrand,
+  });
+
+  Future<Either<NetworkExceptions, List<VehicleType>>> getAllVehicleType();
+
+  Future<Either<NetworkExceptions, Unit>> createVehicle({
+    required Vehicle vehicle,
+  });
 
   Future<Either<NetworkExceptions, MediaModel>> uploadImage({
     required File file,
@@ -32,7 +38,8 @@ abstract class VehicleRepository {
     required String entityName,
   });
 
-  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>>
+  getFilteredDocuments({
     required int documentState,
     required String vehicleId,
     required int pageSize,
@@ -40,8 +47,11 @@ abstract class VehicleRepository {
     String? keyword,
   });
 
+  Future<Either<NetworkExceptions, VehicleDocument>> resubmitDocument({
+    required int documentType,
+    required String vehicleId,
+    required String documentUrl,
+  });
 
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver();
-
-
 }

@@ -11,11 +11,13 @@ import '../../../../../core/widgets/custom_text_form_field.dart';
 class PhoneNumberField extends StatefulWidget {
   final TextEditingController phoneController;
   final TextEditingController numCodeController;
+  final OutlineInputBorder ? borderDecoration;
 
   const PhoneNumberField({
     super.key,
     required this.phoneController,
     required this.numCodeController,
+    this.borderDecoration
   });
 
   @override
@@ -35,8 +37,6 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
 
   @override
   Widget build(BuildContext context) {
-    // If true → default border, if false → error border
-    // Ensure both borders have the same width to prevent height difference
     final defaultBorder = AppBorders.defaultBorder();
     final errorBorder = AppBorders.errorBorder();
 

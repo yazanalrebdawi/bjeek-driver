@@ -58,13 +58,13 @@ class ApiUrls {
   static final String respondToRideRequest = "$rideRequestService/RespondToRequest";
 
   static final String filterDocument ='$tripService/VehicleDocument/Filter';
+  static final String resubmitDocument ='$tripService/VehicleDocument/ResubmitDocument';
 
   //>>>>>>>>>>>>bank<<<<<<<<<<<<<<<<
   static final String getAllBanks ="$paymentService/Bank/GetAll";
 
   //>>>>>>>>>>payment account<<<<<
-  static final String createPaymentAccount ="$paymentService/DriverPayment/Create";
-
+  static final String createPaymentAccount ="$paymentService/DriverPayment/CreateOrUpdateMyPaymentAccount";
   static final String getPaymentAccountDetails ="$paymentService/DriverPayment/GetMyPaymentAccountDetails";
 
   //>>>>>>>>>>driver<<<<<
@@ -73,6 +73,9 @@ class ApiUrls {
 
 
   static final String getMyTrips = "$tripService/Trip/GetMyTrips";
+
+
+  static final String updateDriver = "$tripService/Driver/Update";
 
 
 

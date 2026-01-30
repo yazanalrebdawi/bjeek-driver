@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:driver_app/src/features/vehicle/domain/entity/vehicle_draft_document.dart';
 import 'package:driver_app/src/features/vehicle/domain/use_case/vehicle_usecase.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_events.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/media_bloc/media_states.dart';
@@ -21,6 +22,7 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     on<GetFilteredDocuments>(_getFilteredDocs);
     on<GetRejectedDocuments>(_getRejectedDocs);
     on<AddRejectedDocsEvent>(_addRejectedDoc);
+    on<ResubmitDocsEvent>(_resubmitDocument);
 
     _restoreImages();
   }
@@ -30,12 +32,12 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
   final ImagePicker picker = ImagePicker();
 
   List<VehicleDocument> documentsList = [];
+  List<VehicleDraftDocument> documentsDraft = [];
 
   Map<VehicleDocumentType, File?> imageFiles = {};
   Map<VehicleDocumentType, String?> imageUrls = {};
 
   List<VehicleDocument> rejectedDocumentsList = [];
-
 
   ////---------------------Upload Image -------------------------
 
@@ -57,17 +59,11 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     UploadVehicleImageEvent event,
     Emitter<MediaStates> emit,
   ) async {
-    final file = await pickImage();
-    if (file == null) return;
-
-    imageFiles[event.type] = file;
-    emit(RefreshImagesState());
-
     emit(LoadingUploadImageState(event.type));
 
     final result = await vehicleUseCase.uploadImage(
-      file: file,
-      entityName: file.path.split('/').last,
+      file: event.file,
+      entityName: event.file.path.split('/').last,
     );
 
     result.fold(
@@ -89,7 +85,24 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
           ),
         );
 
+        rejectedDocumentsList.removeWhere((d) => d.documentType == event.type.index);
+
+        rejectedDocumentsList.add(
+          VehicleDocument(
+            documentUrl: media.path,
+            documentType: event.type.index,
+          ),
+        );
         emit(SuccessUploadImageState(type: event.type, url: media.path));
+
+        if(event.isRejectedImage==true && event.vehicleId!=null){
+         add(
+              ResubmitDocsEvent(
+                  vehicleId: event.vehicleId!,
+                  type: event.type.index,
+                  url: media.path
+              ));
+        }
       },
     );
   }
@@ -142,9 +155,9 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
   Future<void> _restoreImages() async {
     final draft = VehicleDraftService.current;
 
-    documentsList = List.from(draft.documents ?? []);
+    documentsDraft = List.from(draft.draftDocuments ?? []);
 
-    imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsList);
+    imageFiles = VehicleMapperHelper.mapDocumentsToImageFiles(documentsDraft);
 
     emit(ImagesDraftRestoredState());
   }
@@ -154,25 +167,6 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
     final newPath = '${dir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
     return image.copy(newPath);
-  }
-
-  void onUploadImage({required VehicleDocumentType type}) async {
-    final file = await pickImage();
-    if (file == null) return;
-
-    imageFiles[type] = file;
-
-    documentsList.removeWhere((d) => d.documentType == type.index);
-
-    documentsList.add(
-      VehicleDocument(documentUrl: file.path, documentType: type.index),
-    );
-
-    VehicleDraftService.update(
-      VehicleDraftService.current.copyWith(documents: documentsList),
-    );
-
-    emit(RefreshImagesState());
   }
 
   void _getFilteredDocs(
@@ -229,21 +223,94 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
         );
       },
       (list) {
-        rejectedDocumentsList=list.items;
+        rejectedDocumentsList = list.items;
         emit(SuccessGetRejectedDocsState());
       },
     );
   }
 
-  void _addRejectedDoc(AddRejectedDocsEvent event, Emitter<MediaStates> emit)async{
-    rejectedDocumentsList
-        .removeWhere((d) => d.documentType == event.newDoc.documentType);
+  Future<void> _resubmitDocument(
+    ResubmitDocsEvent event,
+    Emitter<MediaStates> emit,
+  ) async {
+    emit(LoadingResubmitDocsState());
+
+    final result = await vehicleUseCase.resubmitDocument(
+      documentType: event.type,
+      vehicleId: event.vehicleId,
+      documentUrl: event.url,
+    );
+
+    result.fold(
+      (error) {
+        emit(
+          ErrorResubmitDocsState(
+            message: NetworkExceptions.getErrorMessage(error),
+          ),
+        );
+      },
+      (document) {
+        emit(SuccessResubmitDocsState());
+
+        add(GetRejectedDocuments(vehicleId: event.vehicleId));
+      },
+    );
+  }
+
+  void onUploadImage({required VehicleDocumentType type}) async {
+    final file = await pickImage();
+    if (file == null) return;
+
+    imageFiles[type] = file;
+
+    documentsDraft.removeWhere((d) => d.documentType == type.index);
+
+    documentsDraft.add(
+      VehicleDraftDocument(localPath: file.path, documentType: type.index),
+    );
+
+    VehicleDraftService.update(
+      VehicleDraftService.current.copyWith(draftDocuments: documentsDraft),
+    );
+
+    emit(RefreshImagesState());
+  }
+
+  void onUploadRejectedImage({required VehicleDocumentType type,String ? vehicleId}) async {
+    final file = await pickImage();
+    if (file == null) return;
+
+    imageFiles[type] = file;
+
+    documentsDraft.removeWhere((d) => d.documentType == type.index);
+
+    documentsDraft.add(
+      VehicleDraftDocument(localPath: file.path, documentType: type.index),
+    );
+
+    VehicleDraftService.update(
+      VehicleDraftService.current.copyWith(draftDocuments: documentsDraft),
+    );
+
+    emit(RefreshImagesState());
+
+    add(UploadVehicleImageEvent(type: type, file: file,vehicleId: vehicleId, isRejectedImage: true));
+  }
+
+  void _addRejectedDoc(
+    AddRejectedDocsEvent event,
+    Emitter<MediaStates> emit,
+  ) async {
+    rejectedDocumentsList.removeWhere(
+      (d) => d.documentType == event.newDoc.documentType,
+    );
 
     rejectedDocumentsList.add(event.newDoc);
     emit(AddRejectedDocState());
   }
 
   void resetImages() {
+    documentsDraft.clear();
     documentsList.clear();
     imageFiles.clear();
     imageUrls.clear();
@@ -262,16 +329,11 @@ class MediaBloc extends Bloc<MediaEvents, MediaStates> {
 
   VehicleDocument? rejectedDocumentByType(VehicleDocumentType type) {
     try {
-      return rejectedDocumentsList
-          .firstWhere((d) => d.documentType == type.index);
+      return rejectedDocumentsList.firstWhere(
+        (d) => d.documentType == type.index,
+      );
     } catch (_) {
       return null;
     }
   }
-
-
-
-
 }
-
-

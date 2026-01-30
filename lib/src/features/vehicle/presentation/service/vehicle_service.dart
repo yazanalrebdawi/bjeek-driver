@@ -15,7 +15,7 @@ class VehicleDraftService {
     vehicleNumber: null,
     vinNumber: null,
     isTimaraNumber: null,
-    documents: [],
+    draftDocuments: [],
     vehicleManufacturerId: null
   );
 

@@ -60,4 +60,12 @@ class AppBorders {
       ),
     );
   }
+
+
+  static OutlineInputBorder withoutBorder() {
+    return  OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12.r),
+      borderSide: BorderSide.none,
+    );
+  }
 }

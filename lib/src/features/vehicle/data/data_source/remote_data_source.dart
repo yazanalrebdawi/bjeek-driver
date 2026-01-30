@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
-import 'package:driver_app/src/features/payment/data/models/bank_model.dart';
-import 'package:driver_app/src/features/payment/data/models/payment_account.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_manufacturer.dart';
 import 'package:driver_app/src/features/vehicle/data/models/vehicle_model.dart';
@@ -41,12 +39,19 @@ abstract class VehicleRemoteDataSource {
     required String entityName,
   });
 
-  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>>
+  getFilteredDocuments({
     required int documentState,
     required String vehicleId,
     required int pageSize,
     required int pageNumber,
     String? keyword,
+  });
+
+  Future<Either<NetworkExceptions, VehicleDocument>> resubmitDocument({
+    required int documentType,
+    required String vehicleId,
+    required String documentUrl,
   });
 
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver();
@@ -117,7 +122,7 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   }) async {
     final media = MediaOption(
       files: [file],
-      keys: ["file"],
+      key: "file",
       requestType: RequestType.POST,
     );
 
@@ -129,8 +134,7 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
           body: {"entityName": entityName},
         ),
       ),
-      fromJSon: (Map<String, dynamic> fromJSon) =>
-          MediaModel.fromJson(fromJSon),
+      fromJSon: (Map<String, dynamic> fromJSon) => MediaModel.fromJson(fromJSon),
     );
   }
 
@@ -141,7 +145,8 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   }) async {
     final media = MediaOption(
       files: files,
-      keys: files.asMap().keys.map((i) => 'files[$i]').toList(),
+      key: 'files',
+     // keys: files.asMap().keys.map((i) => 'files[$i]').toList(),
       requestType: RequestType.POST,
     );
 
@@ -160,7 +165,8 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
   }
 
   @override
-  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>> getFilteredDocuments({
+  Future<Either<NetworkExceptions, PaginatedList<VehicleDocument>>>
+  getFilteredDocuments({
     required int documentState,
     required String vehicleId,
     required int pageSize,
@@ -171,26 +177,40 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
       apiMethod: () => api.post(
         ApiRequest(
           url: ApiUrls.filterDocument,
-          body:
-            {
-              "pageNumber": pageNumber,
-              "pageSize": pageSize,
-              "filters": [
-                {
-                  "propertyName": "vehicleId",
-                  "operator": 0,
-                  "value": vehicleId
-                },
-                {
-                  "propertyName": "documentStatus",
-                  "operator": 0,
-                  "value": documentState
-                }
-              ]
-            }
+          body: {
+            "pageNumber": pageNumber,
+            "pageSize": pageSize,
+            "filters": [
+              {"propertyName": "vehicleId", "operator": 0, "value": vehicleId},
+              {
+                "propertyName": "documentStatus",
+                "operator": 0,
+                "value": documentState,
+              },
+            ],
+          },
         ),
       ),
       fromJson: (json) => VehicleDocument.fromJson(json),
+    );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, VehicleDocument>> resubmitDocument({
+    required int documentType,
+    required String vehicleId,
+    required String documentUrl,
+  }) async {
+    return await callManager.callFor<VehicleDocument>(
+      apiMethod: () => api.post(ApiRequest(
+          url: ApiUrls.resubmitDocument,
+          body: {
+            "vehicleId": vehicleId,
+            "documentType": documentType,
+            "documentUrl": documentUrl
+          }
+      )),
+      fromJSon: (json) => VehicleDocument.fromJson(json),
     );
   }
 }

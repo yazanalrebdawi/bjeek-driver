@@ -42,7 +42,7 @@ class DashedLine extends StatelessWidget {
 
   const DashedLine({
     super.key,
-    this.height = 34,
+    this.height = 55,
     this.width=2,
     this.color = const Color(0xFFBBBEC4),
   });

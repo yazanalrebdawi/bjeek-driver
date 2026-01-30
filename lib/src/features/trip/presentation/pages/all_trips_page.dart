@@ -31,11 +31,9 @@ class _AllTripPageState extends State<AllTripPage> {
       child: BlocConsumer<TripBloc, TripState>(
         listener: (context, state) {},
         builder: (context, state) {
-          List<TripModel> tripList = BlocProvider
-              .of<TripBloc>(
+          List<TripModel> tripList = BlocProvider.of<TripBloc>(
             context,
-          )
-              .tripsList;
+          ).tripsList;
           return Scaffold(
             backgroundColor: AppColors.backgroundColor,
             appBar: AppBar(
@@ -57,37 +55,38 @@ class _AllTripPageState extends State<AllTripPage> {
               title: Text("رحلاتي", style: AppTextStyles.getBoldStyle()),
             ),
             body: (state is LoadingGetMyTrips)
-                ? Expanded(child: Center(
-                child: CircularProgressIndicator(color: AppColors.primary500)))
-                : (state is ErrorGetMyTrips)
                 ? Expanded(
-              child: Center(
-                child: Text(
-                  state.message,
-                  style: AppTextStyles.getMediumStyle(),
-                ),
-              ),
-            )
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary500,
+                      ),
+                    ),
+                  )
+                : (state is ErrorGetMyTrips)
+                ? Center(
+                  child: Text(
+                    state.message,
+                    style: AppTextStyles.getMediumStyle(),
+                  ),
+                )
                 : (tripList.isEmpty)
                 ? Expanded(
-              child: Center(
-                child: Text(
-                  'لا يوجد رحلات',
-                  style: AppTextStyles.getMediumStyle(),
-                ),
-              ),
-            )
+                    child: Center(
+                      child: Text(
+                        'لا يوجد رحلات',
+                        style: AppTextStyles.getMediumStyle(),
+                      ),
+                    ),
+                  )
                 : ListView.separated(
-              padding: EdgeInsets.symmetric(
-                vertical: 20.h,
-                horizontal: 16.w,
-              ),
-              itemBuilder: (context, index) =>
-                  TripCard(tripModel: tripList[index]),
-              separatorBuilder: (context, index) =>
-                  SizedBox(height: 10.h),
-              itemCount: tripList.length,
-            ),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 20.h,
+                      horizontal: 16.w,
+                    ),
+                    itemBuilder: (context, index) => TripCard(tripModel: tripList[index]),
+                    separatorBuilder: (context, index) => SizedBox(height: 10.h),
+                    itemCount: tripList.length,
+                  ),
           );
         },
       ),

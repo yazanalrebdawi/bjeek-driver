@@ -1,6 +1,9 @@
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:driver_app/src/core/widgets/custom_cashed_image.dart';
+import 'package:driver_app/src/features/splash/presentation/bloc/app_bloc.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -22,12 +25,15 @@ class MainDrawer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildUserCard(),
-            _buildMenuItem(icon: AppIcons.carIcon, text: 'رحلاتي',tap: (){
+            _buildUserCard(context),
+            _buildMenuItem(icon: AppIcons.carIcon, text: 'رحلاتي',
+                tap: (){
                context.push(RoutesPath.allTripPage);
             }),
-            _buildMenuItem(icon: AppIcons.locationIcon, text: 'المواقع المحفوظة'),
-            _buildMenuItem(icon: AppIcons.giftIcon, text: 'العروض والمكافآت'),
+          _buildMenuItem(icon: AppIcons.carIcon, text: 'المركبات',
+              tap: (){
+                context.push(RoutesPath.driverVehiclesScreen);
+              }),
           Container(
             margin: EdgeInsetsGeometry.only(top: 10.h),
             height: 1.h,
@@ -45,56 +51,46 @@ class MainDrawer extends StatelessWidget {
   }
 }
 
-Widget _buildUserCard(){
-  return Row(
-    children: [
-      Container(
-        width: 56.w,
-        height: 56.h,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(24.r),
-          border: Border.all(
-            width: 4,
-            color: const Color(0xFFF1F5F9),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              offset: const Offset(0, 4),
-              blurRadius: 6,
-              spreadRadius: -4,
+Widget _buildUserCard(BuildContext context){
+  String name = AppBloc.get(context).driverModel?.fullName ?? '';
+  String imagePath= AppBloc.get(context).driverModel?.picturePath ?? '';
+  print(imagePath);
+  return GestureDetector(
+    onTap: (){
+      context.push(RoutesPath.driverProfile);
+    },
+    child: Row(
+      children: [
+        Container(
+          width: 56.w,
+          height: 56.h,
+          decoration: AppDecorations.profileImageDeco(),
+          child: CustomCashedImage(url: imagePath,errorIcon: Icon(CupertinoIcons.person,color: AppColors.medGray,),),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+                name,
+              style: AppTextStyles.getBoldStyle()
             ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.10),
-              offset: const Offset(0, 10),
-              blurRadius: 15,
-              spreadRadius: -3,
-            ),
+            /*Row(
+              children: [
+                Icon(Icons.star, color: Colors.amber, size: 16),
+                SizedBox(width: 4.w),
+                Text('4.9', style: AppTextStyles.getBoldStyle(
+                  fontSize: 14.sp,color: AppColors.secondary400
+                )
+                ),
+              ],
+            ),*/
           ],
         ),
-      ),
-      const SizedBox(width: 12),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'محمد',
-            style: AppTextStyles.getBoldStyle()
-          ),
-          Row(
-            children: [
-              Icon(Icons.star, color: Colors.amber, size: 16),
-              SizedBox(width: 4.w),
-              Text('4.9', style: AppTextStyles.getBoldStyle(
-                fontSize: 14.sp,color: AppColors.secondary400
-              )
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
+        Expanded(child: SizedBox()),
+        Image.asset(AppIcons.arrowIcon,height: 16.h,width: 16.w,),
+      ],
+    ),
   );
 }
 

@@ -1,6 +1,7 @@
 import 'dart:io';
 import '../../../../core/helpers/maps_helper.dart';
 import '../../data/models/vehicle_document.dart';
+import '../../domain/entity/vehicle_draft_document.dart';
 
 class VehicleMapperHelper {
   static int mapDriverStatusStringToInt(String status) {
@@ -34,15 +35,15 @@ class VehicleMapperHelper {
 
 
   static Map<VehicleDocumentType, File?> mapDocumentsToImageFiles(
-      List<VehicleDocument> documentsList,
+      List<VehicleDraftDocument> documentsList,
       ) {
     final Map<VehicleDocumentType, File?> imageFiles = {};
 
     for (final doc in documentsList) {
       final documentType = mapIntToDocumentType(doc.documentType);
 
-      imageFiles[documentType] = doc.documentUrl.isNotEmpty
-          ? File(doc.documentUrl)
+      imageFiles[documentType] = doc.localPath.isNotEmpty
+          ? File(doc.localPath)
           : null;
     }
 

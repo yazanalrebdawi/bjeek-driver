@@ -76,4 +76,18 @@ class AddRejectedDocState extends MediaStates {}
 
 
 
+//--------------------- Resubmit Document  ----------------
+
+class LoadingResubmitDocsState extends MediaStates {}
+
+class ErrorResubmitDocsState extends MediaStates {
+  final String message;
+  ErrorResubmitDocsState({ required this.message});
+}
+
+class SuccessResubmitDocsState extends MediaStates {}
+
+
+
+
 

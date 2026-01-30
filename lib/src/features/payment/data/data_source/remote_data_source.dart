@@ -56,8 +56,8 @@ class PaymentRemoteDataSourceImpl extends PaymentRemoteDataSource{
       apiMethod: () => api.post(
         ApiRequest(url: ApiUrls.createPaymentAccount, body: {
           'accountHolderName': model.accountHolderName,
-          'iban': model.iban,
-          'accountNumber': model.accountNumber,
+          if(model.iban!=null && model.iban!.isNotEmpty)'iban': model.iban,
+          if(model.accountNumber!=null && model.accountNumber!.isNotEmpty)'accountNumber': model.accountNumber,
           'bankId': model.bankId,
         }),
       ),

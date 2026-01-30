@@ -6,7 +6,8 @@ import 'package:flutter/material.dart';
 
 class CustomCashedImage extends StatelessWidget{
   String url;
-  CustomCashedImage({super.key,required this.url});
+  Icon ? errorIcon;
+  CustomCashedImage({super.key,required this.url,this.errorIcon});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class CustomCashedImage extends StatelessWidget{
      placeholder: (context, url) => const Center(
        child: CircularProgressIndicator(color: AppColors.primary500,),
      ),
-     errorWidget: (context, url, error) => const Icon(Icons.broken_image),
+     errorWidget: (context, url, error) => errorIcon ?? const Icon(Icons.broken_image),
    );
 
   }

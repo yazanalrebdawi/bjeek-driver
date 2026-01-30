@@ -3,11 +3,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart' show SizeExtension;
-import 'package:go_router/go_router.dart';
 import '../../../../core/dependency_injection/service_locator.dart';
 import '../../../../core/helpers/input_formater_helper.dart';
 import '../../../../core/helpers/toast_helper.dart';
-import '../../../../core/routes/routes_path.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/typography.dart';
 import '../../../../core/widgets/custom_drop_down.dart';
@@ -39,9 +37,9 @@ class BankInfoSection extends StatelessWidget {
           if (state is SuccessCreatePaymentAccount) {
 
           }
-         /* if (state is ErrorCreatePaymentAccount) {
-            ToastHelper.notificationToast(msg: state.message);
-          }*/
+          if (state is ErrorCreatePaymentAccount) {
+            ToastHelper.notificationToast(msg: "${state.message} الحساب البنكي : ");
+          }
         },
         builder: (context, state) {
           final paymentBloc = PaymentBloc.get(context);
@@ -83,7 +81,7 @@ class BankInfoSection extends StatelessWidget {
                   readOnly: vehicleBloc.isStepsLocked,
                   controller: paymentBloc.accountHolderNameController,
                   labelText: "account_holder_name".tr(),
-                  validator: (v) {},
+                  validator: (v) =>ValidatorManager.accountHolderName(v),
                 ),
 
                 SizedBox(height: 15.h),
@@ -91,9 +89,9 @@ class BankInfoSection extends StatelessWidget {
                 CustomTextFormField(
                   readOnly: vehicleBloc.isStepsLocked,
                   controller: paymentBloc.ibanNumberController,
-                  keyboardType: TextInputType.number,
+                  keyboardType: TextInputType.text,
                   hintText: "iban_number".tr(),
-                  inputFormater: [IbanTextInputFormatter()],
+                  inputFormater: [IbanInputFormatter()],
                   validator: (v) => ValidatorManager.ibanNumber(v),
                 ),
 
@@ -104,8 +102,8 @@ class BankInfoSection extends StatelessWidget {
                   controller: paymentBloc.accountNumberController,
                   keyboardType: TextInputType.number,
                   hintText: "account_number".tr(),
-                  inputFormater: [IbanTextInputFormatter()],
-                  validator: (v) => ValidatorManager.bankAccountNumber(v,allowNull: true),
+                  inputFormater: [BankAccountNumberFormatter()],
+                  validator: (v) => ValidatorManager.bankAccountNumber(v),
                 ),
 
                 SizedBox(height: 150.h),//220
@@ -120,7 +118,7 @@ class BankInfoSection extends StatelessWidget {
                           context: context,
                           confirm: () {
                            VehicleBloc.get(context).add(CreateVehicleEvent(MediaBloc.get(context).documentsList));
-                           PaymentBloc.get(context,).add(CreatePaymentAccountEvent());
+                           PaymentBloc.get(context).add(CreatePaymentAccountEvent());
                           },
                         );
                       }

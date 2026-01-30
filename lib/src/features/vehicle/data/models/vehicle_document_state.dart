@@ -22,10 +22,15 @@ class VehicleDocumentState {
   @JsonKey(name: 'vehicleStatus')
   final String? vehicleStatus;
 
+  @JsonKey(name: 'documentType')
+  final int documentType;
+
+
   VehicleDocumentState({
     required this.vehicleId,
     required this.driverId,
     required this.driverStatus,
+    required this.documentType,
     this.vehicleStatus,
     this.documentId,
     this.documentUrl,

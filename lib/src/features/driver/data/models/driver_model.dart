@@ -83,7 +83,92 @@ class DriverModel extends Model {
 
   @override
   Model fromJson(Map<String, dynamic> json) => fromJson(json);
+
+
+  DriverModel copyWith({
+    String? id,
+    String? fullName,
+    String? userId,
+    String? mobileNumber,
+    String? countryCode,
+    String? nationalId,
+    String? iqamaNumber,
+    String? passport,
+    int? status,
+    String? vehicleId,
+    String? vehicleNumber,
+    String? vehicleColor,
+    int? vehicleStatus,
+    int? vehicleYear,
+    String? vehicleIstimaraNumber,
+    String? vehicleManufacturerId,
+    String? vehicleManufacturer,
+    String? vehicleModelId,
+    String? vehicleModel,
+    String? vehicleTypeId,
+    String? vehicleType,
+    String? vinNumber,
+    String? defaultLanguageId,
+    String? picturePath,
+    String? cityId,
+    City? city,
+    String? licenseId,
+    DriverLicense? driverLicense,
+    String? safetyTrainingCertificateId,
+    SafetyTrainingCertificate? safetyTrainingCertificate,
+    String? backgroundCheckCertificateId,
+    BackgroundCheckCertificate? backgroundCheckCertificate,
+    DateTime? inspectorDate,
+  }) {
+    return DriverModel(
+      id: id ?? this.id,
+      fullName: fullName ?? this.fullName,
+      userId: userId ?? this.userId,
+      mobileNumber: mobileNumber ?? this.mobileNumber,
+      countryCode: countryCode ?? this.countryCode,
+      nationalId: nationalId ?? this.nationalId,
+      iqamaNumber: iqamaNumber ?? this.iqamaNumber,
+      passport: passport ?? this.passport,
+      status: status ?? this.status,
+      vehicleId: vehicleId ?? this.vehicleId,
+      vehicleNumber: vehicleNumber ?? this.vehicleNumber,
+      vehicleColor: vehicleColor ?? this.vehicleColor,
+      vehicleStatus: vehicleStatus ?? this.vehicleStatus,
+      vehicleYear: vehicleYear ?? this.vehicleYear,
+      vehicleIstimaraNumber:
+      vehicleIstimaraNumber ?? this.vehicleIstimaraNumber,
+      vehicleManufacturerId:
+      vehicleManufacturerId ?? this.vehicleManufacturerId,
+      vehicleManufacturer:
+      vehicleManufacturer ?? this.vehicleManufacturer,
+      vehicleModelId: vehicleModelId ?? this.vehicleModelId,
+      vehicleModel: vehicleModel ?? this.vehicleModel,
+      vehicleTypeId: vehicleTypeId ?? this.vehicleTypeId,
+      vehicleType: vehicleType ?? this.vehicleType,
+      vinNumber: vinNumber ?? this.vinNumber,
+      defaultLanguageId:
+      defaultLanguageId ?? this.defaultLanguageId,
+      picturePath: picturePath ?? this.picturePath,
+      cityId: cityId ?? this.cityId,
+      city: city ?? this.city,
+      licenseId: licenseId ?? this.licenseId,
+      driverLicense: driverLicense ?? this.driverLicense,
+      safetyTrainingCertificateId:
+      safetyTrainingCertificateId ?? this.safetyTrainingCertificateId,
+      safetyTrainingCertificate:
+      safetyTrainingCertificate ?? this.safetyTrainingCertificate,
+      backgroundCheckCertificateId:
+      backgroundCheckCertificateId ?? this.backgroundCheckCertificateId,
+      backgroundCheckCertificate:
+      backgroundCheckCertificate ?? this.backgroundCheckCertificate,
+      inspectorDate: inspectorDate ?? this.inspectorDate,
+    );
+  }
+
 }
+
+
+
 
 @JsonSerializable()
 class City {

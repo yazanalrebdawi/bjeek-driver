@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 
 import '../../../../../core/helpers/maps_helper.dart';
@@ -7,9 +9,12 @@ abstract class MediaEvents extends Equatable {}
 
 
 class UploadVehicleImageEvent extends MediaEvents {
+  final File file;
   final VehicleDocumentType type;
+  bool isRejectedImage;
+  String ? vehicleId;
 
-  UploadVehicleImageEvent({required this.type});
+  UploadVehicleImageEvent({required this.type,this.isRejectedImage = false,required this.file, this.vehicleId});
 
   @override
   List<Object?> get props => [];
@@ -62,6 +67,18 @@ class AddRejectedDocsEvent extends MediaEvents {
   AddRejectedDocsEvent({required this.newDoc});
 
   @override
-  List<Object?> get props => throw UnimplementedError();
+  List<Object?> get props => [];
+
+}
+
+class ResubmitDocsEvent extends MediaEvents {
+  final String vehicleId;
+  final int type;
+  final String url;
+
+  ResubmitDocsEvent({required this.vehicleId,required this.type,required this.url});
+
+  @override
+  List<Object?> get props => [];
 
 }

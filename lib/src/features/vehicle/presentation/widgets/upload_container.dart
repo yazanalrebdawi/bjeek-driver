@@ -80,7 +80,12 @@ class UploadRow extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () {
                         if (vehicleBloc.isStepsLocked) return;
-                        mediaBloc.onUploadImage(type: type);
+                        if(isRejected) {
+                          mediaBloc.onUploadRejectedImage(type: type,vehicleId: vehicleBloc.vehicle.vehicleId );
+                        }
+                        else {
+                          mediaBloc.onUploadImage(type: type);
+                        }
                         fieldState.didChange(previewImage);
                       },
                       child: Container(
@@ -123,8 +128,9 @@ class UploadRow extends StatelessWidget {
                   ),
                 ],
               ),
-              if (isRejected && rejectedDoc?.reason != null)
-                rejectContainer(text: rejectedDoc!.reason!),
+              SizedBox(height: 10.h,),
+              if (isRejected && rejectedDoc != null)
+                rejectContainer(text: rejectedDoc.reason ?? 'retry_upload'.tr()),
               if (fieldState.hasError)
                 Padding(
                   padding: EdgeInsets.only(top: 4.h),

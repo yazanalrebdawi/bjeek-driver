@@ -1,40 +1,42 @@
+import 'package:driver_app/src/features/vehicle/domain/entity/vehicle_draft_document.dart';
 import 'package:hive/hive.dart';
 
-import '../../data/models/vehicle_document.dart';
 
 part 'vehicle_entity.g.dart';
 
 @HiveType(typeId: 0)
 class VehicleEntity extends HiveObject {
   @HiveField(0)
-  final String ?vehicleModelId;
+   String ?vehicleModelId;
 
   @HiveField(1)
-  final String ?vehicleTypeId;
+   String ?vehicleTypeId;
 
   @HiveField(2)
-  final String ?year;
+   String ?year;
 
   @HiveField(3)
-  final String ?color;
+   String ?color;
 
   @HiveField(4)
-  final String ?vehicleNumber;
+   String ?vehicleNumber;
 
   @HiveField(5)
-  final String ?vinNumber;
+   String ?vinNumber;
 
   @HiveField(6)
-  final String ?isTimaraNumber;
+   String ?isTimaraNumber;
 
   @HiveField(7)
-  final List<VehicleDocument> ?documents;
+
+
+  List<VehicleDraftDocument>? draftDocuments;
 
   @HiveField(8)
-  final String ?vehicleManufacturerId;
+   String ?vehicleManufacturerId;
 
   @HiveField(9)
-  final String ? vehicleId;
+   String ? vehicleId;
 
 
   VehicleEntity({
@@ -45,9 +47,9 @@ class VehicleEntity extends HiveObject {
       this.vehicleNumber,
       this.vinNumber,
       this.isTimaraNumber,
-      this.documents,
+      this.draftDocuments,
       this.vehicleManufacturerId,
-    this.vehicleId
+      this.vehicleId
   });
 
   factory VehicleEntity.empty() => VehicleEntity(
@@ -59,7 +61,7 @@ class VehicleEntity extends HiveObject {
     vinNumber: null,
     isTimaraNumber: null,
     vehicleId: null,
-    documents: [],
+    draftDocuments: [],
   );
 }
 
@@ -75,7 +77,7 @@ extension VehicleEntityCopyWith on VehicleEntity {
     String? vinNumber,
     String? isTimaraNumber,
     String? vehicleId,
-    List<VehicleDocument>? documents,
+    List<VehicleDraftDocument>? draftDocuments,
   }) {
     return VehicleEntity(
       vehicleManufacturerId : vehicleManufacturerId ?? this.vehicleManufacturerId,
@@ -86,7 +88,7 @@ extension VehicleEntityCopyWith on VehicleEntity {
       vehicleNumber: vehicleNumber ?? this.vehicleNumber,
       vinNumber: vinNumber ?? this.vinNumber,
       isTimaraNumber: isTimaraNumber ?? this.isTimaraNumber,
-      documents: documents ?? this.documents,
+      draftDocuments: draftDocuments ?? this.draftDocuments,
       vehicleId: vehicleId ?? this.vehicleId
     );
   }

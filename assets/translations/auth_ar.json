@@ -24,6 +24,12 @@
   "document_type": "نوع الوثيقة",
   "document_number": "رقم الوثيقة",
 
+  "national_number": "رقم الهوية",
+
+
+
+
+
 
   "identity_type": ["الهوية","الإقامة","جواز السفر"]
 

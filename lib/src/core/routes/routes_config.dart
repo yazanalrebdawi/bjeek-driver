@@ -1,5 +1,6 @@
 import 'package:driver_app/src/features/auth/domain/entity/signup_entity.dart';
 import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart';
+import 'package:driver_app/src/features/driver/presentation/screen/driver_profile.dart';
 import 'package:driver_app/src/features/splash/presentation/pages/splash_screen.dart';
 import 'package:driver_app/src/features/trip/presentation/pages/all_trips_page.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
@@ -21,12 +22,14 @@ import '../../features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
 import '../../features/vehicle/presentation/bloc/vehicle_bloc/vehicle_events.dart';
 import '../../features/trip/presentation/pages/map_page.dart';
 import '../../features/trip/presentation/pages/payment_page.dart';
+import '../../features/vehicle/presentation/screens/my_vehicles.dart';
 import '../dependency_injection/service_locator.dart';
 
 class AppRoutes {
   AppRoutes._();
 
   static GoRouter configs = GoRouter(
+
     redirect: (BuildContext context, GoRouterState state) async {
       if (state.matchedLocation == RoutesPath.splashPage) {
         return null;
@@ -143,6 +146,12 @@ class AppRoutes {
               return AddVehicleInfoScreen(from: state.extra as String);
             },
           ),
+          GoRoute(
+            path: RoutesPath.driverVehiclesScreen,
+            builder: (BuildContext context, GoRouterState state) {
+            return DriverVehicles();
+            },
+          ),
         ],
       ),
 
@@ -150,6 +159,13 @@ class AppRoutes {
         path: RoutesPath.allTripPage,
         builder: (BuildContext context, GoRouterState state) {
           return const AllTripPage();
+        },
+      ),
+
+      GoRoute(
+        path: RoutesPath.driverProfile,
+        builder: (BuildContext context, GoRouterState state) {
+          return  DriverProfile();
         },
       ),
     ],

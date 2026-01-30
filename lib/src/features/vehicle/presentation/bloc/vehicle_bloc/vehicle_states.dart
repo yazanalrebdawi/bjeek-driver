@@ -1,3 +1,5 @@
+import 'package:driver_app/src/features/vehicle/data/models/vehicle_document.dart';
+
 import '../../../../../core/helpers/maps_helper.dart';
 import '../../../../payment/data/models/bank_model.dart';
 import '../../../data/models/create_vehicle_inspection.dart';
@@ -88,7 +90,7 @@ class VehicleInspectionRejectedState extends VehicleStates {
 
 
 class VehicleDocumentRejectedState extends VehicleStates {
-  final VehicleDocumentState document;
+  final VehicleDocument document;
   VehicleDocumentRejectedState(this.document);
 }
 

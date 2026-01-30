@@ -43,5 +43,13 @@ class VehicleUseCase {
     String? keyword,
   })=>vehicleRepository.getFilteredDocuments(documentState: documentState, vehicleId: vehicleId, pageSize: pageSize, pageNumber: pageNumber,keyword: keyword);
 
+  Future<Either<NetworkExceptions, VehicleDocument>> resubmitDocument({
+    required int documentType,
+    required String vehicleId,
+    required String documentUrl,
+  })=>vehicleRepository.resubmitDocument(documentType: documentType, vehicleId: vehicleId, documentUrl: documentUrl);
+
   Future<Either<NetworkExceptions, DriverModel>> getCurrentDriver()=>vehicleRepository.getCurrentDriver();
+
+
 }

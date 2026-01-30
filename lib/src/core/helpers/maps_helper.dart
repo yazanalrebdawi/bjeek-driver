@@ -16,6 +16,16 @@ class MapsHelper {
     7: 'Blocked',///
     8: 'PendingAddVehicle '
   };
+
+  Map<int,String> documentStatus =
+  {
+    0: "PendingVerification",
+    1: "Approved" ,
+    2: "Rejected",
+  };
+
+  // approved 3/4/5
+  // rejected 2
 }
 
 
@@ -29,6 +39,9 @@ enum VehicleDocumentType {
   insurance,        // 6
   istimara          // 7
 }
+
+
+
 
 
 
