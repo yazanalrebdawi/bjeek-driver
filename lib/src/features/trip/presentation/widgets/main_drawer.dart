@@ -31,7 +31,7 @@ class MainDrawer extends StatelessWidget {
                 tap: (){
                context.push(RoutesPath.allTripPage);
             }),
-          _buildMenuItem(icon: AppIcons.carIcon, text: 'المركبات',
+          _buildMenuItem(icon: AppIcons.carIcon, text: 'vehicles'.tr(),
               tap: (){
                 context.push(RoutesPath.driverVehiclesScreen);
               }),
