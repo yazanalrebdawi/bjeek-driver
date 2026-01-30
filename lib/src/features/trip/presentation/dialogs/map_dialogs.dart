@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:driver_app/src/core/theme/app_colors.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../data/models/trip_request_model.dart';
 import '../bloc/trip_bloc.dart';
 import '../widgets/trip_details_dialog.dart';
@@ -17,7 +18,7 @@ void showStatusSelectionDialog(BuildContext context) {
           children: [
             ListTile(
               leading: const Icon(Icons.check_circle, color: Color(0xFF259244)),
-              title: const Text('Go Online'),
+              title: Text('go_online'.tr()),
               onTap: () {
                 context.read<TripBloc>().add(GoOnlineEvent());
                 Navigator.pop(context);
@@ -28,7 +29,7 @@ void showStatusSelectionDialog(BuildContext context) {
                 Icons.pause_circle_filled,
                 color: Colors.orange,
               ),
-              title: const Text('Go On Break'),
+              title: Text('go_on_break'.tr()),
               onTap: () {
                 context.read<TripBloc>().add(GoOnBreakEvent());
                 Navigator.pop(context);
@@ -36,7 +37,7 @@ void showStatusSelectionDialog(BuildContext context) {
             ),
             ListTile(
               leading: const Icon(Icons.cancel, color: Colors.grey),
-              title: const Text('Go Offline'),
+              title: Text('go_offline'.tr()),
               onTap: () {
                 context.read<TripBloc>().add(GoOfflineEvent());
                 Navigator.pop(context);

@@ -1,0 +1,22 @@
+{
+  "connected_now": "Connected Now",
+  "offline": "Offline",
+  "on_break": "On Break",
+  "go_online": "Go Online",
+  "go_on_break": "Go On Break",
+  "go_offline": "Go Offline",
+  "menu_clicked": "Menu Clicked",
+  "profile_clicked": "Profile Clicked",
+  "arrive_to_user": "Arrive To User",
+  "request_accepted": "Request Accepted!",
+  "request_declined": "Request Declined",
+  "trip_cancelled": "Trip Cancelled",
+  "pending_verification": "Pending Verification",
+  "pending_resubmission": "Pending Resubmission",
+  "verified": "Verified",
+  "pending_activation": "Pending Activation",
+  "active": "Active",
+  "suspended": "Suspended",
+  "blocked": "Blocked",
+  "pending_add_vehicle": "Pending Add Vehicle"
+}

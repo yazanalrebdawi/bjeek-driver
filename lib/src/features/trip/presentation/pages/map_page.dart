@@ -22,6 +22,7 @@ import '../widgets/main_drawer.dart';
 import '../widgets/waiting_for_customer.dart';
 import '../widgets/trip_in_progress.dart';
 import 'package:driver_app/src/features/driver/data/models/driver_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MapPage extends StatefulWidget {
   final DriverModel? driverModel;
@@ -140,7 +141,7 @@ class _MapPageState extends State<MapPage> {
                       }
                       _clearMap();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Trip Cancelled')),
+                        SnackBar(content: Text('trip_cancelled'.tr())),
                       );
                     } else if (state is CurrentTripLoaded) {
                       printWarning(
@@ -174,8 +175,8 @@ class _MapPageState extends State<MapPage> {
                         SnackBar(
                           content: Text(
                             state.accepted
-                                ? "Request Accepted!"
-                                : "Request Declined",
+                                ? 'request_accepted'.tr()
+                                : 'request_declined'.tr(),
                           ),
                         ),
                       );
@@ -679,10 +680,10 @@ class _MapPageState extends State<MapPage> {
     bool isOnline = _isDriverOnline(state);
 
     String statusText = isOnline
-        ? "Connected Now"
+        ? 'connected_now'.tr()
         : isOnBreak
-        ? "On Break"
-        : "Offline";
+        ? 'on_break'.tr()
+        : 'offline'.tr();
 
     Color statusColor = isOnline
         ? const Color(0xFF259244)
@@ -760,7 +761,7 @@ class _MapPageState extends State<MapPage> {
         _buildCircleButton(Icons.person_outline, () {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(const SnackBar(content: Text("Profile Clicked")));
+          ).showSnackBar(SnackBar(content: Text('profile_clicked'.tr())));
         }),
       ],
     );
@@ -862,10 +863,10 @@ class _MapPageState extends State<MapPage> {
             );
           },
           borderRadius: BorderRadius.circular(12),
-          child: const Center(
+          child: Center(
             child: Text(
-              'ArriveToUser',
-              style: TextStyle(
+              'arrive_to_user'.tr(),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,

@@ -1,5 +1,6 @@
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -39,7 +40,7 @@ class WaitingForRequestsBottomSheet extends StatelessWidget {
               children: [
                 const Spacer(),
                 Text(
-                  'بانتظار الطلبات...',
+                  'waiting_for_orders'.tr(),
                   style: AppTextStyles.getBoldStyle(
                     fontSize: 24.sp,
                     color: AppColors.black,

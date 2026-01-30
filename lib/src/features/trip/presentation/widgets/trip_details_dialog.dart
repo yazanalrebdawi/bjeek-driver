@@ -6,6 +6,7 @@ import 'package:driver_app/src/core/widgets/elevated_buttons/custom_elevated_but
 import 'package:driver_app/src/features/trip/data/models/trip_request_model.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/location_card.dart';
 import 'package:driver_app/src/features/trip/presentation/widgets/expected_benefits.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -47,7 +48,7 @@ class TripDetailsBottomSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'قبول الطلب',
+                  'accept_request'.tr(),
                   style: AppTextStyles.getRegularStyle(
                     color: AppColors.white,
                     fontSize: 16.sp,

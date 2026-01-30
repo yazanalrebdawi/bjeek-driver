@@ -1,6 +1,7 @@
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -23,19 +24,19 @@ class MainDrawer extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildUserCard(),
-            _buildMenuItem(icon: AppIcons.carIcon, text: 'رحلاتي',tap: (){
-               context.push(RoutesPath.allTripPage);
+            _buildMenuItem(icon: AppIcons.carIcon, text: 'my_trips'.tr(), tap: () {
+              context.push(RoutesPath.allTripPage);
             }),
-            _buildMenuItem(icon: AppIcons.locationIcon, text: 'المواقع المحفوظة'),
-            _buildMenuItem(icon: AppIcons.giftIcon, text: 'العروض والمكافآت'),
+            _buildMenuItem(icon: AppIcons.locationIcon, text: 'saved_locations'.tr()),
+            _buildMenuItem(icon: AppIcons.giftIcon, text: 'offers_and_rewards'.tr()),
           Container(
             margin: EdgeInsetsGeometry.only(top: 10.h),
             height: 1.h,
             width: 286.w,
             color: AppColors.gray200,
           ),
-            _buildMenuItem(icon: AppIcons.headphonesIcon, text: 'الدعم الفني'),
-            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'الإعدادات'),
+            _buildMenuItem(icon: AppIcons.headphonesIcon, text: 'technical_support'.tr()),
+            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'settings'.tr()),
 
 
           ],
