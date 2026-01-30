@@ -14,8 +14,20 @@
   "accept_terms" : "By creating an account in the Bgeek app, you acknowledge and agree to the terms and conditions.",
 
   "otp_resend": "Resend code",
-  "otp_wait": "Didn't receive the code? Try again in {time}"
+  "otp_wait": "Didn't receive the code? Try again in {time}",
 
+  "login": "Login",
+  "phone_number": "Phone number*",
+  "full_name": "Full name*",
+  "city": "City*",
+  "confirm_otp": "Confirm account with verification code",
 
+  "otp_not_receive": "Didn't receive the verification code?",
+  "document_type": "Document type",
+  "document_number": "Document number",
+
+  "national_number": "National ID number",
+
+  "identity_type": ["National ID", "Residence Permit", "Passport"]
 
 }
