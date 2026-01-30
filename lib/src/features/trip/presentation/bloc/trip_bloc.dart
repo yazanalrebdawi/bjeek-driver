@@ -28,7 +28,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   StreamSubscription? _tripStatusUpdatedSubscription;
   
   String? _lastTripId;
-  /// Used when GetCurrentTrip returns no trip / error so we can re-emit the right state and clear loading.
   bool _lastKnownDriverOnline = false;
 
   TripStatusData _createTripStatusDataFromModel(TripModel tripModel) {
