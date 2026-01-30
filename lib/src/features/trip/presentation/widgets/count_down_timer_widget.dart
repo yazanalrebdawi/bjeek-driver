@@ -11,7 +11,7 @@ class DeliveryCountdown extends StatefulWidget {
 
   const DeliveryCountdown({
     super.key,
-    this.start = 10,
+    this.start = 60,
     required this.onFinished,
     this.onClose,
   });
