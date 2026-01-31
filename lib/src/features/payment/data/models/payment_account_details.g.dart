@@ -28,6 +28,7 @@ PaymentAccountDetailsModel _$PaymentAccountDetailsModelFromJson(
       documents: (json['documents'] as List<dynamic>?)
           ?.map((e) => PaymentDocumentModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      iban: json['iban'] as String?,
     );
 
 Map<String, dynamic> _$PaymentAccountDetailsModelToJson(
@@ -46,4 +47,5 @@ Map<String, dynamic> _$PaymentAccountDetailsModelToJson(
       'verifiedAt': instance.verifiedAt?.toIso8601String(),
       'verifiedByAdminId': instance.verifiedByAdminId,
       'documents': instance.documents?.map((e) => e.toJson()).toList(),
+      'iban': instance.iban,
     };

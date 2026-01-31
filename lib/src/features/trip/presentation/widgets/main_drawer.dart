@@ -60,7 +60,7 @@ class MainDrawer extends StatelessWidget {
                 context.push(RoutesPath.driverVehiclesScreen);
               },
             ),
-            Container(
+           /* Container(
               margin: EdgeInsetsGeometry.only(top: 10.h),
               height: 1.h,
               width: 286.w,
@@ -70,7 +70,7 @@ class MainDrawer extends StatelessWidget {
               icon: AppIcons.headphonesIcon,
               text: 'technical_support'.tr(),
             ),
-            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'settings'.tr()),
+            _buildMenuItem(icon: AppIcons.settingsIcon, text: 'settings'.tr()),*/
             _buildLanguageSwitcher(context),
             Spacer(),
             _logoutMenu()
@@ -104,7 +104,9 @@ Widget _buildUserCard(BuildContext context) {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(name, style: AppTextStyles.getBoldStyle()),
+            SizedBox(
+                width: 150.w,
+                child: Text(name, style: AppTextStyles.getBoldStyle(),overflow: TextOverflow.ellipsis,)),
             /*Row(
               children: [
                 Icon(Icons.star, color: Colors.amber, size: 16),

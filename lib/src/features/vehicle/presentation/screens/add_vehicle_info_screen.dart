@@ -69,10 +69,17 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
         }
         if(state is SuccessGetCurrentDriver && VehicleBloc.get(context).vehicle.vehicleId != null){
           if(VehicleBloc.get(context).driverStatus == 4 || VehicleBloc.get(context).driverStatus == 5){
+            MediaBloc.get(context).add(GetFilteredDocuments(documentState: -1, vehicleId: VehicleBloc.get(context).vehicle.vehicleId!));
+          }
+        }
+        if(state is SuccessGetCurrentDriver && VehicleBloc.get(context).vehicle.vehicleId != null){
+          if(VehicleBloc.get(context).driverStatus == 3){
             MediaBloc.get(context).add(GetFilteredDocuments(documentState: 1, vehicleId: VehicleBloc.get(context).vehicle.vehicleId!));
           }
         }
         if (state is VehicleDocumentApprovedState) {
+          MediaBloc.get(context).add(GetFilteredDocuments(documentState: 1, vehicleId: VehicleBloc.get(context).vehicle.vehicleId!));
+          MediaBloc.get(context).add(GetRejectedDocuments(vehicleId: VehicleBloc.get(context).vehicle.vehicleId!));
           ToastHelper.notificationToast(msg: 'approved_doc'.tr());
         }
         if (state is VehicleDocumentRejectedState) {

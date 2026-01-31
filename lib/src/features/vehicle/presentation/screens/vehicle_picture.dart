@@ -34,6 +34,9 @@ class VehiclePicture extends StatelessWidget {
         if (state is ErrorUploadImagesState) {
           ToastHelper.notificationToast(msg: state.message);
         }
+        if(state is SuccessResubmitDocsState){
+          vehicleBloc.add(GetCurrentDriverEvent());
+        }
       },
       builder: (context, state) {
         MediaBloc mediaBloc = MediaBloc.get(context);

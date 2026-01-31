@@ -172,6 +172,7 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
     required int pageSize,
     required int pageNumber,
     String? keyword,
+
   }) async {
     return await callManager.callForPaginatedList<VehicleDocument>(
       apiMethod: () => api.post(
@@ -182,7 +183,7 @@ class VehicleRemoteDataSourceImpl extends VehicleRemoteDataSource {
             "pageSize": pageSize,
             "filters": [
               {"propertyName": "vehicleId", "operator": 0, "value": vehicleId},
-              {
+              if(documentState!=-1){
                 "propertyName": "documentStatus",
                 "operator": 0,
                 "value": documentState,

@@ -71,7 +71,7 @@ class _DriverProfileState extends State<DriverProfile> {
           fullNameController.text =  bloc.driverModel?.fullName ?? '';
           phoneNumberController.text = removeSaudiCode(bloc.driverModel?.mobileNumber ?? '') ;
           documentNumController.text =  bloc.driverModel?.nationalId ?? '';
-          cityController =  bloc.driverModel?.cityId ?? '';
+          cityController =  bloc.driverModel?.cityId ;
 
           return Scaffold(
             appBar: AppBar(
@@ -144,7 +144,7 @@ class _DriverProfileState extends State<DriverProfile> {
                             CustomDropdown(
                               borderColor: AppColors.white,
                               outlineInputBorder: AppBorders.withoutBorder(),
-                             // currentValue: cityController,
+                              currentValue: cityController,
                               label: "city".tr(),
                               validator: (value) => ValidatorManager.requiredField(value, 'city'.tr()),
                               items: AuthBloc.get(context).citiesList,

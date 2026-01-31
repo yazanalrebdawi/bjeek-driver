@@ -75,7 +75,7 @@ class _AllTripPageState extends State<AllTripPage> {
                     child: Center(
                       child: Text(
                         'no_trips_found'.tr(),
-                        style: AppTextStyles.getMediumStyle(),
+                        style: AppTextStyles.getMediumStyle(color: Colors.black),
                       ),
                     ),
                   )

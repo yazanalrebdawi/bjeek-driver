@@ -68,7 +68,9 @@ class ErrorGetCurrentDriver extends VehicleStates {
   ErrorGetCurrentDriver(this.message);
 }
 
+class sign extends VehicleStates {
 
+}
 //----inception states
 
 class VehicleInspectionCreatedState extends VehicleStates {

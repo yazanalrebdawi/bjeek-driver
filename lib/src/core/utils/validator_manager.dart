@@ -230,13 +230,13 @@ class ValidatorManager {
     switch (type) {
       case "national_id":
         if (!AppRegex.saudiNationalId.hasMatch(value)) {
-          return "invalid_national_id".tr();
+          return "${"example".tr()}: 1234567890";
         }
         break;
 
       case "iqama_number":
         if (!AppRegex.saudiIqama.hasMatch(value)) {
-          return "invalid_iqama".tr();
+          return "${"example".tr()}: 2123456789";
         }
         break;
 
@@ -256,6 +256,10 @@ class ValidatorManager {
   /// ================= bank account holder name =================
 
   static String? accountHolderName(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return null; // OPTIONAL
+    }
+
     if (value == null || value.trim().isEmpty) {
       return 'validate_null'.tr(namedArgs: {"field": 'اسم صاحب الحساب'});
     }
