@@ -759,9 +759,7 @@ class _MapPageState extends State<MapPage> {
         const Spacer(),
 
         _buildCircleButton(Icons.person_outline, () {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('profile_clicked'.tr())));
+          context.push(RoutesPath.driverProfile);
         }),
       ],
     );
