@@ -18,5 +18,11 @@
   "active": "Active",
   "suspended": "Suspended",
   "blocked": "Blocked",
-  "pending_add_vehicle": "Pending Add Vehicle"
+  "pending_add_vehicle": "Pending Add Vehicle",
+  "driver_info": "Personal Information",
+  "save_changes": "Save Changes",
+  "updated_successfully": "Updated Successfully",
+  "language": "Language",
+  "arabic": "Arabic",
+  "english": "English"
 }

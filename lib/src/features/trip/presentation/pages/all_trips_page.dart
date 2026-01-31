@@ -1,6 +1,7 @@
 import 'package:driver_app/src/core/theme/app_colors.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_model.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -52,7 +53,7 @@ class _AllTripPageState extends State<AllTripPage> {
               shape: const Border(
                 bottom: BorderSide(color: AppColors.borderColor, width: 1),
               ),
-              title: Text("رحلاتي", style: AppTextStyles.getBoldStyle()),
+              title: Text('my_trips'.tr(), style: AppTextStyles.getBoldStyle()),
             ),
             body: (state is LoadingGetMyTrips)
                 ? Expanded(
@@ -73,7 +74,7 @@ class _AllTripPageState extends State<AllTripPage> {
                 ? Expanded(
                     child: Center(
                       child: Text(
-                        'لا يوجد رحلات',
+                        'no_trips_found'.tr(),
                         style: AppTextStyles.getMediumStyle(),
                       ),
                     ),

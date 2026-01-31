@@ -24,6 +24,8 @@ class NewSwiper extends StatefulWidget {
 class _NewSwiperState extends State<NewSwiper> {
   @override
   Widget build(BuildContext context) {
+    final isEnglish = context.locale.languageCode == 'en';
+
     return BlocProvider(
       create: (context) => SwiperBloc(),
       child: Builder(builder: (context) {
@@ -57,54 +59,63 @@ class _NewSwiperState extends State<NewSwiper> {
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               top: -4,
-              right: 265,
+              left: isEnglish ? 230 : null,
+              right: isEnglish ? null : 230,
               child: SizedBox(
                 height: 75,
                 width: 300,
-                child: _AnimatingArrows(type: SwiperType.horizontal),
+                child: _AnimatingArrows(
+                  type: SwiperType.horizontal,
+                  isRTL: !isEnglish,
+                ),
               ),
             ),
             BlocBuilder<SwiperBloc, SwiperState>(
               builder: (context, state) {
-                return GestureDetector(
-                  onPanStart: (details) {
-                    context.read<SwiperBloc>().add(
-                          RecordStartPosition(val: details.globalPosition.dx),
-                        );
-                  },
-                  onPanUpdate: (details) {
-                    context.read<SwiperBloc>().add(
-                          RecordUpdate(val: details.delta.dx),
-                        );
-                  },
-                  onPanEnd: (details) {
-                    context.read<SwiperBloc>().add(
-                          SwipeEnd(
-                            callback: widget.callback,
-                          ),
-                        );
-                  },
-                  child: Transform.translate(
-                    offset: Offset(
-                      state.current - 6,
-                      5,
-                    ),
-                    child: Container(
-                      height: 52,
-                      width: 52,
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
+                return Positioned(
+                  left: isEnglish ? 6 : null,
+                  right: isEnglish ? null : 6,
+                  top: 5,
+                  child: GestureDetector(
+                    onPanStart: (details) {
+                      context.read<SwiperBloc>().add(
+                            RecordStartPosition(val: details.globalPosition.dx),
+                          );
+                    },
+                    onPanUpdate: (details) {
+                      context.read<SwiperBloc>().add(
+                            RecordUpdate(val: details.delta.dx),
+                          );
+                    },
+                    onPanEnd: (details) {
+                      context.read<SwiperBloc>().add(
+                            SwipeEnd(
+                              callback: widget.callback,
+                            ),
+                          );
+                    },
+                    child: Transform.translate(
+                      offset: Offset(
+                        isEnglish ? state.current : state.current,
+                        0,
                       ),
-                      child: Center(
-                        child: Icon(
-                          Icons.arrow_forward,
-                          color: widget.isStart
-                              ? AppColors.primary500
-                              : const Color(0xffE42E67),
-                          size: 24,
+                      child: Container(
+                        height: 52,
+                        width: 52,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.arrow_forward,
+                            color: widget.isStart
+                                ? AppColors.primary500
+                                : const Color(0xffE42E67),
+                            size: 24,
+                          ),
                         ),
                       ),
                     ),
@@ -129,8 +140,12 @@ enum SwiperType {
 }
 
 class _AnimatingArrows extends StatefulWidget {
-  const _AnimatingArrows({required this.type});
+  const _AnimatingArrows({
+    required this.type,
+    this.isRTL = true,
+  });
   final SwiperType type;
+  final bool isRTL;
   @override
   State<_AnimatingArrows> createState() => __AnimatingArrowsState();
 }
@@ -190,6 +205,8 @@ class __AnimatingArrowsState extends State<_AnimatingArrows>
 
   @override
   Widget build(BuildContext context) {
+    final arrowDirection = widget.isRTL ? 1.0 : -1.0;
+
     return Stack(
       children: [
         Positioned(
@@ -198,12 +215,18 @@ class __AnimatingArrowsState extends State<_AnimatingArrows>
             animation: _controllerOne,
             builder: (context, child) => Transform.translate(
               offset: Offset(
-                  widget.type == SwiperType.horizontal ? _xOne.value : 0,
+                  widget.type == SwiperType.horizontal
+                      ? _xOne.value * arrowDirection
+                      : 0,
                   widget.type == SwiperType.vertical ? _xOne.value : 0),
               child: Transform.rotate(
-                angle: widget.type == SwiperType.horizontal ? 0 : math.pi / 2,
+                angle: widget.type == SwiperType.horizontal
+                    ? (widget.isRTL ? 0 : math.pi)
+                    : math.pi / 2,
                 child: Icon(
-                  Icons.arrow_forward_ios,
+                  !widget.isRTL
+                      ? Icons.arrow_back_ios
+                      : Icons.arrow_forward_ios,
                   size: 18,
                   color: Colors.white.withOpacity(_opacityOne.value),
                 ),
@@ -217,12 +240,18 @@ class __AnimatingArrowsState extends State<_AnimatingArrows>
             animation: _controllerTwo,
             builder: (context, child) => Transform.translate(
               offset: Offset(
-                  widget.type == SwiperType.horizontal ? _xTwo.value : 0,
+                  widget.type == SwiperType.horizontal
+                      ? _xTwo.value * arrowDirection
+                      : 0,
                   widget.type == SwiperType.vertical ? _xTwo.value : 0),
               child: Transform.rotate(
-                angle: widget.type == SwiperType.horizontal ? 0 : math.pi / 2,
+                angle: widget.type == SwiperType.horizontal
+                    ? (widget.isRTL ? 0 : math.pi)
+                    : math.pi / 2,
                 child: Icon(
-                  Icons.arrow_forward_ios,
+                  !widget.isRTL
+                      ? Icons.arrow_back_ios
+                      : Icons.arrow_forward_ios,
                   size: 18,
                   color: Colors.white.withOpacity(_opacityTwo.value),
                 ),
