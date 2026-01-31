@@ -36,7 +36,6 @@ class _MapPageState extends State<MapPage> {
   LatLng? _driverLatLng;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
 
-
   String? _currentTripId;
 
   static const CameraPosition _kDefaultPosition = CameraPosition(
@@ -50,9 +49,11 @@ class _MapPageState extends State<MapPage> {
     _initializeDriverLocation();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final bloc = di<TripBloc>();
-      bloc.add(SyncDriverStatusFromGetCurrentDriverEvent(
-        isOnline: widget.driverModel?.isOnline ?? false,
-      ));
+      bloc.add(
+        SyncDriverStatusFromGetCurrentDriverEvent(
+          isOnline: widget.driverModel?.isOnline ?? false,
+        ),
+      );
       bloc.add(const GetCurrentTripEvent());
     });
   }
@@ -210,7 +211,9 @@ class _MapPageState extends State<MapPage> {
                       _driverLocationSub?.cancel();
                       _driverLocationSub = null;
                       _zoomToDriverLocation();
-                      printBlue('MapPage: Driver is online - starting location updates');
+                      printBlue(
+                        'MapPage: Driver is online - starting location updates',
+                      );
                       final signalRService = di<SignalRService>();
                       signalRService.startLocationUpdates(tripId: null);
                     }
@@ -645,7 +648,9 @@ class _MapPageState extends State<MapPage> {
 
     if (isOnline && _currentTripId == null) {
       // Driver is online and not in a trip - ensure location updates are running
-      printBlue('MapPage: Driver is online - ensuring location updates are running');
+      printBlue(
+        'MapPage: Driver is online - ensuring location updates are running',
+      );
       signalRService.startLocationUpdates(tripId: null);
     }
   }

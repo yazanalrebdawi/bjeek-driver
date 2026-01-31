@@ -77,7 +77,6 @@ class ApiUrls {
 
   static final String updateDriver = "$tripService/Driver/Update";
 
-
-
+  static final String logout = "$appUrl/user-profile/logout-user";
 
 }

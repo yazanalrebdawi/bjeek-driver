@@ -79,4 +79,22 @@ class AuthRepositoryImpl extends AuthRepository {
   }) {
     return authRemoteDataSource.getAllCity(keyword: keyword);
   }
+
+  @override
+  Future<Either<NetworkExceptions, void>> logout() async {
+    try {
+      final response = await authRemoteDataSource.logout();
+      return response.fold(
+        (error) {
+          return Left(error);
+        },
+        (_) async {
+          await authLocalDataSource.clearToken();
+          return const Right(Unit);
+        },
+      );
+    } catch (e, stackTrace) {
+      return Left(NetworkExceptions.getException(e));
+    }
+  }
 }

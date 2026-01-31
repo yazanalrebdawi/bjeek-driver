@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:driver_app/src/core/routes/routes_path.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -162,13 +163,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
               24.sizedH,
               Text(
-                'يرجى تحصيل النقود من الراكب',
+                'collect_payment_from_passenger'.tr(),
                 style: AppTextStyles.getRegularStyle(
                   fontSize: FontSize.s18,
                   color: const Color(0xFF475569), // #475569
                 ).copyWith(height: 1.5555555555555556),
                 textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
               ),
               16.sizedH,
               // Price Display
@@ -185,8 +185,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       fontWeight: FontWeight.w800,
                       height: 1.1160001118977865,
                     ),
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(width: 4.w),
                   SvgPicture.asset(
@@ -208,12 +207,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
               Spacer(),
               Padding(
                 padding: AppPaddings.defaultScreen,
-                child: CustomElevatedButton(
+                  child: CustomElevatedButton(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'تأكيد إستلام المبلغ',
+                        'confirm_payment_received'.tr(),
                         style: AppTextStyles.getRegularStyle(
                           color: AppColors.white,
                           fontSize: 16.sp,

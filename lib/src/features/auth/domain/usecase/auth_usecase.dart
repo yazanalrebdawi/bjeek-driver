@@ -43,4 +43,6 @@ class AuthUseCase {
   Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
     String ? keyword,
   })=>authRepository.getAllCity();
+
+  Future<Either<NetworkExceptions, void>> logout() => authRepository.logout();
 }

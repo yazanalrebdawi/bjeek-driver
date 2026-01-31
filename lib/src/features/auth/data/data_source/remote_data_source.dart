@@ -36,6 +36,8 @@ abstract class AuthRemoteDataSource {
   Future<Either<NetworkExceptions, AuthModel>> refreshToken({
     required String refreshToken,
   });
+
+  Future<Either<NetworkExceptions, void>> logout();
 }
 
 class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
@@ -145,5 +147,22 @@ class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
       ),
       fromJSon: (Map<String, dynamic> fromJSon) => AuthModel.fromJson(fromJSon),
     );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, void>> logout() async {
+    try {
+      final response = await api.post(
+        ApiRequest(url: ApiUrls.logout),
+      );
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return const Right(unit);
+      } else {
+        final error = NetworkExceptions.handleResponse(response);
+        return Left(error);
+      }
+    } catch (e, stackTrace) {
+      return Left(NetworkExceptions.getException(e));
+    }
   }
 }

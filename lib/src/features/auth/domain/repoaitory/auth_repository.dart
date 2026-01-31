@@ -26,4 +26,6 @@ abstract class AuthRepository {
   Future<Either<NetworkExceptions, List<CityModel>>> getAllCity({
     String ? keyword,
   });
+
+  Future<Either<NetworkExceptions, void>> logout();
 }

@@ -21,5 +21,7 @@
   "driver": "السائق",
   "current_location": "الموقع الحالي",
   "choose_pickup_location": "اختر الموقع الحالي",
-  "choose_destination": "اختر الوجهة"
+  "choose_destination": "اختر الوجهة",
+  "collect_payment_from_passenger": "يرجى تحصيل النقود من الراكب",
+  "confirm_payment_received": "تأكيد إستلام المبلغ"
 }

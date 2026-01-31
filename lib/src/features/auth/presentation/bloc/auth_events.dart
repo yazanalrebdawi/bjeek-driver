@@ -56,3 +56,8 @@ class GetAllCityEvent extends AuthEvents{
   List<Object?> get props => [keyword];
 
 }
+
+class LogoutEvent extends AuthEvents {
+  @override
+  List<Object?> get props => [];
+}

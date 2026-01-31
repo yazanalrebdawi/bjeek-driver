@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
     on<SignUpEvent>(signUp);
     on<GetOtpEvent>(getOtp);
     on<GetAllCityEvent>(getAllCity);
+    on<LogoutEvent>(logout);
   }
 
   static AuthBloc get(context) => BlocProvider.of(context);
@@ -131,5 +132,33 @@ class AuthBloc extends Bloc<AuthEvents, AuthStates> {
       return match.group(0);
     }
     return null;
+  }
+
+  Future<void> logout(
+    LogoutEvent event,
+    Emitter<AuthStates> emit,
+  ) async {
+    emit(LoadingLogoutState());
+    try {
+      final result = await authUseCase.logout();
+      result.fold(
+        (failure) {
+          emit(
+            ErrorLogoutState(
+              message: NetworkExceptions.getErrorMessage(failure),
+            ),
+          );
+        },
+        (_) {
+          emit(SuccessLogoutState());
+        },
+      );
+    } catch (e, stackTrace) {
+      emit(
+        ErrorLogoutState(
+          message: 'حدث خطأ غير متوقع: $e',
+        ),
+      );
+    }
   }
 }

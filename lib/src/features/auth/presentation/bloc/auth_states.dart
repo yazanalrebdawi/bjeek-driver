@@ -85,3 +85,14 @@ class SuccessGetAllCityState extends AuthStates {
 
   SuccessGetAllCityState();
 }
+
+// -------------------- logout ----------------
+class LoadingLogoutState extends AuthStates {}
+
+class ErrorLogoutState extends AuthStates {
+  final String message;
+
+  ErrorLogoutState({required this.message});
+}
+
+class SuccessLogoutState extends AuthStates {}
