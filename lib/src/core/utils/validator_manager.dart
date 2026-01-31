@@ -257,7 +257,7 @@ class ValidatorManager {
 
   static String? accountHolderName(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'validate_null'.tr();
+      return 'validate_null'.tr(namedArgs: {"field": 'اسم صاحب الحساب'});
     }
 
     if (value.trim().length < 3 || value.trim().length > 150) {

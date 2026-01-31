@@ -67,5 +67,7 @@
   "Suspended": "Suspended",
   "Blocked": "Blocked",
   "retry_upload": "Re-upload this file",
-  "vehicles": "Vehicles"
+  "vehicles": "Vehicles",
+  "approved_doc": "all document have been approved"
+
 }

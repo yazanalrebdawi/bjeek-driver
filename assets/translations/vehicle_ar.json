@@ -66,5 +66,6 @@
   "Suspended": "معلق",
   "Blocked": "محظور",
   "retry_upload": "اعد رفع هذا الملف",
-  "vehicles": "المركبات"
+  "vehicles": "المركبات",
+  "approved_doc": "تمت الموافقة على جميع الوثائق"
 }

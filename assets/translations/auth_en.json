@@ -28,6 +28,7 @@
 
   "national_number": "National ID number",
 
-  "identity_type": ["National ID", "Residence Permit", "Passport"]
+  "identity_type": ["National ID", "Residence Permit", "Passport"],
+  "logout": "Logout"
 
 }

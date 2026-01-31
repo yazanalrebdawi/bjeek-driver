@@ -73,7 +73,7 @@ class _AddVehicleInfoScreenState extends State<AddVehicleInfoScreen> {
           }
         }
         if (state is VehicleDocumentApprovedState) {
-          ToastHelper.notificationToast(msg: 'تمت الموافقة على جميع الوثائق');
+          ToastHelper.notificationToast(msg: 'approved_doc'.tr());
         }
         if (state is VehicleDocumentRejectedState) {
          MediaBloc.get(context).add(AddRejectedDocsEvent(newDoc: state.document));

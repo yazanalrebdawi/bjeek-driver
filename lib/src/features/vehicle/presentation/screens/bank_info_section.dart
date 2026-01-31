@@ -37,15 +37,16 @@ class BankInfoSection extends StatelessWidget {
           if (state is SuccessCreatePaymentAccount) {
 
           }
-          if (state is ErrorCreatePaymentAccount) {
+         /* if (state is ErrorCreatePaymentAccount) {
             ToastHelper.notificationToast(msg: "${state.message} الحساب البنكي : ");
-          }
+          }*/
         },
         builder: (context, state) {
           final paymentBloc = PaymentBloc.get(context);
 
           return Form(
             key: formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -40,6 +40,7 @@ class VehiclePicture extends StatelessWidget {
         return SingleChildScrollView(
           child: Form(
             key: formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.start,

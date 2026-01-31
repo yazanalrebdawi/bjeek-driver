@@ -102,6 +102,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<ResetToOnlineEvent>(_onResetToOnline);
     on<GetCurrentTripEvent>(_onGetCurrentTrip);
     on<SyncDriverStatusFromGetCurrentDriverEvent>(_onSyncDriverStatusFromGetCurrentDriver);
+
+    on<GetMyTripsEvent>(_getMyTrips);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
