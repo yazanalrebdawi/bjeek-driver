@@ -9,5 +9,14 @@
   "the_number_must't_be_bigger_than": "The number must not be bigger than",
   "the_number_must_be_bigger_than": "The number must be bigger than",
   "saudi_phone_required": "Phone number is required",
-  "saudi_phone_invalid": "Invalid Saudi phone number"
+  "saudi_phone_invalid": "Invalid Saudi phone number",
+  "conditions_must_accept": "You must accept the terms and conditions",
+  "invalid_national_id": "Invalid national ID number",
+  "invalid_iqama": "Invalid iqama number",
+  "invalid_passport": "Invalid passport number",
+  "select_document_type": "Please select document type",
+  "required_field": "This field is required",
+  "iban_required": "IBAN number is required",
+  "invalid_iban": "Invalid IBAN number",
+  "invalid_bank_account_number": "Invalid bank account number"
 }

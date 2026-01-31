@@ -91,8 +91,8 @@ class AppDecorations {
   static BoxDecoration drawerDecoration = BoxDecoration(
     color: AppColors.white,
     borderRadius: BorderRadius.only(
-      topLeft: Radius.circular(32.r),
-      bottomLeft: Radius.circular(32.r),
+      topRight: Radius.circular(32.r),
+      bottomRight: Radius.circular(32.r),
     ),
     border: Border.fromBorderSide(
       BorderSide(color: AppColors.borderColor, width: 1),

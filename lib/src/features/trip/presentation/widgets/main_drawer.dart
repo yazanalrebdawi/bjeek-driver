@@ -3,6 +3,7 @@ import 'package:driver_app/src/core/theme/app_decorations.dart';
 import 'package:driver_app/src/core/theme/typography.dart';
 import 'package:driver_app/src/core/widgets/custom_cashed_image.dart';
 import 'package:driver_app/src/features/splash/presentation/bloc/app_bloc.dart';
+import 'package:driver_app/src/features/driver/presentation/widget/custom_switcher.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -16,12 +17,24 @@ class MainDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRTL = context.locale.languageCode == 'ar';
     return Drawer(
       width: 318,
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: Container(
-        decoration: AppDecorations.drawerDecoration,
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.only(
+            topLeft: isRTL ? Radius.circular(32.r) : Radius.zero,
+            bottomLeft: isRTL ? Radius.circular(32.r) : Radius.zero,
+            topRight: isRTL ? Radius.zero : Radius.circular(32.r),
+            bottomRight: isRTL ? Radius.zero : Radius.circular(32.r),
+          ),
+          border: Border.fromBorderSide(
+            BorderSide(color: AppColors.borderColor, width: 1),
+          ),
+        ),
         padding: EdgeInsets.fromLTRB(16.w, 56.h, 16.w, 56.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,6 +56,7 @@ class MainDrawer extends StatelessWidget {
           ),
             _buildMenuItem(icon: AppIcons.headphonesIcon, text: 'technical_support'.tr()),
             _buildMenuItem(icon: AppIcons.settingsIcon, text: 'settings'.tr()),
+            _buildLanguageSwitcher(context),
 
 
           ],
@@ -119,6 +133,60 @@ Widget _buildMenuItem({required String icon, required String text,void Function(
           Image.asset(AppIcons.arrowIcon,height: 16.h,width: 16.w,),
         ],
       ),
+    ),
+  );
+}
+
+Widget _buildLanguageSwitcher(BuildContext context) {
+  final isEnglish = context.locale.languageCode == 'en';
+  
+  return Container(
+    width: 286.w,
+    height: 72.h,
+    margin: EdgeInsets.only(top: 5.h),
+    child: Row(
+      children: [
+        Container(
+          clipBehavior: Clip.hardEdge,
+          padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 8.w),
+          height: 40.h,
+          width: 40.w,
+          decoration: AppDecorations.circleDecoration(),
+          child: Icon(
+            Icons.language,
+            size: 20.sp,
+            color: AppColors.darkGray,
+          ),
+        ),
+        SizedBox(width: 16.w),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'language'.tr(),
+              style: AppTextStyles.getRegularStyle(color: AppColors.darkGray),
+            ),
+            SizedBox(height: 2.h),
+            Text(
+              isEnglish ? 'english'.tr() : 'arabic'.tr(),
+              style: AppTextStyles.getRegularStyle(
+                color: AppColors.medGray,
+                fontSize: 12.sp,
+              ),
+            ),
+          ],
+        ),
+        Spacer(),
+        CustomSwitch(
+          value: isEnglish,
+          onChanged: (value) {
+            context.setLocale(
+              value ? const Locale('en', 'US') : const Locale('ar'),
+            );
+          },
+        ),
+      ],
     ),
   );
 }

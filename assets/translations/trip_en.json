@@ -23,5 +23,6 @@
   "choose_pickup_location": "Choose pickup location",
   "choose_destination": "Choose destination",
   "collect_payment_from_passenger": "Please collect the money from the passenger",
-  "confirm_payment_received": "Confirm payment received"
+  "confirm_payment_received": "Confirm payment received",
+  "no_trips_found": "No trips found"
 }
