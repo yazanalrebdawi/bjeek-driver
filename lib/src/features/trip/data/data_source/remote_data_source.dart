@@ -3,12 +3,12 @@ import 'package:driver_app/src/core/domain/api/api_urls.dart';
 import 'package:network/network/api/api.dart';
 import 'package:network/network/api/api_call_manager.dart';
 import 'package:network/network/api/paginated_api_response.dart';
-import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network/api/response_and_requests/api_request.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../../../core/utils/prints.dart';
 import '../models/accept_request_model.dart';
 import '../models/trip_model.dart';
+import '../models/trip_details_model.dart';
 
 abstract class TripRemoteDataSource {
   Future<Either<NetworkExceptions, Unit>> arriveAtPickupPoint({
@@ -44,6 +44,10 @@ abstract class TripRemoteDataSource {
     String? keyword,
     int? pageNumber,
     int? pageSize,
+  });
+
+  Future<Either<NetworkExceptions, TripDetailsModel>> getTripDetails({
+    required String id,
   });
 }
 
@@ -185,15 +189,15 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
   @override
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() async {
     try {
-      final response = await api.get(
-        ApiRequest(
-          url: ApiUrls.getCurrentTrip,
-        ),
-      );
+      final response = await api.get(ApiRequest(url: ApiUrls.getCurrentTrip));
 
-      printBlue('🔄 GetCurrentTrip response - success: ${response.success}, statusCode: ${response.statusCode}');
+      printBlue(
+        '🔄 GetCurrentTrip response - success: ${response.success}, statusCode: ${response.statusCode}',
+      );
       printBlue('🔄 GetCurrentTrip response - result: ${response.result}');
-      printBlue('🔄 GetCurrentTrip response - result type: ${response.result.runtimeType}');
+      printBlue(
+        '🔄 GetCurrentTrip response - result type: ${response.result.runtimeType}',
+      );
 
       if (response.success == true) {
         if (response.result == null) {
@@ -210,7 +214,9 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
         }
 
         if (response.result is! Map) {
-          printBlue('ℹ️ No active trip found - result is not a Map, type: ${response.result.runtimeType}');
+          printBlue(
+            'ℹ️ No active trip found - result is not a Map, type: ${response.result.runtimeType}',
+          );
           return const Right(null);
         }
 
@@ -225,14 +231,15 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
           final resultMapStringDynamic = Map<String, dynamic>.from(resultMap);
 
           if (resultMapStringDynamic.values.every((v) => v == null)) {
-            printBlue('ℹ️ No active trip found - result map contains only null values');
+            printBlue(
+              'ℹ️ No active trip found - result map contains only null values',
+            );
             return const Right(null);
           }
-          if(response.result != null){
-
-          final trip = TripModel.fromJson(response.result);
-          printGreen('✅ Active trip found: ${trip.id}');
-          return Right(trip);
+          if (response.result != null) {
+            final trip = TripModel.fromJson(response.result);
+            printGreen('✅ Active trip found: ${trip.id}');
+            return Right(trip);
           }
           return const Right(null);
         } catch (parseError, stackTrace) {
@@ -242,7 +249,9 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
         }
       } else {
         if (response.statusCode == 404 || response.statusCode == 204) {
-          printBlue('ℹ️ No active trip found - status code: ${response.statusCode}');
+          printBlue(
+            'ℹ️ No active trip found - status code: ${response.statusCode}',
+          );
           return const Right(null);
         }
         printRed('❌ Error response: ${response.statusCode}');
@@ -270,19 +279,82 @@ class TripRemoteDataSourceImpl extends TripRemoteDataSource {
     int? pageNumber,
     int? pageSize,
   }) async {
-
     return await callManager.callForPaginatedList<TripModel>(
       apiMethod: () => api.get(
         ApiRequest(
           url: ApiUrls.getMyTrips,
           params: {
-            if(keyword!=null)'Keyword': keyword,
-            if(pageNumber!=null)'PageNumber': pageNumber,
-            if(pageSize!=null)'PageSize': pageSize,
+            if (keyword != null) 'Keyword': keyword,
+            if (pageNumber != null) 'PageNumber': pageNumber,
+            if (pageSize != null) 'PageSize': pageSize,
           },
         ),
       ),
       fromJson: (json) => TripModel.fromJson(json),
     );
+  }
+
+  @override
+  Future<Either<NetworkExceptions, TripDetailsModel>> getTripDetails({
+    required String id,
+  }) async {
+    try {
+      final response = await api.get(
+        ApiRequest(url: ApiUrls.getTripDetails, params: {'Id': id}),
+      );
+
+      printBlue(
+        '🔄 GetTripDetails response - success: ${response.success}, statusCode: ${response.statusCode}',
+      );
+      printBlue('🔄 GetTripDetails response - result: ${response.result}');
+      printBlue(
+        '🔄 GetTripDetails response - result type: ${response.result.runtimeType}',
+      );
+
+      if (response.success == true) {
+        if (response.result == null) {
+          printRed('❌ Trip details not found - result is null');
+          return Left(NetworkExceptions.notFound('Trip details not found'));
+        }
+
+        if (response.result is! Map) {
+          printRed(
+            '❌ Trip details response is not a Map, type: ${response.result.runtimeType}',
+          );
+          return Left(
+            NetworkExceptions.notFound('Invalid trip details response'),
+          );
+        }
+
+        final resultMap = response.result as Map;
+
+        if (resultMap.isEmpty) {
+          printRed('❌ Trip details response is empty');
+          return Left(NetworkExceptions.notFound('Trip details not found'));
+        }
+
+        try {
+          final resultMapStringDynamic = Map<String, dynamic>.from(resultMap);
+          final tripDetails = TripDetailsModel.fromJson(resultMapStringDynamic);
+          printGreen('✅ Trip details loaded: ${tripDetails.id}');
+          return Right(tripDetails);
+        } catch (parseError, stackTrace) {
+          printRed('❌ Error parsing trip details model: $parseError');
+          printRed('❌ Stack trace: $stackTrace');
+          return Left(NetworkExceptions.getException(parseError));
+        }
+      } else {
+        if (response.statusCode == 404) {
+          printRed('❌ Trip details not found - status code: 404');
+          return Left(NetworkExceptions.notFound('Trip details not found'));
+        }
+        printRed('❌ Error response: ${response.statusCode}');
+        return Left(NetworkExceptions.handleResponse(response));
+      }
+    } catch (error, stackTrace) {
+      printRed('❌ Exception in getTripDetails: $error');
+      printRed('❌ Stack trace: $stackTrace');
+      return Left(NetworkExceptions.getException(error));
+    }
   }
 }

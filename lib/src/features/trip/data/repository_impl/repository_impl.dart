@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:driver_app/src/features/trip/data/models/trip_model.dart';
+import 'package:driver_app/src/features/trip/data/models/trip_details_model.dart';
 import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../../domain/repository.dart';
@@ -77,4 +78,9 @@ class TripRepositoryImpl extends TripRepository{
   Future<Either<NetworkExceptions, TripModel?>> getCurrentTrip() async {
     return await tripRemoteDataSource.getCurrentTrip();
   }
+
+  @override
+  Future<Either<NetworkExceptions, TripDetailsModel>> getTripDetails({
+    required String id,
+  }) async => await tripRemoteDataSource.getTripDetails(id: id);
 }

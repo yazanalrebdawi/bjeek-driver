@@ -129,3 +129,12 @@ class GetMyTripsEvent extends TripEvent {
   @override
   List<Object?> get props => [];
 }
+
+class GetTripDetailsEvent extends TripEvent {
+  final String tripId;
+
+  const GetTripDetailsEvent({required this.tripId});
+
+  @override
+  List<Object?> get props => [tripId];
+}

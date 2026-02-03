@@ -1,10 +1,23 @@
+import 'package:easy_localization/easy_localization.dart';
+
 class MapsHelper {
 
+  /// Returns document type map with translation keys
+  /// Use getTranslatedMap() to get translated values
   static Map<String, String> map = {
-    "national_id": "الهوية",
-    "iqama_number": "الإقامة",
-    "passport": "جواز السفر",
+    "national_id": "national_id",
+    "iqama_number": "iqama_number",
+    "passport": "passport",
   };
+
+  /// Returns document type map with translated values
+  static Map<String, String> getTranslatedMap() {
+    return {
+      "national_id": "national_id".tr(),
+      "iqama_number": "iqama_number".tr(),
+      "passport": "passport".tr(),
+    };
+  }
 
   /// Translation keys for driver status. Use with .tr() e.g. MapsHelper.driverStatusKey(status).tr()
   static final Map<int, String> driverStatusMap = {

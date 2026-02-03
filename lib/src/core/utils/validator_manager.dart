@@ -1,9 +1,5 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:network/extensions/string_extension.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:network/extensions/string_extension.dart';
 
@@ -39,7 +35,7 @@ class ValidatorManager {
       return 'validate_null'.tr();
     }
     if (password != confirmPassword) {
-      return 'enter identical values'.tr();
+      return 'enter_identical_values'.tr();
     }
     return null;
   }
@@ -206,7 +202,6 @@ class ValidatorManager {
     return null;
   }
 
-
   /// ================= BANK ACCOUNT NUMBER =================
   static String? bankAccountNumber(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -219,7 +214,6 @@ class ValidatorManager {
 
     return null;
   }
-
 
   /// ================= KSA =================
   static String? documentNumberKSA(String? value, String? type) {
@@ -260,10 +254,6 @@ class ValidatorManager {
       return null; // OPTIONAL
     }
 
-    if (value == null || value.trim().isEmpty) {
-      return 'validate_null'.tr(namedArgs: {"field": 'اسم صاحب الحساب'});
-    }
-
     if (value.trim().length < 3 || value.trim().length > 150) {
       return 'name_length_invalid'.tr(); // ضيفها بالترجمة
     }
@@ -274,7 +264,6 @@ class ValidatorManager {
 
     return null;
   }
-
 
   static String? notBiggerThan(
     String? value,

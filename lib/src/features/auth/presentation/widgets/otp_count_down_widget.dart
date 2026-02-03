@@ -61,11 +61,16 @@ class _OtpCountdownTimerState extends State<OtpCountdownTimer> {
   Widget build(BuildContext context) {
     final canResend = _remainingSeconds == 0;
 
-    return Row(
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('otp_not_receive'.tr(),
+        Flexible(
+          child: Text(
+            'otp_not_receive'.tr(),
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.getRegularStyle()),
+            style: AppTextStyles.getRegularStyle(),
+          ),
+        ),
         TextButton(
           onPressed: canResend
               ? () {
@@ -73,14 +78,19 @@ class _OtpCountdownTimerState extends State<OtpCountdownTimer> {
                   _startTimer();
                 }
               : null,
-          child:
-          Text(
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.zero,
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(
             canResend
                 ? 'otp_resend'.tr()
                 : 'otp_wait'.tr(
                     namedArgs: {'time': _formatTime(_remainingSeconds)},
                   ),
-              style: AppTextStyles.getRegularStyle(color: AppColors.primary500)
+            style: AppTextStyles.getRegularStyle(color: AppColors.primary500),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],

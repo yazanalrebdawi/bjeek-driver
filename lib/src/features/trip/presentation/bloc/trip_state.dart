@@ -117,3 +117,24 @@ class ErrorGetMyTrips extends TripState {
 
   ErrorGetMyTrips(this.message);
 }
+
+/// ===== Get Trip Details =====
+class LoadingGetTripDetails extends TripState {}
+
+class SuccessGetTripDetails extends TripState {
+  final TripDetailsModel tripDetails;
+
+  SuccessGetTripDetails(this.tripDetails);
+
+  @override
+  List<Object?> get props => [tripDetails];
+}
+
+class ErrorGetTripDetails extends TripState {
+  final String message;
+
+  ErrorGetTripDetails(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

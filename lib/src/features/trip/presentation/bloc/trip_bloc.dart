@@ -10,6 +10,7 @@ import '../../data/models/trip_request_model.dart';
 import '../../data/models/trip_payment_data.dart';
 import '../../data/models/trip_status_data.dart';
 import '../../data/models/trip_model.dart';
+import '../../data/models/trip_details_model.dart';
 import '../../domain/usecase.dart';
 import '../../../../core/services/location_service/location_service.dart';
 import '../service/signalr_service.dart';
@@ -104,6 +105,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<SyncDriverStatusFromGetCurrentDriverEvent>(_onSyncDriverStatusFromGetCurrentDriver);
 
     on<GetMyTripsEvent>(_getMyTrips);
+    on<GetTripDetailsEvent>(_getTripDetails);
   }
 
   Future<void> _onGoOnline(GoOnlineEvent event, Emitter<TripState> emit) async {
@@ -456,6 +458,29 @@ class TripBloc extends Bloc<TripEvent, TripState> {
           (trips) {
         tripsList = trips.items;
         emit(SuccessGetMyTrips(trips));
+      },
+    );
+  }
+
+  /// ===== Get Trip Details =====
+  Future<void> _getTripDetails(
+    GetTripDetailsEvent event,
+    Emitter<TripState> emit,
+  ) async {
+    emit(LoadingGetTripDetails());
+
+    final result = await tripUseCase.getTripDetails(id: event.tripId);
+
+    result.fold(
+      (error) {
+        emit(
+          ErrorGetTripDetails(
+            NetworkExceptions.getErrorMessage(error),
+          ),
+        );
+      },
+      (tripDetails) {
+        emit(SuccessGetTripDetails(tripDetails));
       },
     );
   }

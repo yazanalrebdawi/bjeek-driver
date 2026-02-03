@@ -73,6 +73,7 @@ class ApiUrls {
 
 
   static final String getMyTrips = "$tripService/Trip/GetMyTrips";
+  static final String getTripDetails = "$tripService/Trip/Get";
 
 
   static final String updateDriver = "$tripService/Driver/Update";

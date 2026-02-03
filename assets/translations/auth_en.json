@@ -29,6 +29,9 @@
   "national_number": "National ID number",
 
   "identity_type": ["National ID", "Residence Permit", "Passport"],
+  "national_id": "National ID",
+  "iqama_number": "Residence Permit",
+  "passport": "Passport",
   "logout": "Logout"
 
 }

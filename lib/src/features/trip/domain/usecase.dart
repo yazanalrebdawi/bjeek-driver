@@ -4,6 +4,7 @@ import 'package:network/network/api/paginated_api_response.dart';
 import 'package:network/network_exception/network_exceptions.dart';
 import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
+import '../data/models/trip_details_model.dart';
 
 class TripUseCase{
 
@@ -55,4 +56,8 @@ class TripUseCase{
     int? pageNumber,
     int? pageSize,
   })=>tripRepository.getMyTrips(keyword: keyword,pageNumber: pageNumber,pageSize: pageSize);
+
+  Future<Either<NetworkExceptions, TripDetailsModel>> getTripDetails({
+    required String id,
+  }) => tripRepository.getTripDetails(id: id);
 }

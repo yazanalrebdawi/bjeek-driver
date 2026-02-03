@@ -49,7 +49,9 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
       final token = await authLocalDataSource.getAccessToken();
 
       if (token == null || token.isEmpty) {
-        printBlue('BjeekApp: No auth token found, SignalR will be initialized when user goes online');
+        printBlue(
+          'BjeekApp: No auth token found, SignalR will be initialized when user goes online',
+        );
         return;
       }
 
@@ -80,7 +82,9 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         _ensureSignalRConnected();
         break;
       case AppLifecycleState.paused:
-        printBlue('BjeekApp: App paused - SignalR will stay connected in background');
+        printBlue(
+          'BjeekApp: App paused - SignalR will stay connected in background',
+        );
         break;
       case AppLifecycleState.inactive:
         printBlue('BjeekApp: App inactive - SignalR connection maintained');
@@ -110,33 +114,40 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return  MultiBlocProvider(
+    return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => AppBloc(vehicleUseCase: di<VehicleUseCase>(),driverUsecase: di<DriverUsecase>()))
+        BlocProvider(
+          create: (context) => AppBloc(
+            vehicleUseCase: di<VehicleUseCase>(),
+            driverUsecase: di<DriverUsecase>(),
+          ),
+        ),
       ],
       child: EasyLocalization(
         startLocale: Locale('ar'),
-        supportedLocales: [Locale('en', 'US'),Locale('ar')],
+        supportedLocales: [Locale('en', 'US'), Locale('ar')],
         path: 'assets/translations',
         fallbackLocale: Locale('ar'),
         assetLoader: TranslationAssetLoader(),
         child: ScreenUtilInit(
-            designSize: const Size(390, 911),
-            minTextAdapt: true,
-            splitScreenMode: true,
-            child: Builder(
-                builder: (context) {
-                  return MaterialApp.router(
-                    builder: BotToastInit(),
-                    theme:   AppTheme.lightTheme(),
-                    debugShowCheckedModeBanner: false,
-                    title: 'Bjeek App',
-                    routerConfig: AppRoutes.configs,
-                    localizationsDelegates: context.localizationDelegates,
-                    supportedLocales: context.supportedLocales,
-                    locale: context.locale,
-                  );
-                })),
+          designSize: const Size(390, 911),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          child: Builder(
+            builder: (context) {
+              return MaterialApp.router(
+                builder: BotToastInit(),
+                theme: AppTheme.lightTheme(),
+                debugShowCheckedModeBanner: false,
+                title: 'Bjeek App',
+                routerConfig: AppRoutes.configs,
+                localizationsDelegates: context.localizationDelegates,
+                supportedLocales: context.supportedLocales,
+                locale: context.locale,
+              );
+            },
+          ),
+        ),
       ),
     );
   }

@@ -24,5 +24,16 @@
   "choose_destination": "اختر الوجهة",
   "collect_payment_from_passenger": "يرجى تحصيل النقود من الراكب",
   "confirm_payment_received": "تأكيد إستلام المبلغ",
-  "no_trips_found": "لا يوجد رحلات"
+  "no_trips_found": "لا يوجد رحلات",
+  "trip_completed": "مكتملة",
+  "arrived_at_pickup": "وصل إلى نقطة الانطلاق",
+  "trip_cancelled": "ملغاة",
+  "trip_pending": "قيد الانتظار",
+  "request_accepted": "تم قبول الطلب",
+  "request_declined": "تم رفض الطلب",
+  "arrive_to_user": "وصول إلى العميل",
+  "start_trip": "بدء الرحلة",
+  "end_trip": "إنهاء الرحلة",
+  "currency": "ريال",
+  "not_available": "غير متاح"
 }

@@ -4,6 +4,7 @@ import 'package:network/network_exception/network_exceptions.dart';
 
 import '../data/models/accept_request_model.dart';
 import '../data/models/trip_model.dart';
+import '../data/models/trip_details_model.dart';
 
 abstract class TripRepository {
   Future<Either<NetworkExceptions, Unit>> goOnline({
@@ -39,5 +40,9 @@ abstract class TripRepository {
     String? keyword,
     int? pageNumber,
     int? pageSize,
+  });
+
+  Future<Either<NetworkExceptions, TripDetailsModel>> getTripDetails({
+    required String id,
   });
 }

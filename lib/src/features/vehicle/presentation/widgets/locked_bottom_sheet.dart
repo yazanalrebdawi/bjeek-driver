@@ -57,6 +57,7 @@ Widget inceptionBottomSheet(BuildContext context) {
   print(VehicleBloc.get(context).inceptionDate);
   String date = DateHelper.formatArabicDate(
     VehicleBloc.get(context).inceptionDate,
+    context: context,
   );
   print(date);
 

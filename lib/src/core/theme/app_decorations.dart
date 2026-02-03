@@ -124,5 +124,32 @@ class AppDecorations {
       ],
     );
   }
+
+  static BoxDecoration shadowCircularBorder({
+    Color? color,
+    double? radius,
+    Color? borderColor,
+    double? borderWidth,
+  }) {
+    return BoxDecoration(
+      color: color ?? AppColors.white,
+      borderRadius: BorderRadius.circular(radius ?? 16.r),
+      border: borderColor != null
+          ? Border.all(color: borderColor, width: borderWidth ?? 1)
+          : null,
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.black.withOpacity(0.05),
+          blurRadius: 2,
+          offset: const Offset(0, 1),
+        ),
+        BoxShadow(
+          color: AppColors.black.withOpacity(0.1),
+          blurRadius: 24,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    );
+  }
 }
 

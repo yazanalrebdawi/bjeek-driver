@@ -11,6 +11,7 @@ class RoutesPath {
   static String mapPage = '/map-page';
   static String paymentPage = '/payment-page';
   static String allTripPage = '/all-trip-page';
+  static String tripDetailsPage = '/trip-details-page';
 
 
   //>>>>>>>>>>>>>>Vehicle<<<<<<<<<<<

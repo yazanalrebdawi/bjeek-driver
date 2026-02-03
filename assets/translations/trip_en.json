@@ -24,5 +24,16 @@
   "choose_destination": "Choose destination",
   "collect_payment_from_passenger": "Please collect the money from the passenger",
   "confirm_payment_received": "Confirm payment received",
-  "no_trips_found": "No trips found"
+  "no_trips_found": "No trips found",
+  "trip_completed": "Completed",
+  "arrived_at_pickup": "Arrived at pickup",
+  "trip_cancelled": "Cancelled",
+  "trip_pending": "Pending",
+  "request_accepted": "Request accepted",
+  "request_declined": "Request declined",
+  "arrive_to_user": "Arrive to user",
+  "start_trip": "Start Trip",
+  "end_trip": "End Trip",
+  "currency": "SAR",
+  "not_available": "Not available"
 }

@@ -75,6 +75,9 @@ class AppColors {
   static const Color medGray = Color(0xff64748B);
   static const Color darkGray= Color(0xff475569);
   static const Color darkFont = Color(0xff0f172a);
+  static const Color grayText = Color(0xff64748B);
+  static const Color lightGrey = Color(0xFFE5E7EB);
+  static const Color midGrey = Color(0xFFF1F5F9);
 
   static const Color white = Color(0xFFFFFFFF);
   static const Color black = Color(0xFF000000);

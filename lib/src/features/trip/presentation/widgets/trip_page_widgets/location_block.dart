@@ -20,6 +20,8 @@ class LocationBlock extends StatelessWidget {
             fontSize: 12.sp,
             color: AppColors.medGray,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         SizedBox(height: 4.h),
         Text(
@@ -28,6 +30,8 @@ class LocationBlock extends StatelessWidget {
             fontSize: 14.sp,
             color: AppColors.black500,
           ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

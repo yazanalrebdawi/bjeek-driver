@@ -3,6 +3,7 @@ import 'package:driver_app/src/features/auth/presentation/bloc/auth_events.dart'
 import 'package:driver_app/src/features/driver/presentation/screen/driver_profile.dart';
 import 'package:driver_app/src/features/splash/presentation/pages/splash_screen.dart';
 import 'package:driver_app/src/features/trip/presentation/pages/all_trips_page.dart';
+import 'package:driver_app/src/features/trip/presentation/pages/trip_details_page.dart';
 import 'package:driver_app/src/features/vehicle/presentation/bloc/vehicle_bloc/vehicle_bloc.dart';
 import 'package:driver_app/src/features/vehicle/presentation/screens/add_vehicle_info_screen.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../../features/auth/presentation/screens/login_otp_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/auth/presentation/screens/signup_otp_screen.dart';
+import '../../features/trip/presentation/bloc/trip_bloc.dart';
 import '../../features/trip/presentation/service/signalr_service.dart';
 import '../../features/vehicle/domain/use_case/vehicle_usecase.dart';
 import '../../features/vehicle/presentation/bloc/media_bloc/media_bloc.dart';
@@ -161,6 +163,17 @@ class AppRoutes {
         path: RoutesPath.allTripPage,
         builder: (BuildContext context, GoRouterState state) {
           return const AllTripPage();
+        },
+      ),
+
+      GoRoute(
+        path: '${RoutesPath.tripDetailsPage}/:tripId',
+        builder: (BuildContext context, GoRouterState state) {
+          final tripId = state.pathParameters['tripId'] ?? '';
+          return BlocProvider.value(
+            value: di<TripBloc>(),
+            child: TripDetailsPage(tripId: tripId),
+          );
         },
       ),
 

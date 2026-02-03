@@ -18,7 +18,7 @@ Widget identityTypeRow({
         flex: 2,
         child: CustomDropdown(
           label: "document_type".tr(),
-          items: MapsHelper.map,
+          items: MapsHelper.getTranslatedMap(),
           currentValue: type,
           onChanged: (v) {
             type=v;

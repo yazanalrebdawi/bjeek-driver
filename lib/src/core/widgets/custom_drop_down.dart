@@ -1,4 +1,5 @@
 import 'package:driver_app/src/core/theme/typography.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../theme/app_borders.dart';
@@ -83,10 +84,26 @@ class _CustomDropdownState extends State<CustomDropdown> {
 
     // List<Model> case (expects id + name)
     if (widget.items is List) {
+      final locale = context.locale;
+      final isArabic = locale.languageCode == 'ar';
+      
       return (widget.items as List).map((e) {
+        // Check if model has nameAr property (CityModel)
+        String displayName;
+        try {
+          final nameAr = (e as dynamic).nameAr;
+          if (nameAr != null) {
+            displayName = isArabic ? nameAr.toString() : e.name.toString();
+          } else {
+            displayName = e.name.toString();
+          }
+        } catch (_) {
+          displayName = e.name.toString();
+        }
+        
         return DropdownItem(
           value: e.id.toString(),
-          label: e.name.toString(),
+          label: displayName,
         );
       }).toList();
     }
@@ -99,7 +116,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
     final items = _normalizeItems();
 
     return DropdownButtonFormField<String>(
-
+      isExpanded: true,
       dropdownColor: AppColors.white,
       borderRadius: BorderRadius.circular(12.r),
       menuMaxHeight: 300.h,
@@ -108,6 +125,16 @@ class _CustomDropdownState extends State<CustomDropdown> {
       value: items.any((e) => e.value == _currentValue)
           ? _currentValue
           : null,
+      selectedItemBuilder: (BuildContext context) {
+        return items.map<Widget>((DropdownItem item) {
+          return Text(
+            item.label,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+            style: AppTextStyles.getRegularStyle(color: AppColors.black500),
+          );
+        }).toList();
+      },
       onChanged: widget.readOnly || items.isEmpty
           ? null
           : (value) {
@@ -135,7 +162,11 @@ class _CustomDropdownState extends State<CustomDropdown> {
           .map(
             (e) => DropdownMenuItem<String>(
           value: e.value,
-          child: Text(e.label),
+          child: Text(
+            e.label,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
         ),
       )
           .toList(),

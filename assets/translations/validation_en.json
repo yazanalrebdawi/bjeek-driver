@@ -18,5 +18,8 @@
   "required_field": "This field is required",
   "iban_required": "IBAN number is required",
   "invalid_iban": "Invalid IBAN number",
-  "invalid_bank_account_number": "Invalid bank account number"
+  "invalid_bank_account_number": "Invalid bank account number",
+  "name_only_letters": "Name must contain only letters",
+  "name_length_invalid": "Name must be between 3 and 150 characters",
+  "example": "Example"
 }
