@@ -58,6 +58,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     _getActiveStep();
     _getDriverStatus();
     _restoreDraft();
+
+    monitorSignalRConnection();
   }
 
   static VehicleBloc get(context) => BlocProvider.of(context);
@@ -197,6 +199,8 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
   ) async {
     emit(LoadingGetCurrentDriver());
 
+    await ensureSignalRListeners();
+
 
     final result = await vehicleUseCase.getCurrentDriver();
     result.fold(
@@ -253,17 +257,64 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
     });
   }
 
+  Future<void> ensureSignalRListeners() async {
+    // تأكد أن الاتصال موجود
+    if (!signalRService.isConnected) {
+      await signalRService.initSignalR();
+    }
+
+    await _cancelSignalRListeners();
+
+    // Listen لكل الأحداث
+    _inspectionCreatedSub = signalRService.onVehicleInspectionCreated.listen((inspection) {
+      add(VehicleInspectionCreatedEvent(inspection));
+    });
+
+    _inspectionApprovedSub = signalRService.onVehicleInspectionApproved.listen((inspection) {
+      add(VehicleInspectionApprovedEvent(inspection));
+    });
+
+    _inspectionRejectedSub = signalRService.onVehicleInspectionRejected.listen((inspection) {
+      add(VehicleInspectionRejectedEvent(inspection));
+    });
+
+    _documentRejectedSub = signalRService.onVehicleDocumentRejected.listen((doc) {
+      add(VehicleDocumentRejectedEvent(doc));
+    });
+
+    _documentApprovedSub = signalRService.onVehicleDocumentsApproved.listen((doc) {
+      add(VehicleDocumentApprovedEvent(doc));
+    });
+  }
+
+  Future<void> _cancelSignalRListeners() async {
+    await _inspectionCreatedSub?.cancel();
+    await _inspectionApprovedSub?.cancel();
+    await _inspectionRejectedSub?.cancel();
+    await _documentRejectedSub?.cancel();
+    await _documentApprovedSub?.cancel();
+  }
+
+  void monitorSignalRConnection() {
+
+    Timer.periodic(Duration(seconds: 10), (timer) async {
+      if (!signalRService.isConnected) {
+        await ensureSignalRListeners();
+      } else {
+        add(GetCurrentDriverEvent());
+      }
+    });
+  }
+
+
+
   Future<void> resetVehicleData() async {
+   // _cancelSignalRListeners();
+
     // Clear caches
     await VehicleDraftService.clear();
     StepsCache.clearAll();
     DriverCache.clear();
-
- /*   await _inspectionCreatedSub?.cancel();
-    await _inspectionApprovedSub?.cancel();
-    await _inspectionRejectedSub?.cancel();
-    await _documentRejectedSub?.cancel();
-    await _documentApprovedSub?.cancel();*/
 
     vehicle = VehicleEntity.empty();
 
@@ -403,6 +454,7 @@ class VehicleBloc extends Bloc<VehicleEvents, VehicleStates> {
 
   @override
   Future<void> close() async {
+    await _cancelSignalRListeners();
     await resetVehicleData();
     return super.close();
   }
