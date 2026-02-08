@@ -13,11 +13,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:signalr_netcore/signalr_client.dart';
 
 class BjeekApp extends StatefulWidget {
-  static const instance = BjeekApp._();
   const BjeekApp._();
+  static const instance = BjeekApp._();
 
   @override
   State<BjeekApp> createState() => _BjeekAppState();
@@ -25,12 +24,12 @@ class BjeekApp extends StatefulWidget {
 
 class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
   SignalRService? _signalRService;
-  bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Initialize SignalR as soon as the app starts (if token exists)
     _initializeSignalR();
   }
 
@@ -42,29 +41,24 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
 
   Future<void> _initializeSignalR() async {
     try {
-      printBlue('BjeekApp: Getting SignalR service instance...');
       _signalRService = di<SignalRService>();
 
       final authLocalDataSource = di<AuthLocalDataSource>();
       final token = await authLocalDataSource.getAccessToken();
 
       if (token == null || token.isEmpty) {
-        printBlue(
-          'BjeekApp: No auth token found, SignalR will be initialized when user goes online',
-        );
+        printBlue('BjeekApp: No auth token found. SignalR waiting for login.');
         return;
       }
 
-      if (!_signalRService!.hasConnection || !_signalRService!.isConnected) {
-        printBlue('BjeekApp: Initializing SignalR connection...');
-        await _signalRService!.initSignalR();
-        _signalRService!.enableRequestListening();
-        _isInitialized = true;
-        printGreen('BjeekApp: SignalR initialized and running');
-      } else {
-        printGreen('BjeekApp: SignalR already initialized and connected');
-        _isInitialized = true;
-      }
+      // The service now handles its own state checks and locking.
+      // We can safely call this without complex if/else checks.
+      await _signalRService!.initSignalR();
+
+      // Ensure listeners are active
+      _signalRService!.enableRequestListening();
+
+      printGreen('BjeekApp: SignalR initialization requested');
     } catch (e) {
       printRed('BjeekApp: Error initializing SignalR: $e');
     }
@@ -74,26 +68,25 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
+    // Safety check: ensure we have the service instance
     _signalRService ??= di<SignalRService>();
 
     switch (state) {
       case AppLifecycleState.resumed:
-        printGreen('BjeekApp: App resumed - ensuring SignalR is connected');
+        printGreen('BjeekApp: App resumed - verifying connection health...');
+        // Safety net: Reconnect if the OS killed the socket
         _ensureSignalRConnected();
         break;
       case AppLifecycleState.paused:
         printBlue(
-          'BjeekApp: App paused - SignalR will stay connected in background',
+          'BjeekApp: App paused - SignalR staying ALIVE for navigation',
         );
-        break;
-      case AppLifecycleState.inactive:
-        printBlue('BjeekApp: App inactive - SignalR connection maintained');
+        // CRITICAL: Do NOT stop SignalR here for a driver app.
         break;
       case AppLifecycleState.detached:
-        printBlue('BjeekApp: App detached - SignalR will be cleaned up');
+        printBlue('BjeekApp: App detached - SignalR will effectively die now');
         break;
-      case AppLifecycleState.hidden:
-        printBlue('BjeekApp: App hidden - SignalR connection maintained');
+      default:
         break;
     }
   }
@@ -104,9 +97,8 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         await _initializeSignalR();
         return;
       }
-
+      // Uses the new safe connection check
       await _signalRService!.ensureConnected();
-      _signalRService!.enableRequestListening();
     } catch (e) {
       printRed('BjeekApp: Error ensuring SignalR connection: $e');
     }
@@ -124,29 +116,27 @@ class _BjeekAppState extends State<BjeekApp> with WidgetsBindingObserver {
         ),
       ],
       child: EasyLocalization(
-        startLocale: Locale('ar'),
-        supportedLocales: [Locale('en', 'US'), Locale('ar')],
+        startLocale: const Locale('ar'),
+        supportedLocales: const [Locale('en', 'US'), Locale('ar')],
         path: 'assets/translations',
-        fallbackLocale: Locale('ar'),
+        fallbackLocale: const Locale('ar'),
         assetLoader: TranslationAssetLoader(),
         child: ScreenUtilInit(
           designSize: const Size(390, 911),
           minTextAdapt: true,
           splitScreenMode: true,
-          child: Builder(
-            builder: (context) {
-              return MaterialApp.router(
-                builder: BotToastInit(),
-                theme: AppTheme.lightTheme(),
-                debugShowCheckedModeBanner: false,
-                title: 'Bjeek App',
-                routerConfig: AppRoutes.configs,
-                localizationsDelegates: context.localizationDelegates,
-                supportedLocales: context.supportedLocales,
-                locale: context.locale,
-              );
-            },
-          ),
+          builder: (context, child) {
+            return MaterialApp.router(
+              builder: BotToastInit(),
+              theme: AppTheme.lightTheme(),
+              debugShowCheckedModeBanner: false,
+              title: 'Bjeek App',
+              routerConfig: AppRoutes.configs,
+              localizationsDelegates: context.localizationDelegates,
+              supportedLocales: context.supportedLocales,
+              locale: context.locale,
+            );
+          },
         ),
       ),
     );

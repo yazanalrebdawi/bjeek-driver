@@ -27,7 +27,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   StreamSubscription? _cancelRequestSubscription;
   StreamSubscription? _tripCompletedSubscription;
   StreamSubscription? _tripStatusUpdatedSubscription;
-  
+
   String? _lastTripId;
   bool _lastKnownDriverOnline = false;
 
@@ -36,7 +36,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     final status = tripModel.status?.toLowerCase() ?? '';
     if (status.contains('arrived') || status == 'arrivedatpickup') {
       message = 'وصل السائق إلى نقطة الاستلام';
-    } else if (status.contains('inprogress') || status.contains('started') || status == 'active') {
+    } else if (status.contains('inprogress') ||
+        status.contains('started') ||
+        status == 'active') {
       message = 'الرحلة قيد التنفيذ';
     } else if (status == 'requestaccepted') {
       message = 'تم قبول الطلب';
@@ -46,7 +48,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
     String phoneNumber = '';
     if (tripModel.passengers.isNotEmpty) {
-
       phoneNumber = '';
     }
 
@@ -68,9 +69,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       add(NewTripRequestReceivedEvent(data));
     });
 
-    _cancelRequestSubscription = signalRService.onRequestCancelled.listen((
-      data,
-    ) {
+    _cancelRequestSubscription = signalRService.onRequestCancelled.listen((data) {
       add(TripRequestCancelledEvent(data));
     });
 
@@ -79,12 +78,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         final paymentData = TripPaymentData.fromJson(data);
         add(TripCompletedReceivedEvent(paymentData));
       } catch (e) {
-        print('Error parsing TripCompleted data: $e');
+        // Handle parsing error
       }
     });
 
     _tripStatusUpdatedSubscription = signalRService.onTripStatusUpdated.listen((data) {
-      printGreen('TripBloc: Received TripStatusUpdated data - status: ${data.status}, message: ${data.message}');
       add(TripStatusUpdatedReceivedEvent(data));
     });
 
@@ -103,7 +101,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     on<ResetToOnlineEvent>(_onResetToOnline);
     on<GetCurrentTripEvent>(_onGetCurrentTrip);
     on<SyncDriverStatusFromGetCurrentDriverEvent>(_onSyncDriverStatusFromGetCurrentDriver);
-
     on<GetMyTripsEvent>(_getMyTrips);
     on<GetTripDetailsEvent>(_getTripDetails);
   }
@@ -113,7 +110,6 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
     try {
       final currentLocation = await locationService.getCurrentLocation();
-
       await signalRService.initSignalR();
 
       final result = await tripUseCase.goOnline(
@@ -123,9 +119,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
       result.fold((error) => emit(TripError(message: error.toString())), (_) {
         signalRService.enableRequestListening();
-
         signalRService.startLocationUpdates(tripId: null);
-
         emit(DriverOnline());
       });
     } catch (e) {
@@ -144,45 +138,34 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         await signalRService.initSignalR();
         signalRService.enableRequestListening();
         signalRService.startLocationUpdates(tripId: null);
-        printGreen('TripBloc: Synced driver status from getCurrentDriver - online');
         emit(DriverOnline());
       } catch (e) {
-        printRed('TripBloc: Failed to sync online state: $e');
         _lastKnownDriverOnline = false;
         emit(DriverOffline());
       }
     } else {
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
-      printBlue('TripBloc: Synced driver status from getCurrentDriver - offline');
       emit(DriverOffline());
     }
   }
 
-  Future<void> _onGoOffline(
-    GoOfflineEvent event,
-    Emitter<TripState> emit,
-  ) async {
+  Future<void> _onGoOffline(GoOfflineEvent event, Emitter<TripState> emit) async {
     emit(TripLoading());
     final result = await tripUseCase.goOffline();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
-      printBlue('TripBloc: Driver went offline - SignalR connection kept alive');
       emit(DriverOffline());
     });
   }
 
-  Future<void> _onGoOnBreak(
-    GoOnBreakEvent event,
-    Emitter<TripState> emit,
-  ) async {
+  Future<void> _onGoOnBreak(GoOnBreakEvent event, Emitter<TripState> emit) async {
     emit(TripLoading());
     final result = await tripUseCase.goOnBreak();
     result.fold((error) => emit(TripError(message: error.toString())), (_) {
       signalRService.disableRequestListening();
       signalRService.stopLocationUpdates();
-      printBlue('TripBloc: Driver went on break - SignalR connection kept alive');
       emit(DriverOnBreak());
     });
   }
@@ -205,13 +188,8 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     TripRequestCancelledEvent event,
     Emitter<TripState> emit,
   ) {
-    printBlue('TripBloc: Trip request cancelled');
     _lastTripId = null;
-    
     emit(TripCancelled(event.data));
-
-    printGreen('TripBloc: Emitting DriverOnline after trip cancellation to maintain online status');
-    //emit(DriverOnline());
   }
 
   Future<void> _onRespondToRideRequest(
@@ -224,18 +202,14 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       accepted: event.accepted,
       rejectionReason: event.rejectionReason,
     );
-    result.fold((error) => emit(TripError(message: error.toString())), (
-      response,
-    ) {
+    result.fold((error) => emit(TripError(message: error.toString())), (response) {
       if (event.accepted) {
         _lastTripId = response.id;
-        signalRService.joinTripTracking(response.id).then((_) {
-          printGreen('TripBloc: Joined trip tracking: ${response.id}');
-        }).catchError((e) {
-          printRed('TripBloc: Failed to join trip tracking: $e');
-        });
+        signalRService.joinTripTracking(response.id);
       }
-      signalRService.startLocationUpdates(tripId: event.accepted ? response.id : null);
+      signalRService.startLocationUpdates(
+        tripId: event.accepted ? response.id : null,
+      );
       emit(TripRequestResponded(event.accepted, response));
     });
   }
@@ -245,17 +219,11 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     Emitter<TripState> emit,
   ) async {
     emit(TripLoading());
-    final result = await tripUseCase.arriveAtPickupPoint(
-      tripId: event.tripId,
-    );
-    result.fold(
-      (error) => emit(TripError(message: error.toString())),
-      (_) {
-        _lastTripId = event.tripId;
-        printWarning('================== ArrivedAtPickupPoint emitted, tripId: ${event.tripId} ==============');
-        emit(ArrivedAtPickupPoint(event.tripId));
-      },
-    );
+    final result = await tripUseCase.arriveAtPickupPoint(tripId: event.tripId);
+    result.fold((error) => emit(TripError(message: error.toString())), (_) {
+      _lastTripId = event.tripId;
+      emit(ArrivedAtPickupPoint(event.tripId));
+    });
   }
 
   Future<void> _onStartTrip(
@@ -264,14 +232,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   ) async {
     emit(TripLoading());
     final result = await tripUseCase.startTrip(tripId: event.tripId);
-    result.fold(
-      (error) => emit(TripError(message: error.toString())),
-      (_) {
-        _lastTripId = event.tripId;
-        printWarning('================== TripStarted emitted, tripId: ${event.tripId} ==============');
-        emit(TripStarted(event.tripId));
-      },
-    );
+    result.fold((error) => emit(TripError(message: error.toString())), (_) {
+      _lastTripId = event.tripId;
+      emit(TripStarted(event.tripId));
+    });
   }
 
   Future<void> _onCompleteTrip(
@@ -284,16 +248,9 @@ class TripBloc extends Bloc<TripEvent, TripState> {
       dropOffLatitude: event.dropOffLatitude,
       dropOffLongitude: event.dropOffLongitude,
     );
-    result.fold(
-      (error) => emit(TripError(message: error.toString())),
-      (_) {
-        signalRService.leaveTripTracking(event.tripId).then((_) {
-          printGreen('TripBloc: Left trip tracking: ${event.tripId}');
-        }).catchError((e) {
-          printRed('TripBloc: Failed to leave trip tracking: $e');
-        });
-      },
-    );
+    result.fold((error) => emit(TripError(message: error.toString())), (_) {
+      signalRService.leaveTripTracking(event.tripId);
+    });
   }
 
   void _onTripCompletedReceived(
@@ -310,50 +267,30 @@ class TripBloc extends Bloc<TripEvent, TripState> {
   ) {
     final currentState = state;
     tripStatusData = event.tripStatusData;
-
-    printGreen('TripBloc: Processing TripStatusUpdated - current state: ${currentState.runtimeType}');
-    printGreen('TripBloc: Status data - status: ${tripStatusData!.status}, message: ${tripStatusData!.message}');
     emit(TripStatusUpdated(tripStatusData!));
 
     if (currentState is ArrivedAtPickupPoint) {
-      printGreen('TripBloc: Updating ArrivedAtPickupPoint with new status data');
       emit(currentState.copyWith(statusData: tripStatusData));
     } else if (currentState is TripStarted) {
-      printGreen('TripBloc: Updating TripStarted with new status data');
       emit(currentState.copyWith(statusData: tripStatusData));
     } else {
       final status = tripStatusData!.status.toLowerCase();
       if (status.contains('arrived') || status == 'arrivedatpickup') {
-        printGreen('TripBloc: Status indicates arrived, emitting ArrivedAtPickupPoint');
-        emit(ArrivedAtPickupPoint(_lastTripId ?? '', statusData: tripStatusData));
+        emit(
+          ArrivedAtPickupPoint(_lastTripId ?? '', statusData: tripStatusData),
+        );
       } else if (status.contains('inprogress') || status.contains('started')) {
-        printGreen('TripBloc: Status indicates in progress, emitting TripStarted');
         emit(TripStarted(_lastTripId ?? '', statusData: tripStatusData));
       } else {
-        printGreen('TripBloc: Emitting standalone TripStatusUpdated');
         emit(TripStatusUpdated(tripStatusData!));
       }
     }
   }
 
-  void _onResetToOnline(
-    ResetToOnlineEvent event,
-    Emitter<TripState> emit,
-  ) {
-    printBlue('TripBloc: Resetting to online state - clearing all trip data');
-    
+  void _onResetToOnline(ResetToOnlineEvent event, Emitter<TripState> emit) {
     _lastTripId = null;
-
     signalRService.stopLocationUpdates();
-
-    signalRService.disableRequestListening();
-
-    signalRService.enableRequestListening();
-
-    signalRService.startLocationUpdates(tripId: null);
-    
-    printGreen('TripBloc: Reset complete - ready for new requests');
-
+    // Do not toggle request listening; service is persistent
     emit(DriverOnline());
   }
 
@@ -361,49 +298,32 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     GetCurrentTripEvent event,
     Emitter<TripState> emit,
   ) async {
-    printBlue('TripBloc: Getting current trip...');
-    // Do not emit TripLoading here: Sync already showed loading; avoid second overlay / stuck loading
     try {
-      printBlue('TripBloc: Initializing SignalR connection...');
       await signalRService.initSignalR();
-      printGreen('TripBloc: SignalR connection initialized');
-      
-      printBlue('TripBloc: Enabling SignalR request listening...');
       signalRService.enableRequestListening();
-      printGreen('TripBloc: SignalR request listening enabled');
-      
+
       final result = await tripUseCase.getCurrentTrip();
-      
+
       result.fold(
         (error) {
-          printRed('TripBloc: Error getting current trip: $error');
           emit(_lastKnownDriverOnline ? DriverOnline() : DriverOffline());
         },
         (tripModel) {
           if (tripModel == null) {
-            printGreen('TripBloc: No current trip found');
             emit(_lastKnownDriverOnline ? DriverOnline() : DriverOffline());
             return;
           }
-          
-          printGreen('TripBloc: Current trip found - status: ${tripModel.status}, id: ${tripModel.id}');
+
           _lastTripId = tripModel.id;
-          
-          printBlue('TripBloc: Starting location updates for trip: ${tripModel.id}');
           signalRService.startLocationUpdates(tripId: tripModel.id);
-          
-          signalRService.joinTripTracking(tripModel.id).then((_) {
-            printGreen('TripBloc: Joined trip tracking group: ${tripModel.id}');
-          }).catchError((e) {
-            printWarning('TripBloc: Could not join trip tracking (may already be joined or connection not ready): $e');
-          });
-          
+          signalRService.joinTripTracking(tripModel.id);
+
           emit(CurrentTripLoaded(tripModel));
-          
+
           final statusData = _createTripStatusDataFromModel(tripModel);
           tripStatusData = statusData;
           final status = tripModel.status?.toLowerCase();
-          
+
           if (status == 'requestaccepted') {
             final acceptRequestModel = AcceptRequestModel(
               driverId: tripModel.driverId,
@@ -415,10 +335,10 @@ class TripBloc extends Bloc<TripEvent, TripState> {
             emit(TripRequestResponded(true, acceptRequestModel));
           } else if (status!.contains('arrived') || status == 'arrivedatpickup') {
             emit(ArrivedAtPickupPoint(tripModel.id, statusData: statusData));
-            printGreen('TripBloc: Emitted ArrivedAtPickupPoint with statusData from TripModel');
-          } else if (status.contains('inprogress') || status.contains('started') || status == 'active') {
+          } else if (status.contains('inprogress') ||
+              status.contains('started') ||
+              status == 'active') {
             emit(TripStarted(tripModel.id, statusData: statusData));
-            printGreen('TripBloc: Emitted TripStarted with statusData from TripModel (status: $status)');
           } else if (status == 'completed') {
             emit(DriverOnline());
           } else {
@@ -427,18 +347,13 @@ class TripBloc extends Bloc<TripEvent, TripState> {
         },
       );
     } catch (e) {
-      printRed('TripBloc: Exception getting current trip: $e');
       emit(_lastKnownDriverOnline ? DriverOnline() : DriverOffline());
     }
   }
 
-  List<TripModel>  tripsList =[];
+  List<TripModel> tripsList = [];
 
-  /// ===== Get My Trips =====
-  Future<void> _getMyTrips(
-      GetMyTripsEvent event,
-      Emitter<TripState> emit,
-      ) async {
+  Future<void> _getMyTrips(GetMyTripsEvent event, Emitter<TripState> emit) async {
     emit(LoadingGetMyTrips());
 
     final result = await tripUseCase.getMyTrips(
@@ -448,21 +363,16 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     );
 
     result.fold(
-          (error) {
-        emit(
-          ErrorGetMyTrips(
-            NetworkExceptions.getErrorMessage(error),
-          ),
-        );
+      (error) {
+        emit(ErrorGetMyTrips(NetworkExceptions.getErrorMessage(error)));
       },
-          (trips) {
+      (trips) {
         tripsList = trips.items;
         emit(SuccessGetMyTrips(trips));
       },
     );
   }
 
-  /// ===== Get Trip Details =====
   Future<void> _getTripDetails(
     GetTripDetailsEvent event,
     Emitter<TripState> emit,
@@ -473,11 +383,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
 
     result.fold(
       (error) {
-        emit(
-          ErrorGetTripDetails(
-            NetworkExceptions.getErrorMessage(error),
-          ),
-        );
+        emit(ErrorGetTripDetails(NetworkExceptions.getErrorMessage(error)));
       },
       (tripDetails) {
         emit(SuccessGetTripDetails(tripDetails));
